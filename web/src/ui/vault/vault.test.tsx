@@ -57,6 +57,9 @@ test("a new vault is created, filled in, and stored only as ciphertext", async (
   fill({ "Frase-passe nova": PHRASE, "Repete a frase-passe": PHRASE });
   await press("Criar cofre");
   await see("Dados de inscrição");
+  // WCAG 1.3.5: a select names its purpose as an input does.
+  assert.equal(control("Género").getAttribute("autocomplete"), "sex");
+  assert.equal(control("NIF").getAttribute("autocomplete"), "off");
   fill({ "Nome completo": " Ana Exemplo ", NIF: "123456780", Nacionalidade: "pt" });
   await press("Guardar");
   await see(/Este NIF não é válido/);

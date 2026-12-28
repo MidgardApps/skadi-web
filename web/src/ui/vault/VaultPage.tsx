@@ -164,17 +164,12 @@ function Data({ open }: { open: OpenVault }) {
               defaultValue: open.content.profile[name] ?? "",
               label: field.label,
               help: field.help,
+              autoComplete: field.autoComplete ?? "off",
             };
             return options ? (
               <Select key={name} {...common} options={[["", "—"], ...options]} />
             ) : (
-              <Input
-                key={name}
-                {...common}
-                type={field.type}
-                autoComplete={field.autoComplete ?? "off"}
-                maxLength={200}
-              />
+              <Input key={name} {...common} type={field.type} maxLength={200} />
             );
           })}
         </div>
