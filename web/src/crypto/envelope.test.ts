@@ -71,7 +71,7 @@ test("a field that the profile does not have is not sealed as an empty text", as
   );
 });
 
-test("the lanes of a derivation are bounded", async () => {
+test("a derivation has one lane, as the protocol says", async () => {
   const kdf = {
     name: "argon2id",
     memory_kib: 65_536,
@@ -79,7 +79,7 @@ test("the lanes of a derivation are bounded", async () => {
     lanes: 1,
     salt: "AAAAAAAAAAAAAAAAAAAAAA",
   } as const;
-  for (const lanes of [0, 17, 1_000_000]) {
+  for (const lanes of [0, 2, 1_000_000]) {
     await assert.rejects(wrappingKey("x", { ...kdf, lanes: lanes as 1 }), /not allowed/);
   }
 });

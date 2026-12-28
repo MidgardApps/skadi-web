@@ -18,23 +18,20 @@ export interface Choice {
 }
 
 /**
- * Choose the copy (protocol 7.6). A backup replaces the copy of this device only when its revision is
- * the one that the server reports and it is newer than the stored document.
+ * Choose the copy (protocol 7.6). A backup counts only when its revision is the one that the server
+ * reports, also on a device without a vault. It replaces a stored document only when it is newer.
  */
 export function choose({ stored, server }: Copies): Choice {
-  const backup = server?.backup;
-  if (!server || !backup) {
+  if (!server?.backup) {
     return { vault: stored, rollback: false };
   }
-  const offered: StoredVault = { document: backup, synced: server.revision, backup: true };
-  if (!stored) {
-    return { vault: offered, rollback: false };
+  const { revision, backup } = server;
+  const mine = stored ? stored.document.revision : 0;
+  if (backup.revision !== revision || revision < mine) {
+    return { vault: stored, rollback: true };
   }
-  const consistent = backup.revision === server.revision;
-  if (consistent && backup.revision > stored.document.revision) {
-    return { vault: offered, rollback: false };
-  }
-  return { vault: stored, rollback: !consistent || backup.revision < stored.document.revision };
+  const newer = { document: backup, synced: revision, backup: true };
+  return { vault: revision > mine ? newer : stored, rollback: false };
 }
 
 /** Choose the newest copy that this device can open. */

@@ -5,7 +5,7 @@ import { checkAddress, openEnvelope, type Envelope } from "../crypto/envelope.ts
 import type { KeyPair } from "../crypto/primitives.ts";
 import type { OpenRow } from "../enrollments.ts";
 import type { OpenVault } from "./content.ts";
-import { openTeamKey } from "./teamKey.ts";
+import { openKnownTeamKey } from "./teamKey.ts";
 
 type Enrollment = Schemas["EnrollmentView"];
 
@@ -58,7 +58,7 @@ export async function openShared(
 ): Promise<Opened> {
   const params = { path: { team_id: teamId } };
   const view = await ask(api.GET("/api/v1/teams/{team_id}/key", { params }));
-  const key = await openTeamKey(open, teamId, view);
+  const key = await openKnownTeamKey(open, teamId, view);
   const body = { enrollment_ids: rows.map((row) => row.id) };
   const envelopes = await ask(api.POST("/api/v1/teams/{team_id}/envelopes/open", { params, body }));
   const asked = { teamId, teamKeyVersion: view.version, raceId, now };

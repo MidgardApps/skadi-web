@@ -56,7 +56,11 @@ export function rememberTeamKey(teamId: string, print: string) {
 }
 
 /** Open the current key and refuse to go on with a key that is not the one that was accepted. */
-async function openKnownTeamKey(open: OpenVault, teamId: string, key: KeyView): Promise<KeyPair> {
+export async function openKnownTeamKey(
+  open: OpenVault,
+  teamId: string,
+  key: KeyView,
+): Promise<KeyPair> {
   const pair = await openTeamKey(open, teamId, key);
   if ((await checkTeamKey(open, teamId, pair.publicKey)).trust === "changed") {
     throw new Error(

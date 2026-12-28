@@ -33,7 +33,7 @@ const TABS = [
 
 /** The frame of the three vault pages. */
 export function VaultFrame() {
-  const { status, lock, rollback } = useVault();
+  const { status, stored, lock, rollback } = useVault();
   return (
     <Page
       title="Cofre"
@@ -54,9 +54,10 @@ export function VaultFrame() {
       </nav>
       {rollback ? (
         <Message tone="warn">
-          O servidor ofereceu uma cópia do cofre mais antiga do que a deste dispositivo. Ficou a
-          cópia deste dispositivo. Se não foste tu a repor uma versão antiga, fala com quem gere o
-          serviço.
+          {stored
+            ? "O servidor ofereceu uma cópia do cofre mais antiga do que a deste dispositivo. Ficou a cópia deste dispositivo."
+            : "O servidor ofereceu uma cópia antiga do cofre, por isso não a abri. Traz o cofre de um ficheiro ou usa outro dispositivo."}{" "}
+          Se não foste tu a repor uma versão antiga, fala com quem gere o serviço.
         </Message>
       ) : null}
       <Outlet />

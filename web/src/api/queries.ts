@@ -28,10 +28,27 @@ async function readMe(api: Api): Promise<Schemas["Me"] | null> {
   }
 }
 
+/** Tell the server to send no more push to an address. */
+export function forgetBrowser(api: Api, address: string): Promise<unknown> {
+  return ask(api.POST("/api/v1/me/notices/browsers/forget", { body: { address } }));
+}
+
 /** Build the reads for one client. */
 export function reads(api: Api) {
   return {
-    me: () => queryOptions({ queryKey: ["me"], queryFn: () => readMe(api) }),
+    me: () =>
+      queryOptions({
+        queryKey: ["me"],
+        queryFn: async ({ client }) => {
+          const before = client.getQueryData<Schemas["Me"] | null>(["me"]);
+          const now = await readMe(api);
+          if (before && before.id !== now?.id) {
+            // Another tab changed the account. What was read for the one before is not for this one.
+            client.removeQueries({ predicate: (query) => query.queryKey[0] !== "me" });
+          }
+          return now;
+        },
+      }),
     sessions: () =>
       queryOptions({
         queryKey: ["sessions"],

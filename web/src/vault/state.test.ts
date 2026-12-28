@@ -34,7 +34,7 @@ const server = (revision: number, backup: number | null): Schemas["VaultView"] =
 
 const revision = fc.nat(40);
 
-const replaced = (vault: StoredVault | null, offered: number, mine: number): boolean =>
+const replaced = (vault: StoredVault | null, offered: number, mine: number | null): boolean =>
   vault?.document.revision === offered && offered !== mine;
 
 function check(have: [number, number] | null, at: number, offered: number | null): void {
@@ -46,8 +46,8 @@ function check(have: [number, number] | null, at: number, offered: number | null
   assert.deepEqual(newest(copies), vault);
   if (have) {
     checkKept(vault, have[0]);
-    checkReplaced(vault, offered, at, have[0]);
   }
+  checkReplaced(vault, offered, at, have?.[0] ?? null);
   if (offered === null || rollback) {
     assert.deepEqual(vault, copies.stored);
   }
@@ -62,11 +62,11 @@ function checkReplaced(
   vault: StoredVault | null,
   offered: number | null,
   at: number,
-  mine: number,
+  mine: number | null,
 ): void {
   if (offered !== null && replaced(vault, offered, mine)) {
     assert.equal(offered, at, "a backup that replaces is the revision of the server");
-    assert.ok(offered > mine);
+    assert.ok(mine === null || offered > mine);
   }
 }
 
@@ -107,4 +107,10 @@ test("a backup of another revision than the server reports is refused, even when
   assert.equal(rollback, true);
   // A newer backup of the revision that the server reports does replace the stored vault.
   assert.equal(choose({ stored: stored(5, 5), server: server(9, 9) }).vault?.document.revision, 9);
+});
+
+test("a device without a vault refuses a backup of another revision than the server reports", () => {
+  assert.deepEqual(choose({ stored: null, server: server(9, 3) }), { vault: null, rollback: true });
+  const { vault, rollback } = choose({ stored: null, server: server(9, 9) });
+  assert.deepEqual([vault?.document.revision, vault?.synced, rollback], [9, 9, false]);
 });
