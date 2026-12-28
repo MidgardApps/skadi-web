@@ -64,6 +64,31 @@ export function reads(api: Api) {
         queryKey: ["members", id],
         queryFn: () => ask(api.GET("/api/v1/teams/{team_id}/members", team(id))),
       }),
+    sections: (id: string) =>
+      queryOptions({
+        queryKey: ["sections", id],
+        queryFn: () => ask(api.GET("/api/v1/teams/{team_id}/sections", team(id))),
+      }),
+    sectionMembers: (id: string, sectionId: string) =>
+      queryOptions({
+        queryKey: ["section-members", id, sectionId],
+        queryFn: () =>
+          ask(
+            api.GET("/api/v1/teams/{team_id}/sections/{section_id}/members", {
+              params: { path: { team_id: id, section_id: sectionId } },
+            }),
+          ),
+      }),
+    profiles: (id: string) =>
+      queryOptions({
+        queryKey: ["profiles", id],
+        queryFn: () => ask(api.GET("/api/v1/teams/{team_id}/profiles", team(id))),
+      }),
+    consent: (id: string) =>
+      queryOptions({
+        queryKey: ["consent", id],
+        queryFn: () => ask(api.GET("/api/v1/teams/{team_id}/profiles/consent", team(id))),
+      }),
     invitations: (id: string) =>
       queryOptions({
         queryKey: ["invitations", id],
@@ -132,13 +157,13 @@ export function reads(api: Api) {
         queryFn: () =>
           ask(api.GET("/api/v1/teams/{team_id}/season/{race_id}/enrollments", race(id, raceId))),
       }),
-    budget: (id: string, year: number) =>
+    budget: (id: string, year: number, sectionId?: string) =>
       queryOptions({
-        queryKey: ["budget", id, year],
+        queryKey: ["budget", id, year, sectionId],
         queryFn: () =>
           ask(
             api.GET("/api/v1/teams/{team_id}/budget", {
-              params: { path: { team_id: id }, query: { year } },
+              params: { path: { team_id: id }, query: { year, section_id: sectionId } },
             }),
           ),
       }),

@@ -69,8 +69,43 @@ export function useTeam(): CurrentTeam {
   return team;
 }
 
+const NONE: readonly string[] = [];
+
+/** Return the sections that this member runs. An admin of the team runs them all, and gets none here. */
+export function useLeads(): readonly string[] {
+  const { read } = useServices();
+  const { id, admin } = useTeam();
+  return useQuery({ ...read.team(id), enabled: !admin }).data?.leads ?? NONE;
+}
+
+/** Return the section of a race in the season. Nothing means the whole team. */
+export function sectionOf(entry: Schemas["SeasonRace"] | null | undefined): string | null {
+  return entry?.terms.section_id ?? null;
+}
+
+/** Tell whether the account decides about a race, by its section. Nothing means the whole team. */
+export function useDecides(sectionId: string | null): boolean {
+  const { admin } = useTeam();
+  const leads = useLeads();
+  return admin || (sectionId !== null && leads.includes(sectionId));
+}
+
 /** Show the pages below only to members, or only to admins. */
 export function InTeam({ admins = false }: { admins?: boolean }) {
   const team = useMaybeTeam();
   return team && (team.admin || !admins) ? <Outlet /> : <NotFound />;
+}
+
+/** Show the pages below only to somebody who runs the team or one of its sections. */
+export function Leading() {
+  const team = useMaybeTeam();
+  return team ? team.admin ? <Outlet /> : <LeadingSection id={team.id} /> : <NotFound />;
+}
+
+function LeadingSection({ id }: { id: string }) {
+  const { read } = useServices();
+  const query = useQuery(read.team(id));
+  return (
+    <Loaded query={query}>{({ leads }) => (leads.length > 0 ? <Outlet /> : <NotFound />)}</Loaded>
+  );
 }

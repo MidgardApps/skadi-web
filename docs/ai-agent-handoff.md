@@ -21,6 +21,7 @@ Living snapshot for the next agent. The backlog is [issues.yml](issues.yml). Gua
 | `SKW-012` Dependabot git registry | Attached. Open until a Dependabot run after the merge clones the submodules |
 | `SKW-013` Autocomplete purpose of every field | Done. `web/src/vault/fields.ts` |
 | `SKW-014` Findings of the wave 10 review | Done in 1.2.0. `web/src/vault/state.ts`, `web/src/ui/account/signOut.ts`, `web/pwa/sw.js`, `web/api-headers.conf` |
+| `SKW-015` Owner, sections, and the shown profile | Done in 1.4.0. `web/src/ui/team/`, `web/src/ui/session.tsx` (`useDecides`), `web/src/crypto/audit.ts` (`keysAfter`) |
 
 ## Commands / CI
 
@@ -48,12 +49,16 @@ Pinned reusable workflows: `commondevops` v6.33.0, `containerdevops` 6.27.0, `no
 - Read with the queries of `useServices`, and write with `useAction`, which refreshes every query.
 - Only `VaultProvider` changes the vault. Use `change` for edits: they run one after the other on the
   newest version.
+- `useDecides(section)` tells whether the account decides about a race. The API checks the same rule, so the
+  pages only hide what it would refuse. A section admin never sees the team key or an admin page.
+- `web/src/ui/team/photo.ts` strips the colour profile that Chrome and Safari write into a canvas file. The API
+  refuses any metadata. Check a change there with `sh scripts/e2e.sh sections`, because jsdom has no canvas.
 - Decrypted data stays in the state of one page. Never put it in a query cache, storage, or a log.
 - Nothing caches an answer of the API.
 - Paged lists (races, ranking) are read to the end by `web/src/api/paging.ts`, which fails on a repeated cursor or after 20 pages instead of returning a short list. A read that gets a 503 with `Retry-After` is repeated twice at most (`web/src/api/retry.ts`, wait capped at 5 s); writes are never repeated.
 - Key trust (protocol section 7 of skadi-api): `crypto/envelope.ts` (fingerprint, address check, key match),
   `vault/trust.ts`, `vault/teamKey.ts`, `vault/migrate.ts` (`people` for old vaults), `vault/state.ts`
-  (`choose`, rollback rule), `vault/rebase.ts`. The vectors are `web/contract/vectors-v1.1.json`, pinned by `api.lock` (skadi-api v1.1.0). The audit-key handover (7.8) is not built.
+  (`choose`, rollback rule), `vault/rebase.ts`. The vectors are `web/contract/vectors-v1.1.json`, pinned by `api.lock` (skadi-api v1.1.0). `crypto/audit.ts` follows a change of the audit key (7.8).
 - What the app keeps on the device (WEB-DATA-002): IndexedDB `skadi.vaults` (encrypted vault documents),
   localStorage (theme), Cache Storage `skadi-<version>` and `skadi-meta` (shell files, no API answer).
   Sign-out and account deletion lock the vault, clear the query and mutation caches, and end push.
@@ -113,4 +118,4 @@ Pinned reusable workflows: `commondevops` v6.33.0, `containerdevops` 6.27.0, `no
 - #49 (after 1.1.0) overrides minimatch under Stryker for two advisories; no release, dev-only.
 - 1.0.1 moves to Vite 8, ESLint 10, React Router 8, jsdom 31, and knip 6.
 
-*Last updated: 2026-12-28 — sports wave 10, package A: pins, weekly rescan, local browser checks.*
+*Last updated: 2026-12-28 — sports wave 10, package F: sections, the owner, and the shown profile (1.4.0).*

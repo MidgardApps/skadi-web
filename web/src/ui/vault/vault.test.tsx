@@ -467,6 +467,33 @@ test("the access log is checked, kept, and compared", async () => {
   await see(/O registo está completo/);
   const kept = await openWithPassphrase((await readVault(ids.ana))!.document, PHRASE);
   assert.equal(kept.content.audit.sequence, 3);
+  // The server changed its key and signed the new one with the old one.
+  const next = generateKeyPairSync("ec", { namedCurve: "P-256" }).publicKey;
+  const nextKey = next.export({ type: "spki", format: "der" }).subarray(-65).toString("base64url");
+  const said = Buffer.from(`skadi/audit-key-change/1\n4\n${nextKey}`);
+  const signature = sign("sha256", said, { key: privateKey, dsaEncoding: "ieee-p1363" });
+  const handovers = [
+    {
+      old_public_key: public_key,
+      public_key: nextKey,
+      from_sequence: 4,
+      signature: signature.toString("base64url"),
+    },
+  ];
+  const changed = { public_key: nextKey, items: [], more: false };
+  for (const [page, text] of [
+    [{ ...changed, handovers }, /O registo está completo/],
+    [changed, "O registo do servidor não continua a tua cópia."],
+  ] as const) {
+    await open("/cofre/registo", {
+      ...routes,
+      ...vaultRoutes(serverVault(kept)),
+      "GET /me/audit": page,
+    });
+    fill({ "Frase-passe do cofre": PHRASE });
+    await press("Abrir");
+    await see(text);
+  }
   honest = false;
   await open("/cofre/registo", { ...routes, ...vaultRoutes(serverVault(kept)) });
   fill({ "Frase-passe do cofre": PHRASE });

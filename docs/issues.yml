@@ -525,3 +525,43 @@ milestones:
             instructions:
               files: [web/api-headers.conf, web/nginx.conf, web/e2e/headers.spec.ts, web/package.json, .github/workflows/mutation-node.yml]
             verification: [sh scripts/check-ci-local.sh, npm run mutation:trust in web/ (Node 24)]
+
+      - id: SKW-015
+        status: done
+        title: Add the owner, sections, and the name and photo that a member shows
+        overview:
+          problem: >-
+            Every admin could remove every other admin, and nobody could delete a team. A team with road and
+            trail runners had one list of races and one group of admins. Members knew each other only by alias.
+            A new signing key of the server would look like a changed access log.
+          goal: A team can divide its work, has one person who answers for it, and shows faces only of people who want that.
+        decision: >-
+          In the context of a team with several kinds of runners, facing admins who should not all see personal
+          data, we decided to show each control by the rule that the API checks, and to make the photo small
+          on the device before it is sent, to achieve sections with admins of their own and a photo without
+          its metadata, accepting that an admin of a section cannot open shared data.
+        acceptance_criteria:
+          - An admin of a section reaches only the pages of its races, enrollments, costs, and results
+          - Nothing is sent before the member accepted the text of the API, and one button takes it back
+          - The file that leaves the browser has no metadata, checked in a real browser
+          - The access log accepts a new key only with the signature of the old one
+        guardrail_refs: [WEB-DATA-002, WEB-A11Y-001, NODE-TEST-005]
+        tasks:
+          - id: SKW-015-T1
+            status: done
+            title: Show sections, their admins, and the races of one section
+            instructions:
+              files: [web/src/ui/team/Sections.tsx, web/src/ui/session.tsx, web/src/ui/race/TermsPanel.tsx, web/src/ui/season/SeasonPage.tsx, web/src/ui/enrollment/BudgetPage.tsx]
+            verification: [sh scripts/check-ci-local.sh]
+          - id: SKW-015-T2
+            status: done
+            title: Let the owner pass on and delete the team, and members show a name and a photo
+            instructions:
+              files: [web/src/ui/team/OwnerPanel.tsx, web/src/ui/team/Members.tsx, web/src/ui/team/OwnProfile.tsx, web/src/ui/team/photo.ts, web/e2e/sections.spec.ts]
+            verification: [sh scripts/check-ci-local.sh]
+          - id: SKW-015-T3
+            status: done
+            title: Follow a change of the audit key
+            instructions:
+              files: [web/src/crypto/audit.ts, web/src/vault/log.ts]
+            verification: [sh scripts/check-ci-local.sh, npm run mutation:crypto in web/ (Node 24)]

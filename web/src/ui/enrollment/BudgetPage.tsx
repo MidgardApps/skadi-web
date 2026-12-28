@@ -5,9 +5,11 @@ import type { Schemas } from "../../api/client.ts";
 import { formatCents } from "../../format.ts";
 import { useServices } from "../context.tsx";
 import { Facts, Page, Section, Wide } from "../parts/Page.tsx";
+import { SectionFilter } from "../parts/SectionFilter.tsx";
 import { Empty, Loaded } from "../parts/States.tsx";
+import { useParam } from "../parts/useParam.ts";
 import { useYear, YearSwitch } from "../parts/Year.tsx";
-import { useTeam } from "../session.tsx";
+import { useLeads, useTeam } from "../session.tsx";
 
 type Total = Schemas["Total"];
 
@@ -15,7 +17,14 @@ type Total = Schemas["Total"];
 export function BudgetPage() {
   const { read } = useServices();
   const team = useTeam();
-  const query = useQuery(read.budget(team.id, useYear()));
+  const leads = useLeads();
+  const [param, choose] = useParam("seccao");
+  const sections = (useQuery(read.sections(team.id)).data ?? []).filter(
+    (row) => team.admin || leads.includes(row.id),
+  );
+  // Only an admin of the team sees the costs of every section.
+  const section = param || (team.admin ? undefined : leads[0]);
+  const query = useQuery(read.budget(team.id, useYear(), section));
   return (
     <Page
       title="Orçamento"
@@ -24,6 +33,14 @@ export function BudgetPage() {
       actions={<YearSwitch />}
       intro="Conta as inscrições aprovadas, feitas e confirmadas."
     >
+      {sections.length > 0 ? (
+        <SectionFilter
+          all={team.admin ? "Toda a equipa" : undefined}
+          sections={sections}
+          value={section ?? ""}
+          onChange={choose}
+        />
+      ) : null}
       <Loaded query={query}>
         {({ races, athletes }) =>
           races.length > 0 ? (

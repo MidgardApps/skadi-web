@@ -10,11 +10,12 @@ import { useServices } from "../context.tsx";
 import { Badge, Facts, Page, Section, Wide } from "../parts/Page.tsx";
 import { Loaded, Message } from "../parts/States.tsx";
 import { buttonClass } from "../parts/styles.ts";
-import { useTeam } from "../session.tsx";
+import { sectionOf, useDecides, useTeam } from "../session.tsx";
 import { Distances } from "./Distances.tsx";
 import { RaceState } from "./RaceCard.tsx";
 import { Ratings } from "./Ratings.tsx";
 import { Roster } from "./Roster.tsx";
+import { SectionBadge } from "./SectionBadge.tsx";
 import { Signup } from "./Signup.tsx";
 import { Spot } from "./Spot.tsx";
 import { TermsPanel } from "./TermsPanel.tsx";
@@ -50,9 +51,9 @@ function RaceContent({ race, entry }: { race: Race; entry: Schemas["SeasonRace"]
   const chosen = entry?.terms.stage === "selected" ? entry : null;
   return (
     <Page title={facts.name} back={{ to: "..", label: "Época" }} intro={null}>
-      <Head race={race} />
+      <Head race={race} section={sectionOf(entry)} />
       {past ? null : chosen ? <Signup race={race} entry={chosen} /> : <Vote raceId={race.id} />}
-      <TeamLinks race={race} chosen={chosen !== null} past={past} />
+      <TeamLinks race={race} chosen={chosen} past={past} />
       {chosen ? <Roster entry={chosen} /> : null}
       {chosen && !past ? <Trips raceId={race.id} /> : null}
       <Distances race={race} />
@@ -75,7 +76,7 @@ const DOCUMENTS = [
   ["news_url", "Notícias"],
 ] as const;
 
-function Head({ race: { facts, withdrawn } }: { race: Race }) {
+function Head({ race: { facts, withdrawn }, section }: { race: Race; section: string | null }) {
   const links = DOCUMENTS.flatMap(([key, label]) => {
     const href = safeHref(facts[key]);
     return href ? [{ href, label }] : [];
@@ -85,6 +86,7 @@ function Head({ race: { facts, withdrawn } }: { race: Race }) {
       <div className="flex flex-wrap items-center gap-1.5">
         <Badge tone={raceTone(facts.event_type)}>{raceType(facts.event_type)}</Badge>
         <RaceState status={facts.status} />
+        <SectionBadge id={section} />
         {(facts.certifications ?? []).map((code) => (
           <Badge key={code}>{reputation(code)}</Badge>
         ))}
@@ -122,12 +124,21 @@ function Head({ race: { facts, withdrawn } }: { race: Race }) {
   );
 }
 
-function TeamLinks({ race, chosen, past }: { race: Race; chosen: boolean; past: boolean }) {
+function TeamLinks({
+  race,
+  chosen,
+  past,
+}: {
+  race: Race;
+  chosen: Schemas["SeasonRace"] | null;
+  past: boolean;
+}) {
   const team = useTeam();
+  const decides = useDecides(sectionOf(chosen));
   const here = `/equipas/${team.id}/provas/${race.id}`;
   return (
     <div className="flex flex-wrap gap-2 empty:hidden">
-      {chosen && team.admin ? (
+      {chosen && decides ? (
         <Link to={`${here}/inscricoes`} className={buttonClass("quiet")}>
           Gerir inscrições
         </Link>

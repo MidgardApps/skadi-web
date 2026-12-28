@@ -226,19 +226,22 @@ test("the checksum needs the salt", async () => {
 test("the audit log is a signed chain", async () => {
   const line = { entry: audit.entry, hash: audit.hash, signature: audit.signature };
   const start = { sequence: readEntry(line).sequence - 1, hash: NO_HASH };
-  assert.deepEqual(await continues(start, [line], audit.public_key), {
+  assert.deepEqual(await continues(start, [line], () => audit.public_key), {
     sequence: start.sequence + 1,
     hash: audit.hash,
   });
   const edited = { ...line, entry: line.entry.replace("opened", "shared") };
-  assert.equal(await continues(start, [edited], audit.public_key), null);
-  assert.equal(await continues({ sequence: 5, hash: NO_HASH }, [line], audit.public_key), null);
-  assert.equal(await continues(start, [{ ...line, hash: NO_HASH }], audit.public_key), null);
+  assert.equal(await continues(start, [edited], () => audit.public_key), null);
+  assert.equal(
+    await continues({ sequence: 5, hash: NO_HASH }, [line], () => audit.public_key),
+    null,
+  );
+  assert.equal(await continues(start, [{ ...line, hash: NO_HASH }], () => audit.public_key), null);
   assert.equal(
     await continues(
       start,
       [{ ...line, signature: toBase64(new Uint8Array(64)) }],
-      audit.public_key,
+      () => audit.public_key,
     ),
     null,
   );

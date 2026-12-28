@@ -112,6 +112,9 @@ updates:
       # reason: stay on the LTS version 24, as the image build does.
       - dependency-name: "node"
         versions: [">=25"]
+      # The browser tests use the major version of the production stack of skadi-api.
+      - dependency-name: "postgres"
+        versions: [">=19"]
     groups:
       security-updates:
         applies-to: security-updates

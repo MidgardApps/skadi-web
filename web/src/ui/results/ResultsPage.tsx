@@ -8,7 +8,7 @@ import { Action } from "../parts/Form.tsx";
 import { Badge, Page, Section } from "../parts/Page.tsx";
 import { Empty, Failure, Loaded } from "../parts/States.tsx";
 import { useRaceId } from "../race/RacePage.tsx";
-import { useMe, useTeam } from "../session.tsx";
+import { sectionOf, useDecides, useMe, useTeam } from "../session.tsx";
 import { EntryForm } from "./EntryForm.tsx";
 import { ImportResults } from "./ImportResults.tsx";
 
@@ -21,6 +21,8 @@ export function ResultsPage() {
   const raceId = useRaceId();
   const race = useQuery(read.race(team.id, raceId));
   const results = useQuery(read.results(team.id, raceId));
+  const season = useQuery(read.seasonRace(team.id, raceId));
+  const decides = useDecides(sectionOf(season.data));
   return (
     <Page
       title="Resultados"
@@ -32,7 +34,9 @@ export function ResultsPage() {
           found.facts.start_date > today() ? (
             <Empty title="A prova ainda não aconteceu" />
           ) : (
-            <Loaded query={results}>{(rows) => <Results race={found} rows={rows} />}</Loaded>
+            <Loaded query={results}>
+              {(rows) => <Results race={found} rows={rows} decides={decides} />}
+            </Loaded>
           )
         }
       </Loaded>
@@ -40,10 +44,17 @@ export function ResultsPage() {
   );
 }
 
-function Results({ race, rows }: { race: Schemas["RaceView"]; rows: readonly Result[] }) {
+function Results({
+  race,
+  rows,
+  decides,
+}: {
+  race: Schemas["RaceView"];
+  rows: readonly Result[];
+  decides: boolean;
+}) {
   const me = useMe();
-  const team = useTeam();
-  const doubtful = rows.filter((row) => !row.confirmed && (team.admin || row.user_id === me.id));
+  const doubtful = rows.filter((row) => !row.confirmed && (decides || row.user_id === me.id));
   const sure = rows.filter((row) => row.confirmed);
   return (
     <>
@@ -54,7 +65,7 @@ function Results({ race, rows }: { race: Schemas["RaceView"]; rows: readonly Res
         >
           <ul className="divide-y divide-line">
             {doubtful.map((row) => (
-              <ResultRow key={row.id} row={row} />
+              <ResultRow key={row.id} row={row} decides={decides} />
             ))}
           </ul>
         </Section>
@@ -63,7 +74,7 @@ function Results({ race, rows }: { race: Schemas["RaceView"]; rows: readonly Res
         <Section title="Resultados da equipa">
           <ul className="divide-y divide-line">
             {sure.map((row) => (
-              <ResultRow key={row.id} row={row} />
+              <ResultRow key={row.id} row={row} decides={decides} />
             ))}
           </ul>
         </Section>
@@ -75,7 +86,7 @@ function Results({ race, rows }: { race: Schemas["RaceView"]; rows: readonly Res
         race={race}
         own={rows.find((row) => row.user_id === me.id)}
       />
-      {team.admin ? <ImportResults race={race} /> : null}
+      {decides ? <ImportResults race={race} /> : null}
     </>
   );
 }
@@ -93,9 +104,8 @@ function ranks(row: Result): string {
   return places.filter(Boolean).join(" · ");
 }
 
-function ResultRow({ row }: { row: Result }) {
+function ResultRow({ row, decides }: { row: Result; decides: boolean }) {
   const mine = useMe().id === row.user_id;
-  const admin = useTeam().admin;
   return (
     <li className="flex flex-wrap items-center justify-between gap-2 py-3 text-sm">
       <div className="min-w-0 space-y-0.5">
@@ -115,7 +125,7 @@ function ResultRow({ row }: { row: Result }) {
           </span>
         </p>
       ) : null}
-      {mine || admin ? <ResultActions row={row} /> : null}
+      {mine || decides ? <ResultActions row={row} /> : null}
     </li>
   );
 }

@@ -7,6 +7,25 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.4.0] - 2026-12-28
+
+### Added
+
+- Sections, such as road and trail. Everybody chooses where they belong, and an admin of a section decides
+  its races, enrollments, costs, and results. The season and the budget show one section or all of them.
+- The owner of a team passes it on or deletes it, and is the only one who ends another admin.
+- A member can show a name and a photo to one team, after reading what that means, and take both back at any
+  time. The browser cuts the photo to a small square and leaves its metadata behind.
+- The access log follows a new signing key of the server that the old key signed (protocol 1.1, 7.8).
+
+### Changed
+
+- It needs skadi-api 1.4.0.
+
+### Fixed
+
+- The names of the buttons for a member start with the text that they show, so voice control finds them.
+
 ## [1.2.0] - 2026-12-28
 
 ### Added
