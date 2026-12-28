@@ -19,9 +19,6 @@ echo "==> pins, thresholds, docs, callers"
 sh scripts/check-pins.sh
 sh scripts/check-threshold-drift.sh
 sh scripts/check-workflow-callers.sh
-PATH="$ROOT/.cache/scaffold-venv/bin:$PATH" sh .github/scaffold/scripts/check-ci-jobs.sh . || {
-	echo "ci-jobs check needs .cache/scaffold-venv, which the scaffold step below creates. Run the gate again." >&2
-}
 for file in README.md CHANGELOG.md docs/ai-agent-handoff.md docs/issues.yml; do
 	test -s "$file"
 done
@@ -36,6 +33,8 @@ docker run --rm -u "$(id -u):$(id -g)" -v "$ROOT:$ROOT:ro" -v "$GIT_COMMON:$GIT_
 
 echo "==> scaffold"
 sh scripts/check-scaffold-local.sh
+# After the step above, which creates the virtual environment.
+PATH="$ROOT/.cache/scaffold-venv/bin:$PATH" sh .github/scaffold/scripts/check-ci-jobs.sh .
 
 echo "==> ops.yml: docs, policy, pins, scaffold, threshold drift, suppressions"
 # The jobs of the hosted workflow, from the pinned commondevops. The guardrails token is not needed here.
@@ -58,14 +57,15 @@ git diff --exit-code -- web/src/api
 echo "skipped: node-quality coverage floors from the pinned profile (the test command enforces 95 itself, and check-threshold-drift compares it), strict_tsconfigs (tsc runs with strict)"
 
 echo "==> image (web-build, web-scan)"
-docker build -q -t "$IMAGE" web
-size="$(docker image inspect "$IMAGE" --format '{{.Size}}')"
+# The id and not the tag, which a gate in another checkout may move.
+built="$(docker build -q -t "$IMAGE" web)"
+size="$(docker image inspect "$built" --format '{{.Size}}')"
 echo "$IMAGE $size bytes (limit $MAX_BYTES)"
 test "$size" -le "$MAX_BYTES"
 echo "skipped: web-lint, web-scan, compose-smoke headers (the hosted containerdevops jobs have no local runner)"
 
-echo "==> browser tests (browser, secret-leak)"
-sh scripts/e2e.sh
-echo "skipped: browser axe and installable-app checks, image-guard (Dependabot only), web-publish, release (tag push), mutation-node (schedule; npm run mutation:<group> runs one group of it here)"
+echo "==> browser tests, axe, and the installable app (browser, secret-leak)"
+BROWSER_CHECKS=1 sh scripts/e2e.sh
+echo "skipped: image-guard (Dependabot only), web-publish, release (tag push), rescan (schedule), mutation-node (schedule; npm run mutation:<group> runs one group of it here)"
 
 echo "==> check-ci-local passed"
