@@ -567,7 +567,7 @@ milestones:
             verification: [sh scripts/check-ci-local.sh, npm run mutation:crypto in web/ (Node 24)]
 
       - id: SKW-016
-        status: open
+        status: done
         title: Read a result list whose columns have no known titles
         overview:
           problem: >-
