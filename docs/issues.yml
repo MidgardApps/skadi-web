@@ -598,7 +598,7 @@ milestones:
               files: [web/src/ui/account/Account.tsx]
             verification: [sh scripts/check-ci-local.sh]
       - id: SKW-017
-        status: open
+        status: done
         title: Show the league, and read the file of a run on the device
         overview:
           problem: >-
