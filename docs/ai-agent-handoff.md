@@ -79,8 +79,7 @@ Pinned reusable workflows: `commondevops` v6.33.0, `containerdevops` 6.27.0, `no
   the calls of `common-secrets-sast` and `common-supply-chain` pass `container_username` and the secret
   `GHCR_READ_TOKEN`, which exists for Actions and for Dependabot.
 - An image name takes lower case only, and `github.repository_owner` is `MidgardApps`. Write `ghcr.io/midgardapps/...`,
-  pass `github_owner: midgardapps` to `container-publish`, and let `container-build` scan its own image (`scan_local`)
-  without a hand-off, until [containerdevops 406](https://github.com/pirlruc/containerdevops/issues/406) is fixed.
+  pass `github_owner: midgardapps` to `container-publish`, and let the `*-handoff` job of `images.yml` push the image for the scan, until [containerdevops 406](https://github.com/pirlruc/containerdevops/issues/406) is fixed. The ruleset of `main` requires the `*-scan` checks by name.
 - `ops` checks read the private guardrails repository with the Actions secret `GUARDRAILS_READ_TOKEN`.
   Dependabot runs cannot see it, so they use the Dependabot secret `DEPENDABOT_GITHUB_TOKEN`.
 - The test runner needs Node 24. The gate uses the container.
