@@ -1,4 +1,4 @@
-# containerdevops 6.26.0. uses: and scripts_ref are that tag's commit (CI-034).
+# containerdevops 6.27.0. uses: and scripts_ref are that tag's commit (CI-034).
 # Lint, build, scan, and Compose smoke run on pull requests. The image is published by release.yml,
 # in the run of the tag push.
 
@@ -20,7 +20,7 @@ jobs:
   image-guard:
     permissions:
       pull-requests: read
-    uses: pirlruc/commondevops/.github/workflows/common-image-guard.yml@d234216b59db46b921ff431439f2693beb42cb78 # v6.32.0
+    uses: pirlruc/commondevops/.github/workflows/common-image-guard.yml@f7932e71ccde0323e83423dc58a2633d8d1a6341 # v6.33.0
     with:
       image_paths: |
         web/Dockerfile
@@ -35,11 +35,11 @@ jobs:
       contents: read
       packages: read
       security-events: write
-    uses: pirlruc/containerdevops/.github/workflows/container-lint.yml@3c61eb4aecb95e65638d79f125a109e4bfba20b9 # 6.26.0
+    uses: pirlruc/containerdevops/.github/workflows/container-lint.yml@ddad4e921bbc52089d9b18ca6f1886cf6a3065ef # 6.27.0
     with:
       working_directory: web
       dockerfile: Dockerfile
-      scripts_ref: 3c61eb4aecb95e65638d79f125a109e4bfba20b9
+      scripts_ref: ddad4e921bbc52089d9b18ca6f1886cf6a3065ef
       blocking: true
       run_infra_lint: false
       run_secrets_scan: false
@@ -51,14 +51,14 @@ jobs:
     permissions:
       contents: read
       packages: write
-    uses: pirlruc/containerdevops/.github/workflows/container-build.yml@3c61eb4aecb95e65638d79f125a109e4bfba20b9 # 6.26.0
+    uses: pirlruc/containerdevops/.github/workflows/container-build.yml@ddad4e921bbc52089d9b18ca6f1886cf6a3065ef # 6.27.0
     with:
       context: web
       dockerfile: web/Dockerfile
       image_name: skadi-web:ci
       artifact_name: web-image
       structure_test_config: ""
-      scripts_ref: 3c61eb4aecb95e65638d79f125a109e4bfba20b9
+      scripts_ref: ddad4e921bbc52089d9b18ca6f1886cf6a3065ef
       blocking: true
 
   web-scan:
@@ -70,23 +70,23 @@ jobs:
       contents: read
       packages: read
       security-events: write
-    uses: pirlruc/containerdevops/.github/workflows/container-scan.yml@3c61eb4aecb95e65638d79f125a109e4bfba20b9 # 6.26.0
+    uses: pirlruc/containerdevops/.github/workflows/container-scan.yml@ddad4e921bbc52089d9b18ca6f1886cf6a3065ef # 6.27.0
     with:
       image: ${{ format('ghcr.io/{0}/{1}@{2}', github.repository_owner, needs.web-build.outputs.handoff_package, needs.web-build.outputs.digest) }}
       results_artifact: web-scan
       sarif_category: trivy-web
-      scripts_ref: 3c61eb4aecb95e65638d79f125a109e4bfba20b9
+      scripts_ref: ddad4e921bbc52089d9b18ca6f1886cf6a3065ef
       blocking: true
 
   compose-smoke:
     if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
     permissions:
       contents: read
-    uses: pirlruc/containerdevops/.github/workflows/container-compose-smoke.yml@3c61eb4aecb95e65638d79f125a109e4bfba20b9 # 6.26.0
+    uses: pirlruc/containerdevops/.github/workflows/container-compose-smoke.yml@ddad4e921bbc52089d9b18ca6f1886cf6a3065ef # 6.27.0
     with:
       compose_files: docker-compose.yml
       project_name: skadi-smoke
-      scripts_ref: 3c61eb4aecb95e65638d79f125a109e4bfba20b9
+      scripts_ref: ddad4e921bbc52089d9b18ca6f1886cf6a3065ef
       blocking: true
       # The headers of the page, of a file of /assets/ (its own nginx block), of a script of that block, and of the service worker.
       http_checks: |
@@ -99,6 +99,6 @@ jobs:
     if: always()
     needs: [image-guard, web-lint, web-build, web-scan, compose-smoke]
     permissions: {}
-    uses: pirlruc/commondevops/.github/workflows/common-required-jobs.yml@d234216b59db46b921ff431439f2693beb42cb78 # v6.32.0
+    uses: pirlruc/commondevops/.github/workflows/common-required-jobs.yml@f7932e71ccde0323e83423dc58a2633d8d1a6341 # v6.33.0
     with:
       results: ${{ toJSON(needs) }}

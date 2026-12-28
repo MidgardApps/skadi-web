@@ -15,8 +15,9 @@ You need Docker. The Compose file of
 
 The image of this repository serves the files on port 8080 and passes `/api/` to `http://api:8000`.
 Mount another `api-upstream.conf` over `/etc/nginx/api-upstream.conf` to change that address.
-The server adds the address of its caller to `X-Forwarded-For`. Set `TRUSTED_PROXIES` of the API to 1,
-or to 2 with an HTTPS proxy in front, or all people share one limit for sign-in attempts.
+The server adds the address of its caller to `X-Forwarded-For`. Name that
+address, and the one of an HTTPS proxy in front, in `TRUSTED_PROXY_NETWORKS` of the API, or all people
+share one limit for sign-in attempts.
 Outside `localhost`, browsers allow encryption and installation only over HTTPS.
 
 ## Work on it

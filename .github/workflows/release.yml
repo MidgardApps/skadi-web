@@ -1,7 +1,7 @@
 # A tag push does the whole release in one run: checks, the signed image, the GitHub release, and the
 # image digests in its notes. A release that GITHUB_TOKEN creates raises no release event (CMN-REL-001),
-# so nothing here waits for one. uses: and scripts_ref are the commits of commondevops v6.32.0 and
-# containerdevops 6.26.0 (CI-034). sign stays false on common-release: the image publish signs the container.
+# so nothing here waits for one. uses: and scripts_ref are the commits of commondevops v6.33.0 and
+# containerdevops 6.27.0 (CI-034). sign stays false on common-release: the image publish signs the container.
 
 name: release
 
@@ -19,7 +19,7 @@ jobs:
   version-preflight:
     permissions:
       contents: read
-    uses: pirlruc/commondevops/.github/workflows/common-version-preflight.yml@d234216b59db46b921ff431439f2693beb42cb78 # v6.32.0
+    uses: pirlruc/commondevops/.github/workflows/common-version-preflight.yml@f7932e71ccde0323e83423dc58a2633d8d1a6341 # v6.33.0
     with:
       sources: |
         web/package.json#version
@@ -32,10 +32,10 @@ jobs:
       contents: read
       packages: read
       security-events: write
-    uses: pirlruc/commondevops/.github/workflows/common-supply-chain.yml@d234216b59db46b921ff431439f2693beb42cb78 # v6.32.0
+    uses: pirlruc/commondevops/.github/workflows/common-supply-chain.yml@f7932e71ccde0323e83423dc58a2633d8d1a6341 # v6.33.0
     with:
       blocking: true
-      scripts_ref: d234216b59db46b921ff431439f2693beb42cb78
+      scripts_ref: f7932e71ccde0323e83423dc58a2633d8d1a6341
       license_engine: spdx-deny
       # SC-LIC-005: the org deny list, and the licenses that GPL-3.0-only cannot use.
       license_deny_list: '["AGPL-3.0-only","AGPL-3.0-or-later","SSPL-1.0","BUSL-1.1","CC-BY-NC-4.0","CC-BY-NC-SA-4.0","CC-BY-NC-ND-4.0","Commons-Clause","GPL-2.0-only","CDDL-1.0","CDDL-1.1","EPL-1.0","MPL-1.1","BSD-4-Clause","CPL-1.0"]'
@@ -45,14 +45,14 @@ jobs:
     permissions:
       contents: read
       packages: write
-    uses: pirlruc/containerdevops/.github/workflows/container-build.yml@3c61eb4aecb95e65638d79f125a109e4bfba20b9 # 6.26.0
+    uses: pirlruc/containerdevops/.github/workflows/container-build.yml@ddad4e921bbc52089d9b18ca6f1886cf6a3065ef # 6.27.0
     with:
       context: web
       dockerfile: web/Dockerfile
       image_name: skadi-web:ci
       artifact_name: web-image
       structure_test_config: ""
-      scripts_ref: 3c61eb4aecb95e65638d79f125a109e4bfba20b9
+      scripts_ref: ddad4e921bbc52089d9b18ca6f1886cf6a3065ef
       blocking: true
 
   web-scan:
@@ -62,12 +62,12 @@ jobs:
       contents: read
       packages: read
       security-events: write
-    uses: pirlruc/containerdevops/.github/workflows/container-scan.yml@3c61eb4aecb95e65638d79f125a109e4bfba20b9 # 6.26.0
+    uses: pirlruc/containerdevops/.github/workflows/container-scan.yml@ddad4e921bbc52089d9b18ca6f1886cf6a3065ef # 6.27.0
     with:
       image: ${{ format('ghcr.io/{0}/{1}@{2}', github.repository_owner, needs.web-build.outputs.handoff_package, needs.web-build.outputs.digest) }}
       results_artifact: web-scan
       sarif_category: trivy-web
-      scripts_ref: 3c61eb4aecb95e65638d79f125a109e4bfba20b9
+      scripts_ref: ddad4e921bbc52089d9b18ca6f1886cf6a3065ef
       blocking: true
 
   web-publish:
@@ -77,7 +77,7 @@ jobs:
       contents: read
       id-token: write
       packages: write
-    uses: pirlruc/containerdevops/.github/workflows/container-publish.yml@3c61eb4aecb95e65638d79f125a109e4bfba20b9 # 6.26.0
+    uses: pirlruc/containerdevops/.github/workflows/container-publish.yml@ddad4e921bbc52089d9b18ca6f1886cf6a3065ef # 6.27.0
     with:
       context: web
       dockerfile: web/Dockerfile
@@ -86,14 +86,14 @@ jobs:
       tag_latest: true
       verify_command: /usr/sbin/nginx -v
       structure_test_config: ""
-      scripts_ref: 3c61eb4aecb95e65638d79f125a109e4bfba20b9
+      scripts_ref: ddad4e921bbc52089d9b18ca6f1886cf6a3065ef
       blocking: true
 
   release:
     needs: [supply-chain, web-publish]
     permissions:
       contents: write
-    uses: pirlruc/commondevops/.github/workflows/common-release.yml@d234216b59db46b921ff431439f2693beb42cb78 # v6.32.0
+    uses: pirlruc/commondevops/.github/workflows/common-release.yml@f7932e71ccde0323e83423dc58a2633d8d1a6341 # v6.33.0
     with:
       tag: ${{ github.ref_name }}
       attach_sbom: true
@@ -118,6 +118,6 @@ jobs:
     permissions:
       contents: write
       packages: read
-    uses: pirlruc/commondevops/.github/workflows/common-release-digests.yml@d234216b59db46b921ff431439f2693beb42cb78 # v6.32.0
+    uses: pirlruc/commondevops/.github/workflows/common-release-digests.yml@f7932e71ccde0323e83423dc58a2633d8d1a6341 # v6.33.0
     with:
       images: ${{ needs.image-ref.outputs.image }}

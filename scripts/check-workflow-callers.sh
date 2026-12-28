@@ -4,9 +4,9 @@ set -eu
 
 ROOT="$(git rev-parse --show-toplevel)"
 cd "${ROOT}"
-COMMON=d234216b59db46b921ff431439f2693beb42cb78
-CONTAINER=3c61eb4aecb95e65638d79f125a109e4bfba20b9
-NODE=d7a1d1c7e4a0ed0989b829e7fc6f5d4b9f3e5bf9
+COMMON=f7932e71ccde0323e83423dc58a2633d8d1a6341
+CONTAINER=ddad4e921bbc52089d9b18ca6f1886cf6a3065ef
+NODE=1a9ec968f5df5572ad839592a792e703b1f1d4de
 
 require() {
 	file=$1
@@ -47,4 +47,7 @@ require .github/workflows/ci.yml "node-quality.yml@${NODE}"
 require .github/workflows/release.yml "common-release.yml@${COMMON}"
 require .github/workflows/release.yml "attach_sbom: true"
 require .github/workflows/release.yml "sign: false"
+require .github/workflows/rescan.yml "container-published-rescan.yml@${CONTAINER}"
+require .github/workflows/rescan.yml "common-eol-watch.yml@${COMMON}"
+require .github/workflows/rescan.yml "common-deviation-reminder.yml@${COMMON}"
 echo "workflow callers ok"
