@@ -2,6 +2,7 @@ import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 
 import { ask, type Schemas } from "../../api/client.ts";
+import { forgetBrowser } from "../../api/queries.ts";
 import { pushAddress, pushExists, startPush, stopPush } from "../../push.ts";
 import { useAction, useServices } from "../context.tsx";
 import { Action, Check, Input } from "../parts/Form.tsx";
@@ -58,10 +59,7 @@ function Push({ view }: { view: View }) {
         }),
       );
     } else {
-      await ask(
-        api.POST("/api/v1/me/notices/browsers/forget", { body: { address: address.data ?? "" } }),
-      );
-      await stopPush();
+      await stopPush((held) => forgetBrowser(api, held));
     }
   });
   return (

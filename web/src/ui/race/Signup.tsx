@@ -1,3 +1,4 @@
+import { useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 
 import { ask, type Schemas } from "../../api/client.ts";
@@ -85,7 +86,10 @@ type Sharing = (Share & { first: boolean }) | null;
 function useChoice(race: Race, entry: Entry) {
   const distances = offered(race, entry.terms);
   const before = entry.mine ?? { distance_id: null, federated: false };
-  const [distanceId, setDistanceId] = useState(before.distance_id ?? distances[0]?.id ?? null);
+  const [chosen, setDistanceId] = useState(before.distance_id);
+  // A distance that the team or the organizer withdrew is no choice any more.
+  const known = distances.some((item) => item.id === chosen);
+  const distanceId = known ? chosen : (distances[0]?.id ?? null);
   const [federated, setFederated] = useState(before.federated);
   return { distances, distanceId, setDistanceId, federated, setFederated };
 }
@@ -102,6 +106,7 @@ function SignupForm({
   onDone: () => void;
 }) {
   const { api } = useServices();
+  const client = useQueryClient();
   const path = { team_id: useTeam().id, race_id: race.id };
   const choice = useChoice(race, entry);
   const { distanceId, federated } = choice;
@@ -114,11 +119,17 @@ function SignupForm({
         body: { distance_id: distanceId, federated },
       }),
     );
-    await sharing?.send({
-      raceId: race.id,
-      distanceId,
-      expires: signupExpiry(entry.terms.deadline),
-    });
+    try {
+      await sharing?.send({
+        raceId: race.id,
+        distanceId,
+        expires: signupExpiry(entry.terms.deadline),
+      });
+    } catch (error) {
+      // The enrollment is stored, so the page has to show it and offer to share again.
+      await client.invalidateQueries();
+      throw error;
+    }
   }, onDone);
   return (
     <Section title="Inscrição" intro={deadlineText(entry.terms.deadline)}>

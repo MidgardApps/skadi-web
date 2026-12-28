@@ -98,6 +98,44 @@ test("an athlete signs up without a vault, and the price follows the choice", as
   assert.deepEqual(app.sent(`PUT ${S}/me`), [{ distance_id: ids.long, federated: true }]);
 });
 
+test("a distance that was withdrawn is not sent again", async () => {
+  const mine = { ...enrollment, status: "interested" as const, distance_id: ids.other };
+  const app = await open(
+    PAGE,
+    routes({ [`GET ${S}`]: { ...seasonRace, mine }, [`PUT ${S}/me`]: undefined }),
+  );
+  await press("Mudar a inscrição");
+  await press("Quero ir");
+  assert.deepEqual(app.sent(`PUT ${S}/me`), [{ distance_id: ids.short, federated: false }]);
+});
+
+test("a sign-up whose share fails shows the enrollment, and offers to share again", async () => {
+  const { open: vault, server } = await vaultOf({ consent: "signup" });
+  const { view } = await teamKeyFor({ id: ids.rui, publicKey: vault.content.public_key });
+  let mine: unknown = null;
+  const app = await open(
+    PAGE,
+    routes({
+      "GET /me/vault": server,
+      "PUT /me/vault": server,
+      [`GET ${T}/key`]: view,
+      [`GET ${S}`]: () => ({ ...seasonRace, mine }),
+      [`PUT ${S}/me`]: () => {
+        mine = { ...enrollment, status: "interested", data: "missing" };
+      },
+      "POST /me/envelopes": new Reply(409, "expired", "A partilha falhou."),
+    }),
+  );
+  await press("Cofre, fechado");
+  fill({ "Frase-passe do cofre": PHRASE });
+  await press("Abrir");
+  await see("Fechar o cofre");
+  await app.go(PAGE);
+  await press("Quero ir", section("Inscrição"));
+  await see("A tua inscrição");
+  await see("Partilhar dados");
+});
+
 test("a closed or cancelled race cannot be joined", async () => {
   await open(
     PAGE,

@@ -3,6 +3,7 @@ import { useCallback, useState } from "react";
 
 import { ask } from "../../api/client.ts";
 import { formatMoment } from "../../format.ts";
+import { stopPush } from "../../push.ts";
 import { forgetVault } from "../../vault/store.ts";
 import { useAction, useServices } from "../context.tsx";
 import { NewTeam } from "../Home.tsx";
@@ -11,6 +12,7 @@ import { Badge, Page, Section } from "../parts/Page.tsx";
 import { Failure, Loaded, Message } from "../parts/States.tsx";
 import { useMe } from "../session.tsx";
 import { useVault } from "../vault/VaultProvider.tsx";
+import { useLogout, useSignedOut } from "./signOut.ts";
 import { Alias, NewPassword } from "./SignUp.tsx";
 
 /**
@@ -24,20 +26,19 @@ function useWipe() {
     lock();
     client.removeQueries({ predicate: (query) => query.queryKey[0] !== "me" });
   }, [client, lock]);
-  const signedOut = useCallback(() => client.setQueryData(["me"], null), [client]);
-  return { wipe, signedOut };
+  return { wipe, signedOut: useSignedOut() };
 }
 
 /** The account: name, names in results, password, devices, and the way out. */
 export function Account() {
   const me = useMe();
-  const { api } = useServices();
+  const logout = useLogout();
   const { wipe, signedOut } = useWipe();
   const leave = useAction(
     async () => {
       // The vault locks and the answers go even when the request fails.
       try {
-        await ask(api.POST("/api/v1/auth/logout"));
+        await logout();
       } finally {
         wipe();
       }
@@ -212,6 +213,8 @@ function Farewell() {
         api.POST("/api/v1/auth/me/delete", { body: { password: String(form.get("password")) } }),
       );
       await forgetVault(id);
+      // The account is gone from the server, and only this browser still has its subscription.
+      await stopPush(async () => undefined).catch(() => undefined);
       wipe();
     },
     () => signedOut(),

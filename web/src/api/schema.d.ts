@@ -75,7 +75,7 @@ export interface paths {
         put?: never;
         /**
          * Verify
-         * @description Prove an address with the token of a mail.
+         * @description Prove an address with the token of a mail, and choose the password of the account.
          */
         post: operations["verify_api_v1_auth_verify_post"];
         delete?: never;
@@ -1835,6 +1835,18 @@ export interface components {
             /** Enrollment Ids */
             enrollment_ids: string[];
         };
+        /**
+         * Confirmation
+         * @description The token of a confirmation mail, and the password of the new account.
+         *
+         *     Without a password the account has none, and its owner asks for a new one by mail.
+         */
+        Confirmation: {
+            /** Token */
+            token: string;
+            /** Password */
+            password?: string | null;
+        };
         Criterion: components["schemas"]["Proximity"] | components["schemas"]["Reputation"] | components["schemas"]["Variety"] | components["schemas"]["Quality"] | components["schemas"]["Interest"] | components["schemas"]["Attendance"] | components["schemas"]["Price"] | components["schemas"]["Custom"];
         /**
          * Custom
@@ -2450,14 +2462,6 @@ export interface components {
             own_wrap: components["schemas"]["Sealed"] | null;
             /** Admins */
             admins: components["schemas"]["AdminKey"][];
-        };
-        /**
-         * LinkToken
-         * @description The token of a mail link.
-         */
-        LinkToken: {
-            /** Token */
-            token: string;
         };
         /**
          * Login
@@ -3948,7 +3952,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["LinkToken"];
+                "application/json": components["schemas"]["Confirmation"];
             };
         };
         responses: {
@@ -4676,7 +4680,7 @@ export interface operations {
                 last?: string | null;
                 /** @description Items on the page. */
                 limit?: number;
-                /** @description Where the page starts, from the header X-Next-Cursor. */
+                /** @description Where the page starts, from the page before. */
                 cursor?: string | null;
             };
             header?: never;
@@ -6047,7 +6051,7 @@ export interface operations {
                 last?: string | null;
                 /** @description Items on the page. */
                 limit?: number;
-                /** @description Where the page starts, from the header X-Next-Cursor. */
+                /** @description Where the page starts, from the page before. */
                 cursor?: string | null;
             };
             header?: never;
@@ -6083,7 +6087,7 @@ export interface operations {
             query?: {
                 /** @description Items on the page. */
                 limit?: number;
-                /** @description Where the page starts, from the header X-Next-Cursor. */
+                /** @description Where the page starts, from the page before. */
                 cursor?: string | null;
             };
             header?: never;

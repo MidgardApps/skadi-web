@@ -32,7 +32,15 @@ export async function startPush(key: string): Promise<string> {
   return subscription.endpoint;
 }
 
-/** Stop push in this browser. */
-export async function stopPush(): Promise<void> {
-  await (await (await manager()).getSubscription())?.unsubscribe();
+/** Stop push in this browser: tell the server with `forget`, and end the subscription also when that fails. */
+export async function stopPush(forget: (address: string) => Promise<unknown>): Promise<void> {
+  const address = await pushAddress();
+  if (address === null) {
+    return;
+  }
+  try {
+    await forget(address);
+  } finally {
+    await (await (await manager()).getSubscription())?.unsubscribe();
+  }
 }

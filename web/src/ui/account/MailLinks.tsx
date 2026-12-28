@@ -1,13 +1,12 @@
 /** The pages that links in mails open. The token is in the fragment, which no server sees. */
 
-import { useEffect, useRef } from "react";
 import { Link, useLocation } from "react-router";
 
 import { ask } from "../../api/client.ts";
 import { useAction, useServices } from "../context.tsx";
 import { Form, Input, value } from "../parts/Form.tsx";
 import { Page } from "../parts/Page.tsx";
-import { Failure, Loading, Message } from "../parts/States.tsx";
+import { Message } from "../parts/States.tsx";
 import { buttonClass } from "../parts/styles.ts";
 import { NewPassword } from "./SignUp.tsx";
 
@@ -22,19 +21,18 @@ const TO_SIGN_IN = (
   </Link>
 );
 
-/** Confirm the address of a new account. */
+/**
+ * Confirm the address of a new account, and choose its password. Somebody else may have typed the one
+ * of the registration, so only this one counts. Opening the page sends nothing: mail programs open links.
+ */
 export function Verify() {
   const { api } = useServices();
   const token = useLinkToken();
-  const verify = useAction(() => ask(api.POST("/api/v1/auth/verify", { body: { token } })));
-  const sent = useRef(false);
-  const { act } = verify;
-  useEffect(() => {
-    if (!sent.current) {
-      sent.current = true;
-      act();
-    }
-  }, [act]);
+  const verify = useAction((form: FormData) =>
+    ask(
+      api.POST("/api/v1/auth/verify", { body: { token, password: String(form.get("password")) } }),
+    ),
+  );
   return (
     <Page title="Confirmar o endereço" width="narrow">
       {verify.done ? (
@@ -42,9 +40,17 @@ export function Verify() {
           <Message tone="good">O teu endereço está confirmado.</Message>
           {TO_SIGN_IN}
         </>
-      ) : null}
-      {verify.error ? <Failure text={verify.error} /> : null}
-      {verify.done || verify.error ? null : <Loading />}
+      ) : (
+        <>
+          <p className="text-sm text-soft">
+            Escreve a palavra-passe com que queres entrar. Pode ser a que escolheste ao criar a
+            conta, mas só conta a que escreveres aqui.
+          </p>
+          <Form onSubmit={verify.act} submit="Confirmar" busy={verify.busy} error={verify.error}>
+            <NewPassword />
+          </Form>
+        </>
+      )}
     </Page>
   );
 }

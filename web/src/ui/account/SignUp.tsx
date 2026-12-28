@@ -60,7 +60,10 @@ export function SignUp() {
       {signUp.done ? (
         <Message tone="good">
           <p className="font-semibold">Vê o teu e-mail.</p>
-          <p>Enviámos uma ligação para confirmares o endereço. Depois já podes entrar.</p>
+          <p>
+            Enviámos uma ligação para confirmares o endereço e a palavra-passe. Depois já podes
+            entrar.
+          </p>
         </Message>
       ) : (
         <Form onSubmit={signUp.act} submit="Criar conta" busy={signUp.busy} error={signUp.error}>
