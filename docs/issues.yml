@@ -661,3 +661,36 @@ milestones:
             instructions:
               files: [web/src/ui/circuits/CircuitsPage.tsx, web/src/ui/circuits/RaceCircuits.tsx]
             verification: [sh scripts/check-ci-local.sh]
+
+      - id: SKW-019
+        status: open
+        title: Hold TypeScript at 5 until the client generator accepts a newer major
+        overview:
+          problem: >-
+            openapi-typescript writes the typed API client and accepts only TypeScript 5. When Dependabot
+            proposes a newer major, npm cannot resolve it, and the monthly npm update fails together with the
+            updates that would work. The hold in dependabot.yml had no recorded deviation.
+          goal: The web updates of Dependabot arrive every month, and the hold ends as soon as it can.
+        decision: >-
+          In the context of the monthly web updates, facing a client generator that accepts only
+          TypeScript 5, we decided to ignore TypeScript 6 and later in Dependabot, to achieve updates
+          that resolve, accepting that a person has to notice when the generator accepts a newer major.
+        acceptance_criteria:
+          - The npm update of Dependabot resolves
+          - The deviation and the ignore are removed together
+        guardrail_refs: [SC-DEP-003]
+        tasks:
+          - id: SKW-019-T1
+            status: done
+            title: Record the deviation for the hold on TypeScript 6 and later
+            instructions:
+              files: [.github/dependabot.yml, docs/guardrail-deviations.yml]
+            verification: [sh scripts/check-ci-local.sh]
+          - id: SKW-019-T2
+            status: open
+            title: Move to the next TypeScript major and remove the hold
+            instructions:
+              files: [web/package.json, web/package-lock.json, .github/dependabot.yml, docs/guardrail-deviations.yml]
+            verification:
+              - npm view openapi-typescript peerDependencies names the new major
+              - sh scripts/check-ci-local.sh
