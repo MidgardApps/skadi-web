@@ -151,6 +151,7 @@ test("every page fits, is accessible, and breaks no rule of the browser", async 
   await visit(`${home}/pontuacao`, "pontuacao", "Guardar");
   await visit(`${home}/orcamento?ano=${raceYear}`, "orcamento", "Trail da Serra Alta");
   await visit(`${home}/estatisticas`, "estatisticas", "Estatísticas");
+  await visit(`${home}/liga`, "liga", "Entrar na liga");
   await visit(`${home}/provas/nova`, "prova-nova", "Nome");
   await visit("/cofre/partilhas", "partilhas", "Partilhado agora");
   await page.goto("/cofre/registo");

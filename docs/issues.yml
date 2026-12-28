@@ -597,3 +597,35 @@ milestones:
             instructions:
               files: [web/src/ui/account/Account.tsx]
             verification: [sh scripts/check-ci-local.sh]
+      - id: SKW-017
+        status: open
+        title: Show the league, and read the file of a run on the device
+        overview:
+          problem: >-
+            The API ranks trainings and races, and the app has no page for it. The file of a watch holds the
+            course, the hours, and the heart rate, which the league does not need.
+          goal: A member brings a run with a file, sees what is sent before it is sent, and finds it in the boards.
+        decision: >-
+          In the context of a league inside a team, facing files that show where somebody lives, we decided to
+          read GPX, FIT, and TCX files with a small reader of our own in the browser and to send only the
+          numbers, and the course only for a race, to achieve boards without a track of any training, accepting
+          that the server cannot recalculate the numbers.
+        acceptance_criteria:
+          - The request of a training has no course, hour, or heart rate
+          - A race is proposed only to somebody with a place in it, on its day or the next one
+          - Nobody is in the league before accepting its text, and leaving deletes all runs
+          - The map of a course loads only after a click
+        guardrail_refs: [WEB-DATA-002, NODE-TEST-005, WEB-TEST-002]
+        tasks:
+          - id: SKW-017-T1
+            status: done
+            title: Read GPX, FIT, and TCX files and work out the numbers of a run
+            instructions:
+              files: [web/src/league/read.ts, web/src/league/fit.ts, web/src/league/xml.ts, web/src/league/measure.ts, web/src/league/course.ts]
+            verification: [sh scripts/check-ci-local.sh]
+          - id: SKW-017-T2
+            status: done
+            title: Show the boards, the own runs, and the course of a race
+            instructions:
+              files: [web/src/ui/league/LeaguePage.tsx, web/src/ui/league/Courses.tsx, web/e2e/league.spec.ts]
+            verification: [sh scripts/check-ci-local.sh, sh scripts/e2e.sh league]

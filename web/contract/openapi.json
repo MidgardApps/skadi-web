@@ -4656,6 +4656,645 @@
         }
       }
     },
+    "/api/v1/teams/{team_id}/league": {
+      "get": {
+        "tags": [
+          "league"
+        ],
+        "summary": "League",
+        "description": "Tell whether the caller is in the league.",
+        "operationId": "league_api_v1_teams__team_id__league_get",
+        "parameters": [
+          {
+            "name": "team_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Team Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LeagueView"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/teams/{team_id}/league/me": {
+      "put": {
+        "tags": [
+          "league"
+        ],
+        "summary": "Join League",
+        "description": "Take part, after reading the text.",
+        "operationId": "join_league_api_v1_teams__team_id__league_me_put",
+        "parameters": [
+          {
+            "name": "team_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Team Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/JoinBody"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "league"
+        ],
+        "summary": "Leave League",
+        "description": "Leave the league. Every run is deleted now.",
+        "operationId": "leave_league_api_v1_teams__team_id__league_me_delete",
+        "parameters": [
+          {
+            "name": "team_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Team Id"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/teams/{team_id}/league/boards": {
+      "get": {
+        "tags": [
+          "league"
+        ],
+        "summary": "League Boards",
+        "description": "Return the boards of the trainings or of the races, for a time and a section.",
+        "operationId": "league_boards_api_v1_teams__team_id__league_boards_get",
+        "parameters": [
+          {
+            "name": "team_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Team Id"
+            }
+          },
+          {
+            "name": "kind",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "enum": [
+                "training",
+                "race"
+              ],
+              "type": "string",
+              "title": "Kind"
+            }
+          },
+          {
+            "name": "year",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "integer",
+                  "maximum": 2100,
+                  "minimum": 2000
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Year"
+            }
+          },
+          {
+            "name": "month",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "integer",
+                  "maximum": 12,
+                  "minimum": 1
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Month"
+            }
+          },
+          {
+            "name": "section_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Section Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Board"
+                  },
+                  "title": "Response League Boards Api V1 Teams  Team Id  League Boards Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/teams/{team_id}/league/runs": {
+      "get": {
+        "tags": [
+          "league"
+        ],
+        "summary": "Runs",
+        "description": "List the own runs of a year. An admin of the team can read the runs of a member.",
+        "operationId": "runs_api_v1_teams__team_id__league_runs_get",
+        "parameters": [
+          {
+            "name": "team_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Team Id"
+            }
+          },
+          {
+            "name": "year",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "maximum": 2100,
+              "minimum": 2000,
+              "title": "Year"
+            }
+          },
+          {
+            "name": "user_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "User Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/RunView"
+                  },
+                  "title": "Response Runs Api V1 Teams  Team Id  League Runs Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "league"
+        ],
+        "summary": "Add Training",
+        "description": "Add a training. It has no map.",
+        "operationId": "add_training_api_v1_teams__team_id__league_runs_post",
+        "parameters": [
+          {
+            "name": "team_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Team Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TrainingBody"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RunView"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/teams/{team_id}/league/runs/{run_id}": {
+      "delete": {
+        "tags": [
+          "league"
+        ],
+        "summary": "Delete Run",
+        "description": "Delete an own run.",
+        "operationId": "delete_run_api_v1_teams__team_id__league_runs__run_id__delete",
+        "parameters": [
+          {
+            "name": "run_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Run Id"
+            }
+          },
+          {
+            "name": "team_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Team Id"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/teams/{team_id}/league/runs/{run_id}/hidden": {
+      "put": {
+        "tags": [
+          "league"
+        ],
+        "summary": "Hide Run",
+        "description": "Take an impossible run out of the boards, and tell the athlete why.",
+        "operationId": "hide_run_api_v1_teams__team_id__league_runs__run_id__hidden_put",
+        "parameters": [
+          {
+            "name": "run_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Run Id"
+            }
+          },
+          {
+            "name": "team_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Team Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/HideBody"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "league"
+        ],
+        "summary": "Show Run",
+        "description": "Put a run back in the boards.",
+        "operationId": "show_run_api_v1_teams__team_id__league_runs__run_id__hidden_delete",
+        "parameters": [
+          {
+            "name": "run_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Run Id"
+            }
+          },
+          {
+            "name": "team_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Team Id"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/teams/{team_id}/league/races/{race_id}/runs": {
+      "get": {
+        "tags": [
+          "league"
+        ],
+        "summary": "Race Runs",
+        "description": "List who brought a map of a race.",
+        "operationId": "race_runs_api_v1_teams__team_id__league_races__race_id__runs_get",
+        "parameters": [
+          {
+            "name": "race_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Race Id"
+            }
+          },
+          {
+            "name": "team_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Team Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/RaceRunView"
+                  },
+                  "title": "Response Race Runs Api V1 Teams  Team Id  League Races  Race Id  Runs Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/teams/{team_id}/league/races/{race_id}/me": {
+      "put": {
+        "tags": [
+          "league"
+        ],
+        "summary": "Put Own Race",
+        "description": "Add or replace the own run in a race, with its map.",
+        "operationId": "put_own_race_api_v1_teams__team_id__league_races__race_id__me_put",
+        "parameters": [
+          {
+            "name": "race_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Race Id"
+            }
+          },
+          {
+            "name": "team_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Team Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RaceRunBody"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RunView"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/me/vault": {
       "get": {
         "tags": [
@@ -5624,6 +6263,28 @@
         ],
         "title": "Best",
         "description": "A personal best on the road."
+      },
+      "Board": {
+        "properties": {
+          "key": {
+            "type": "string",
+            "title": "Key"
+          },
+          "places": {
+            "items": {
+              "$ref": "#/components/schemas/Place"
+            },
+            "type": "array",
+            "title": "Places"
+          }
+        },
+        "type": "object",
+        "required": [
+          "key",
+          "places"
+        ],
+        "title": "Board",
+        "description": "One list. A board that nobody is on is left out."
       },
       "Bracket": {
         "properties": {
@@ -7456,6 +8117,23 @@
         "title": "Health",
         "description": "State of the service."
       },
+      "HideBody": {
+        "properties": {
+          "reason": {
+            "type": "string",
+            "maxLength": 120,
+            "pattern": "^[^\\s\\p{C}]([^\\p{C}]*[^\\s\\p{C}])?$",
+            "title": "Reason"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "reason"
+        ],
+        "title": "HideBody",
+        "description": "Why a run does not count. The athlete reads it."
+      },
       "Import": {
         "properties": {
           "rows": {
@@ -7671,6 +8349,21 @@
         "title": "InvitedAccount",
         "description": "An account for an invited address that has none."
       },
+      "JoinBody": {
+        "properties": {
+          "consent_version": {
+            "type": "integer",
+            "title": "Consent Version"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "consent_version"
+        ],
+        "title": "JoinBody",
+        "description": "The text that the member accepted."
+      },
       "KeyBody": {
         "properties": {
           "version": {
@@ -7788,6 +8481,24 @@
         ],
         "title": "LayoutQuestion",
         "description": "The masked columns of one list."
+      },
+      "LeagueView": {
+        "properties": {
+          "joined": {
+            "type": "boolean",
+            "title": "Joined"
+          },
+          "consent": {
+            "$ref": "#/components/schemas/Consent"
+          }
+        },
+        "type": "object",
+        "required": [
+          "joined",
+          "consent"
+        ],
+        "title": "LeagueView",
+        "description": "Whether the caller takes part, and the text to accept before."
       },
       "Login": {
         "properties": {
@@ -8481,6 +9192,36 @@
         "title": "Person",
         "description": "A member by alias."
       },
+      "Place": {
+        "properties": {
+          "rank": {
+            "type": "integer",
+            "title": "Rank"
+          },
+          "user_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "User Id"
+          },
+          "alias": {
+            "type": "string",
+            "title": "Alias"
+          },
+          "value": {
+            "type": "number",
+            "title": "Value"
+          }
+        },
+        "type": "object",
+        "required": [
+          "rank",
+          "user_id",
+          "alias",
+          "value"
+        ],
+        "title": "Place",
+        "description": "Somebody on a board."
+      },
       "Price": {
         "properties": {
           "id": {
@@ -9046,6 +9787,185 @@
         "title": "RaceCard",
         "description": "A race in a list. A client filters and sorts the whole list itself."
       },
+      "RaceRunBody": {
+        "properties": {
+          "day": {
+            "type": "string",
+            "format": "date",
+            "title": "Day"
+          },
+          "distance_m": {
+            "type": "integer",
+            "maximum": 400000.0,
+            "minimum": 500.0,
+            "title": "Distance M"
+          },
+          "climb_m": {
+            "type": "integer",
+            "maximum": 30000.0,
+            "minimum": 0.0,
+            "title": "Climb M"
+          },
+          "seconds": {
+            "type": "integer",
+            "maximum": 864000.0,
+            "minimum": 60.0,
+            "title": "Seconds"
+          },
+          "best_1k": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 864000.0,
+                "minimum": 60.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Best 1K"
+          },
+          "best_5k": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 864000.0,
+                "minimum": 60.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Best 5K"
+          },
+          "best_10k": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 864000.0,
+                "minimum": 60.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Best 10K"
+          },
+          "best_half": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 864000.0,
+                "minimum": 60.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Best Half"
+          },
+          "best_marathon": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 864000.0,
+                "minimum": 60.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Best Marathon"
+          },
+          "track": {
+            "items": {
+              "prefixItems": [
+                {
+                  "type": "number",
+                  "maximum": 90.0,
+                  "minimum": -90.0
+                },
+                {
+                  "type": "number",
+                  "maximum": 180.0,
+                  "minimum": -180.0
+                }
+              ],
+              "type": "array",
+              "maxItems": 2,
+              "minItems": 2
+            },
+            "type": "array",
+            "maxItems": 300,
+            "minItems": 2,
+            "title": "Track"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "day",
+          "distance_m",
+          "climb_m",
+          "seconds",
+          "track"
+        ],
+        "title": "RaceRunBody",
+        "description": "A run in a race that the member signed up for, with its simplified course."
+      },
+      "RaceRunView": {
+        "properties": {
+          "user_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "User Id"
+          },
+          "alias": {
+            "type": "string",
+            "title": "Alias"
+          },
+          "distance_m": {
+            "type": "integer",
+            "title": "Distance M"
+          },
+          "climb_m": {
+            "type": "integer",
+            "title": "Climb M"
+          },
+          "seconds": {
+            "type": "integer",
+            "title": "Seconds"
+          },
+          "track": {
+            "items": {
+              "prefixItems": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "number"
+                }
+              ],
+              "type": "array",
+              "maxItems": 2,
+              "minItems": 2
+            },
+            "type": "array",
+            "title": "Track"
+          }
+        },
+        "type": "object",
+        "required": [
+          "user_id",
+          "alias",
+          "distance_m",
+          "climb_m",
+          "seconds",
+          "track"
+        ],
+        "title": "RaceRunView",
+        "description": "The run of a member in a race, with its course, for the team."
+      },
       "RaceView": {
         "properties": {
           "id": {
@@ -9604,6 +10524,90 @@
         ],
         "title": "RoleChange",
         "description": "A new role."
+      },
+      "RunView": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "user_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "User Id"
+          },
+          "race_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Race Id"
+          },
+          "race_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Race Name"
+          },
+          "day": {
+            "type": "string",
+            "format": "date",
+            "title": "Day"
+          },
+          "surface": {
+            "type": "string",
+            "title": "Surface"
+          },
+          "distance_m": {
+            "type": "integer",
+            "title": "Distance M"
+          },
+          "climb_m": {
+            "type": "integer",
+            "title": "Climb M"
+          },
+          "seconds": {
+            "type": "integer",
+            "title": "Seconds"
+          },
+          "hidden_reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Hidden Reason"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "user_id",
+          "race_id",
+          "race_name",
+          "day",
+          "surface",
+          "distance_m",
+          "climb_m",
+          "seconds",
+          "hidden_reason"
+        ],
+        "title": "RunView",
+        "description": "A run for the athlete and for the admins."
       },
       "Runner": {
         "properties": {
@@ -10194,6 +11198,14 @@
         "title": "Suggestion",
         "description": "A series that may be the right one, from 0 to 1."
       },
+      "Surface": {
+        "type": "string",
+        "enum": [
+          "road",
+          "trail",
+          "other"
+        ]
+      },
       "Table": {
         "patternProperties": {
           "^[^\\s\\p{C}]([^\\p{C}]*[^\\s\\p{C}])?$": {
@@ -10544,6 +11556,112 @@
         ],
         "title": "Total",
         "description": "Sums in cents of a race or an athlete."
+      },
+      "TrainingBody": {
+        "properties": {
+          "day": {
+            "type": "string",
+            "format": "date",
+            "title": "Day"
+          },
+          "distance_m": {
+            "type": "integer",
+            "maximum": 400000.0,
+            "minimum": 500.0,
+            "title": "Distance M"
+          },
+          "climb_m": {
+            "type": "integer",
+            "maximum": 30000.0,
+            "minimum": 0.0,
+            "title": "Climb M"
+          },
+          "seconds": {
+            "type": "integer",
+            "maximum": 864000.0,
+            "minimum": 60.0,
+            "title": "Seconds"
+          },
+          "best_1k": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 864000.0,
+                "minimum": 60.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Best 1K"
+          },
+          "best_5k": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 864000.0,
+                "minimum": 60.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Best 5K"
+          },
+          "best_10k": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 864000.0,
+                "minimum": 60.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Best 10K"
+          },
+          "best_half": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 864000.0,
+                "minimum": 60.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Best Half"
+          },
+          "best_marathon": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 864000.0,
+                "minimum": 60.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Best Marathon"
+          },
+          "surface": {
+            "$ref": "#/components/schemas/Surface"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "day",
+          "distance_m",
+          "climb_m",
+          "seconds",
+          "surface"
+        ],
+        "title": "TrainingBody",
+        "description": "A training. It has no map, and no place."
       },
       "TripBody": {
         "properties": {

@@ -10,6 +10,7 @@ import {
   Lock,
   LockOpen,
   MountainSnow,
+  Trophy,
   Users,
   type LucideIcon,
 } from "lucide-react";
@@ -97,6 +98,7 @@ function VaultLink() {
 const PLACES: readonly { path: string; label: string; icon: LucideIcon; end?: boolean }[] = [
   { path: "", label: "Época", icon: CalendarDays, end: true },
   { path: "/descobrir", label: "Descobrir", icon: Compass },
+  { path: "/liga", label: "Liga", icon: Trophy },
   { path: "/estatisticas", label: "Estatísticas", icon: ChartNoAxesColumn },
   { path: "/membros", label: "Equipa", icon: Users },
 ];
@@ -111,13 +113,13 @@ function TeamBar() {
       aria-label="Equipa"
       className="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-surface pb-[env(safe-area-inset-bottom)] md:static md:border-t-0 md:pb-0"
     >
-      <ul className="mx-auto grid max-w-6xl grid-cols-4 md:flex md:gap-1 md:px-4">
+      <ul className="mx-auto grid max-w-6xl grid-cols-5 md:flex md:gap-1 md:px-4">
         {PLACES.map(({ path, label, icon: Icon, end }) => (
           <li key={label}>
             <NavLink
               to={`/equipas/${team.id}${path}`}
               end={end}
-              className="flex min-h-14 flex-col items-center justify-center gap-0.5 border-accent text-xs font-medium text-soft hover:text-ink aria-[current=page]:text-accent md:min-h-11 md:flex-row md:gap-2 md:border-b-2 md:border-transparent md:px-3 md:text-sm md:aria-[current=page]:border-accent"
+              className="flex min-h-14 flex-col items-center justify-center gap-0.5 border-accent text-xs font-medium max-[359px]:text-[0.65rem] text-soft hover:text-ink aria-[current=page]:text-accent md:min-h-11 md:flex-row md:gap-2 md:border-b-2 md:border-transparent md:px-3 md:text-sm md:aria-[current=page]:border-accent"
             >
               <Icon aria-hidden="true" className="size-5 md:size-4" />
               {label}

@@ -4,6 +4,7 @@ import { ask, type Schemas } from "../../api/client.ts";
 import { formatKm, formatPace, formatTime, today } from "../../format.ts";
 import { OUTCOMES } from "../../labels.ts";
 import { useAction, useServices } from "../context.tsx";
+import { Courses } from "../league/Courses.tsx";
 import { Action } from "../parts/Form.tsx";
 import { Badge, Page, Section } from "../parts/Page.tsx";
 import { Empty, Failure, Loaded } from "../parts/States.tsx";
@@ -35,7 +36,12 @@ export function ResultsPage() {
             <Empty title="A prova ainda não aconteceu" />
           ) : (
             <Loaded query={results}>
-              {(rows) => <Results race={found} rows={rows} decides={decides} />}
+              {(rows) => (
+                <>
+                  <Results race={found} rows={rows} decides={decides} />
+                  <Courses raceId={raceId} />
+                </>
+              )}
             </Loaded>
           )
         }
