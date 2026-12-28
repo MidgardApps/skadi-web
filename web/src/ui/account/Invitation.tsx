@@ -8,6 +8,7 @@ import { Page } from "../parts/Page.tsx";
 import { Failure, Loaded, Message } from "../parts/States.tsx";
 import { buttonClass } from "../parts/styles.ts";
 import { useLinkToken } from "./MailLinks.tsx";
+import { useLogout, useSignedOut } from "./signOut.ts";
 import { Alias, NewPassword } from "./SignUp.tsx";
 
 /** Join a team with the link of an invitation, with or without an account. */
@@ -33,7 +34,7 @@ export function Invitation() {
             <Loaded query={me}>
               {(account) =>
                 account ? (
-                  <Accept token={token} email={account.email} />
+                  <Accept token={token} email={account.email} invited={invitation.email} />
                 ) : (
                   <Register token={token} invitation={invitation} />
                 )
@@ -46,7 +47,31 @@ export function Invitation() {
   );
 }
 
-function Accept({ token, email }: { token: string; email: string }) {
+function Accept({ token, email, invited }: { token: string; email: string; invited: string }) {
+  return email.toLowerCase() === invited.toLowerCase() ? (
+    <Join token={token} email={email} />
+  ) : (
+    <OtherAccount email={email} invited={invited} />
+  );
+}
+
+/** The invitation is for another address, which this account cannot use. */
+function OtherAccount({ email, invited }: { email: string; invited: string }) {
+  const change = useAction(useLogout(), useSignedOut());
+  return (
+    <div className="space-y-3">
+      <Message tone="warn">
+        Entraste como {email}, mas o convite é para {invited}.
+      </Message>
+      <Failure text={change.error} />
+      <Action look="main" busy={change.busy} onClick={() => change.act()}>
+        Mudar de conta
+      </Action>
+    </div>
+  );
+}
+
+function Join({ token, email }: { token: string; email: string }) {
   const { api } = useServices();
   const navigate = useNavigate();
   const accept = useAction(

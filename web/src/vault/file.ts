@@ -9,14 +9,37 @@ export function vaultFile(document: VaultDocument): Blob {
   return new Blob([JSON.stringify(document)], { type: "application/json" });
 }
 
+type Loose = Record<string, unknown>;
+
+const fields = (value: unknown): Loose =>
+  typeof value === "object" && value !== null ? (value as Loose) : {};
+
+const areTexts = (item: Loose, names: readonly string[]): boolean =>
+  names.every((name) => typeof item[name] === "string");
+
+const isKdf = (kdf: Loose): boolean =>
+  areTexts(kdf, ["name", "salt"]) &&
+  ["memory_kib", "passes", "lanes"].every((name) => Number.isInteger(kdf[name]));
+
+const isHeader = ({ format, version, revision }: Loose): boolean =>
+  format === "skadi/vault" &&
+  version === 1 &&
+  Number.isSafeInteger(revision) &&
+  Number(revision) > 0;
+
+const isWraps = (wraps: unknown): boolean =>
+  Array.isArray(wraps) &&
+  wraps.length > 0 &&
+  wraps.every((wrap) => areTexts(fields(wrap), ["method", "iv", "ciphertext"]));
+
+/** Whether the file has the parts of a vault. Decryption then proves that they belong together. */
 function isVault(value: unknown): value is VaultDocument {
-  const { format, version, kdf, wraps, ciphertext } = (value ?? {}) as Partial<VaultDocument>;
+  const vault = fields(value);
   return (
-    format === "skadi/vault" &&
-    version === 1 &&
-    Boolean(kdf) &&
-    Array.isArray(wraps) &&
-    typeof ciphertext === "string"
+    isHeader(vault) &&
+    areTexts(vault, ["user_id", "iv", "ciphertext"]) &&
+    isKdf(fields(vault.kdf)) &&
+    isWraps(vault.wraps)
   );
 }
 

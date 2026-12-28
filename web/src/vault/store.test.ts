@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { openDB } from "idb";
 
-import { forgetVault, readVault, writeVault, type StoredVault } from "./store.ts";
+import { forgetVault, keepOpened, readVault, writeVault, type StoredVault } from "./store.ts";
 
 const vault = (user: string): StoredVault => ({
   document: {
@@ -35,4 +35,20 @@ test("a vault from before 1.1 loses its reminder date when it is read", async ()
   const again = await openDB("skadi", 1);
   assert.deepEqual(await again.get("vaults", "store-b"), vault("store-b"));
   again.close();
+});
+
+test("an opened copy of the server is kept, and never replaces a newer or equal one", async () => {
+  const copy = (revision: number, synced: number): StoredVault => {
+    const base = vault("store-c");
+    return { ...base, synced, document: { ...base.document, revision } };
+  };
+  await keepOpened(copy(3, 3));
+  assert.deepEqual(await readVault("store-c"), copy(3, 3));
+  await keepOpened(copy(2, 2));
+  assert.deepEqual(await readVault("store-c"), copy(3, 3));
+  // Another tab wrote this revision, and what it says about the server stays.
+  await keepOpened(copy(3, 1));
+  assert.deepEqual(await readVault("store-c"), copy(3, 3));
+  await keepOpened(copy(4, 4));
+  assert.deepEqual(await readVault("store-c"), copy(4, 4));
 });

@@ -424,7 +424,7 @@ milestones:
             verification: [Two local gates started together both pass]
 
       - id: SKW-012
-        status: open
+        status: done
         title: Let Dependabot clone the private submodules
         overview:
           problem: >-
@@ -483,3 +483,45 @@ milestones:
             verification:
               - npm test in web/ (Node 24)
               - sh scripts/check-ci-local.sh
+
+      - id: SKW-014
+        status: done
+        title: Close the findings of the wave 10 review
+        overview:
+          problem: >-
+            An open vault stayed open when another tab signed in with another account. A device
+            without a vault accepted a backup of any revision, and shared data opened with a team key
+            that nobody accepted. A confirmation link acted as soon as it was opened, and push went on
+            after a sign-out. The service worker could serve an old page after an update.
+          goal: State of an account never outlives it, and the client checks every key and backup before it uses them.
+        decision: >-
+          In the context of a browser that several people or tabs can share, facing state that was tied
+          to the page and not to the account, we decided to key the pages by the account id and to
+          repeat the checks of the protocol on every path that opens a vault or a team key, to achieve
+          one rule without exceptions, accepting that a change of account loses a half-filled form.
+        acceptance_criteria:
+          - A test changes the account under an open vault and finds a closed vault and no old answer
+          - A backup of another revision than the server reports opens on no device
+          - A confirmation link sends nothing before the person chooses a password
+          - A sign-out ends the push subscription also when the server does not answer
+          - An answer of the API carries each security header once
+        guardrail_refs: [WEB-DATA-002, WEB-SEC-001, APP-SHEET-001, APP-SHEET-002, NODE-TEST-005]
+        tasks:
+          - id: SKW-014-T1
+            status: done
+            title: Tie the vault, answers, and pages to the account, and check every backup and team key
+            instructions:
+              files: [web/src/ui/session.tsx, web/src/api/queries.ts, web/src/vault/state.ts, web/src/vault/openShared.ts, web/src/ui/vault/VaultProvider.tsx, web/src/vault/file.ts]
+            verification: [sh scripts/check-ci-local.sh]
+          - id: SKW-014-T2
+            status: done
+            title: Correct mail links, invitations, sign-out, sign-up, and the service worker
+            instructions:
+              files: [web/src/ui/account/MailLinks.tsx, web/src/ui/account/Invitation.tsx, web/src/ui/account/signOut.ts, web/src/ui/race/Signup.tsx, web/pwa/sw.js, web/vite.config.ts]
+            verification: [sh scripts/check-ci-local.sh]
+          - id: SKW-014-T3
+            status: done
+            title: Send one set of headers for the API, and measure mutants in the other vault files
+            instructions:
+              files: [web/api-headers.conf, web/nginx.conf, web/e2e/headers.spec.ts, web/package.json, .github/workflows/mutation-node.yml]
+            verification: [sh scripts/check-ci-local.sh, npm run mutation:trust in web/ (Node 24)]

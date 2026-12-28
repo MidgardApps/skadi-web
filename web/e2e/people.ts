@@ -82,6 +82,8 @@ export async function signUp(page: Page, email: string, alias: string): Promise<
   await press(page, "Criar conta");
   await expect(page.getByText("Vê o teu e-mail.", { exact: true })).toBeVisible();
   await page.goto(await linkFor(page.request, email, "confirmar"));
+  await page.getByLabel("Palavra-passe").fill(PASSWORD);
+  await press(page, "Confirmar");
   await expect(
     page.locator("#content").getByText("O teu endereço está confirmado.", { exact: true }),
   ).toBeVisible();

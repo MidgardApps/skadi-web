@@ -18,7 +18,7 @@ import {
   until,
   type Routes,
 } from "../../test/app.tsx";
-import { ids, inDays, race } from "../../test/data.ts";
+import { ids, inDays, me, race } from "../../test/data.ts";
 import {
   PHRASE,
   PROFILE,
@@ -100,6 +100,47 @@ test("another device opens the backup, and a wrong passphrase does not", async (
   await see(/Validade da licença: caducou a 01\/01\/2020/);
   await press("Fechar o cofre");
   await see("Abrir o cofre");
+});
+
+test("the copy that opened from the server stays on this device, and a newer one is not replaced", async () => {
+  const { open: vault, server } = await vaultOf();
+  await open("/cofre", vaultRoutes(server));
+  assert.equal(await readVault(ids.ana), null);
+  await unlock();
+  const revision = vault.document.revision;
+  assert.deepEqual(await readVault(ids.ana), {
+    document: vault.document,
+    synced: revision,
+    backup: true,
+  });
+  // The server goes back to an older version, and this device now notices.
+  const old = { ...vault.document, revision: revision - 1 };
+  await open("/cofre", vaultRoutes({ ...server, revision: revision - 1, backup: old }));
+  await see(/cópia do cofre mais antiga/);
+  assert.equal((await readVault(ids.ana))?.document.revision, revision);
+});
+
+test("another account in the same browser does not get the open vault or the answers", async () => {
+  const { server } = await vaultOf();
+  let account = me();
+  let names = ["Ana Silva"];
+  await open("/cofre", {
+    "GET /auth/me": () => account,
+    "GET /me/vault": () => (account.id === ids.ana ? server : null),
+    "GET /me/result-names": () => ({ names }),
+    "PATCH /auth/me": () => me(),
+  });
+  await unlock();
+  await press("Conta");
+  assert.equal(control("Um nome por linha").value, "Ana Silva");
+  // Rui signs in on another tab, and this tab reads again who is signed in.
+  account = { ...me(), id: ids.rui, alias: "Rui", email: "rui@example.org" };
+  names = [];
+  await press("Guardar nome");
+  await see("rui@example.org");
+  assert.equal(control("Um nome por linha").value, "");
+  await press("Cofre, fechado");
+  await see("Criar o cofre");
 });
 
 test("consent, copies, and a new passphrase", async () => {

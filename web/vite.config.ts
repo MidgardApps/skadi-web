@@ -19,11 +19,12 @@ function serviceWorker(): Plugin {
       );
       const files = [...PUBLIC, ...needed.map((item) => `/${item.fileName}`)];
       const source = readFileSync("pwa/sw.js", "utf8");
-      const version = createHash("sha256")
-        .update(source)
-        .update(Object.keys(bundle).sort().join())
-        .digest("hex")
-        .slice(0, 12);
+      // The name of an asset has the hash of its content. The page and the public files do not, so their
+      // content counts here. Without it, a change of only these would never reach an installed app.
+      const plain = ["index.html", ...PUBLIC.slice(1).map((file) => `public${file}`)];
+      const hash = createHash("sha256").update(source).update(Object.keys(bundle).sort().join());
+      plain.forEach((file) => hash.update(readFileSync(file)));
+      const version = hash.digest("hex").slice(0, 12);
       const head = `const VERSION = ${JSON.stringify(version)};\nconst FILES = ${JSON.stringify(files)};\n`;
       this.emitFile({ type: "asset", fileName: "sw.js", source: head + source });
     },

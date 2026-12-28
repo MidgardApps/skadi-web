@@ -2,7 +2,7 @@
 
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { useEffect } from "react";
-import { MemoryRouter, useLocation } from "react-router";
+import { MemoryRouter, useLocation, useNavigate } from "react-router";
 
 import { createApi } from "../api/client.ts";
 import { App } from "../ui/App.tsx";
@@ -68,13 +68,15 @@ function fakeServer(routes: Routes) {
   return { fetch: answer as typeof fetch, calls, table };
 }
 
-const place = { current: "" };
+const place = { current: "", go: null as ((path: string) => void) | null };
 let client = newClient();
 
 function Place() {
   const { pathname, search, hash } = useLocation();
+  const navigate = useNavigate();
   useEffect(() => {
     place.current = pathname + search + hash;
+    place.go = (path) => void navigate(path);
   });
   return null;
 }
@@ -94,6 +96,11 @@ export async function open(path: string, routes: Routes = {}) {
   return {
     server,
     place: () => place.current,
+    /** Follow a link inside the app, so an open vault stays open. */
+    go: async (path: string) => {
+      act(() => place.go?.(path));
+      await settle();
+    },
     /** Return the bodies that a route received. */
     sent: (name: string) =>
       server.calls.filter((call) => call.name === name).map((call) => call.body),

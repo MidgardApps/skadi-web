@@ -7,20 +7,43 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.2.0] - 2026-12-28
+
 ### Added
 
 - A weekly scan of the released image, with its signature, and a weekly check of the Node.js end-of-life
   date and of the deviations that are due for review.
+- An invitation for another address offers to change the account.
 
 ### Changed
 
+- markdownlint findings in the committed files fail the documentation check (DOC-LINT-003).
+- The page of a confirmation link asks for the password and sends nothing before the person confirms.
+  Mail programs open links, and somebody else may have typed the password of the registration. It needs
+  skadi-api 1.2.0.
+- Answers of `/api/` carry one set of security headers, the strict one of the API. They carried two.
 - The field "Género" of the vault has the autocomplete token `sex` (SKW-013, WEB-A11Y-001).
 - The local gate runs the axe and installable-app checks of the hosted browser job (SKW-011), and it
   fails when the comparison of the CI jobs fails. Before, it printed a note and continued.
 - The browser tests use Postgres 18.7 and name the trusted proxy network.
 
+### Fixed
+
+- A change of only the page or a public file now reaches an installed app, and the app reads such files
+  from the cache of its own version. Before, it could show an old page after an update.
+- A sign-up no longer sends a distance that was withdrawn. When only the sharing fails, the page shows
+  the enrollment and offers to share again.
+
 ### Security
 
+- An open vault, answers, and forms no longer stay when another tab signs in with another account.
+- A device without a vault refuses a backup whose revision is not the one that the server reports. A
+  backup that a device opens now stays on it, so an older one is noticed later (protocol 7.6).
+- Shared data opens only with the team key that this admin accepted.
+- A sign-out and a deleted account end the push subscription of the browser.
+- The key derivation accepts one lane only, as the protocol says, and an imported `.vault` file has to
+  have every part with its type.
+- A CSV export also neutralizes a formula after quotes (APP-SHEET-001).
 - Dependabot reads the private submodules with its own token, and it also updates the images of the
   Compose files (SKW-012).
 - Closed minimatch advisories GHSA-c859-jr93-m5j4 and GHSA-g3hv-75wg-m249 by overriding minimatch to
@@ -61,6 +84,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Labels for the audit action `merged` and the notice kind `race_merged`. An unknown value is shown
   as text and does not break the page.
 - Epics SKW-009 and SKW-010 in the backlog.
+- A scheduled mutation run, `mutation-node.yml`, with StrykerJS in the lockfile.
+- Checks of the security headers of the page, the assets, and the service worker in the image smoke test.
 
 ### Fixed
 
@@ -84,11 +109,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The license check of the release and of the dependency review also denies the licenses that
   GPL-3.0-only cannot use.
 - `SECURITY.md` links the private advisory form and names the disclosure time.
-
-### Added
-
-- A scheduled mutation run, `mutation-node.yml`, with StrykerJS in the lockfile.
-- Checks of the security headers of the page, the assets, and the service worker in the image smoke test.
 
 ## [1.0.1] - 2026-12-20
 

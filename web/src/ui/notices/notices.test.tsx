@@ -3,8 +3,9 @@ import test, { afterEach } from "node:test";
 import { screen } from "@testing-library/react";
 
 import type { Schemas } from "../../api/client.ts";
+import { pushAddress } from "../../push.ts";
 import { control, fill, open, press, Reply, see, settle, until } from "../../test/app.tsx";
-import { ids, inDays, teamPath } from "../../test/data.ts";
+import { ids, inDays, me, teamPath } from "../../test/data.ts";
 
 const notice: Schemas["NoticeView"] = {
   id: ids.other,
@@ -116,6 +117,29 @@ test("push starts after permission and stops again", async () => {
   assert.deepEqual(app.sent("POST /me/notices/browsers/forget"), [
     { address: "https://fcm.googleapis.com/x" },
   ]);
+});
+
+test("a sign-out ends push in this browser, also when the server does not answer", async () => {
+  for (const answer of [undefined, new Reply(500, "x", "Falhou.")]) {
+    browser("granted");
+    let account: unknown = me();
+    const app = await open("/avisos", {
+      "GET /auth/me": () => account,
+      [settings]: channels,
+      "POST /me/notices/browsers": undefined,
+      "POST /me/notices/browsers/forget": answer,
+      "POST /auth/logout": () => {
+        account = new Reply(401, "unauthenticated");
+      },
+    });
+    fill({ "Notificações neste dispositivo": true });
+    await until(() => assert.equal(control("Notificações neste dispositivo").checked, true));
+    await app.go("/conta");
+    await press("Sair");
+    await until(() => assert.ok(app.place().startsWith("/entrar")));
+    assert.equal(app.sent("POST /me/notices/browsers/forget").length, 1);
+    assert.equal(await pushAddress(), null);
+  }
 });
 
 test("a refused permission explains itself", async () => {

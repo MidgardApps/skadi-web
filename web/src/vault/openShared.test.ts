@@ -6,7 +6,7 @@ import { sealEnvelope } from "../crypto/envelope.ts";
 import { fakeApi } from "../test/fakeApi.ts";
 import { enrollment, ids, inDays } from "../test/data.ts";
 import { PROFILE, teamKeyFor, vaultOf } from "../test/people.ts";
-import { ownKeys } from "./content.ts";
+import { ownKeys, withContent } from "./content.ts";
 import { openShared } from "./openShared.ts";
 
 type Envelope = Schemas["EnvelopeBody"];
@@ -34,7 +34,7 @@ async function setup() {
     const opened = await openShared(api, open, ids.team, ids.race, [enrollment], now);
     return { opened, sent };
   };
-  return { address, good, run, pair };
+  return { address, good, run, pair, open, view };
 }
 
 test("an envelope for the right race, key version, and athlete opens", async () => {
@@ -107,4 +107,18 @@ test("an envelope that was changed after it was sealed is named, not shown", asy
   const { opened } = await run([broken]);
   assert.deepEqual(opened.rows, []);
   assert.deepEqual(opened.failed, ["Ana"]);
+});
+
+test("a team key that is not the accepted one opens nothing, and nobody asks for the envelopes", async () => {
+  const { good, open, view } = await setup();
+  const other = await withContent(open, { trusted: { [ids.team]: "AAAA BBBB CCCC DDDD" } });
+  const { api, sent } = fakeApi({
+    "GET /api/v1/teams/{team_id}/key": view,
+    "POST /api/v1/teams/{team_id}/envelopes/open": [good],
+  });
+  await assert.rejects(
+    openShared(api, other, ids.team, ids.race, [enrollment]),
+    /não é a que aceitaste/,
+  );
+  assert.deepEqual(sent("POST /api/v1/teams/{team_id}/envelopes/open"), []);
 });

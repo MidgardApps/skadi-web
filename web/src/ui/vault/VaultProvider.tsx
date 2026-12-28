@@ -25,7 +25,7 @@ import { addPeople } from "../../vault/migrate.ts";
 import { askPasskey, passkeyOf } from "../../vault/passkey.ts";
 import { rebase } from "../../vault/rebase.ts";
 import { choose, isBehind, newest, type Copies } from "../../vault/state.ts";
-import { readVault, writeVault, type StoredVault } from "../../vault/store.ts";
+import { keepOpened, readVault, writeVault, type StoredVault } from "../../vault/store.ts";
 import { useServices } from "../context.tsx";
 import { useMe } from "../session.tsx";
 import { makeQueue } from "./queue.ts";
@@ -205,11 +205,16 @@ export function VaultProvider({ children }: { children: ReactNode }) {
 
   const state = useMemo<VaultState>(() => {
     const stored = copies ? newest(copies) : null;
-    const document = () => {
+    const chosen = () => {
       if (!stored) {
         throw new Error("Ainda não há um cofre neste dispositivo.");
       }
-      return stored.document;
+      return stored;
+    };
+    const opened = async (vault: StoredVault, next: OpenVault) => {
+      // A browser that stores nothing, such as a private window, still opens the vault.
+      await keepOpened(vault).catch(() => undefined);
+      show(next);
     };
     const backupChoice = (backup?: boolean) => {
       // An earlier change may be newer than what this page shows.
@@ -224,10 +229,14 @@ export function VaultProvider({ children }: { children: ReactNode }) {
       rollback: copies ? choose(copies).rollback : false,
       open,
       lock,
-      unlock: async (passphrase) => show(await tryOpen(openWithPassphrase(document(), passphrase))),
+      unlock: async (passphrase) => {
+        const vault = chosen();
+        await opened(vault, await tryOpen(openWithPassphrase(vault.document, passphrase)));
+      },
       unlockWithPasskey: async () => {
-        const secret = await askPasskey(passkeyOf(document()) ?? "");
-        show(await openWithPasskey(document(), secret.prf));
+        const vault = chosen();
+        const secret = await askPasskey(passkeyOf(vault.document) ?? "");
+        await opened(vault, await openWithPasskey(vault.document, secret.prf));
       },
       // A new vault replaces the one on the server on purpose, so it is numbered after it.
       save: (next, backup) =>

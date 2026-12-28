@@ -1,7 +1,7 @@
 {
   "name": "skadi-web",
   "private": true,
-  "version": "1.1.0",
+  "version": "1.2.0",
   "type": "module",
   "license": "GPL-3.0-only",
   "engines": {
@@ -21,9 +21,11 @@
     "test:mutation:fields": "node --import tsx --import ./src/test/setup.ts --test --test-force-exit --test-reporter=dot \"src/rules.test.ts\" \"src/vault/fields.test.ts\" \"src/crypto/envelope.test.ts\" \"src/crypto/vectors.test.ts\" \"src/crypto/vectors-1-1.test.ts\"",
     "test:mutation:tables": "node --import tsx --import ./src/test/setup.ts --test --test-force-exit --test-reporter=dot \"src/tables.test.ts\"",
     "test:mutation:rules": "node --import tsx --import ./src/test/setup.ts --test --test-force-exit --test-reporter=dot \"src/rules.test.ts\" \"src/ui/enrollment/*.test.tsx\" \"src/ui/race/*.test.tsx\"",
+    "test:mutation:trust": "node --import tsx --import ./src/test/setup.ts --test --test-force-exit --test-reporter=dot \"src/vault/*.test.ts\"",
     "mutation": "stryker run",
     "mutation:crypto": "MUTATION_GROUP=crypto stryker run --mutate src/crypto/audit.ts,src/crypto/bytes.ts,src/crypto/envelope.ts,src/crypto/primitives.ts,src/crypto/vault.ts",
     "mutation:vault": "MUTATION_GROUP=vault stryker run --concurrency 2 --mutate src/vault/content.ts,src/vault/log.ts,src/vault/share.ts",
+    "mutation:trust": "MUTATION_GROUP=trust stryker run --mutate src/vault/file.ts,src/vault/migrate.ts,src/vault/openShared.ts,src/vault/rebase.ts,src/vault/state.ts,src/vault/store.ts,src/vault/teamKey.ts,src/vault/trust.ts",
     "mutation:fields": "MUTATION_GROUP=fields stryker run --mutate src/vault/fields.ts",
     "mutation:tables": "MUTATION_GROUP=tables stryker run --mutate src/tables.ts,src/resultList.ts,src/names.ts",
     "mutation:rules": "MUTATION_GROUP=rules stryker run --mutate src/pricing.ts,src/ranking.ts,src/enrollments.ts",

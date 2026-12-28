@@ -22,7 +22,8 @@ export function SignedIn() {
     <Loaded query={query}>
       {(me) =>
         me ? (
-          <MeContext value={me}>
+          // Another account starts with new pages, so no open vault and no half-filled form goes over to it.
+          <MeContext key={me.id} value={me}>
             <Outlet />
           </MeContext>
         ) : (

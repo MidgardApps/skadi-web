@@ -57,6 +57,17 @@ export async function writeVault(vault: StoredVault): Promise<void> {
   await navigator.storage?.persist?.();
 }
 
+/**
+ * Keep the copy of the server that this device opened, so that an older one is noticed later. A newer
+ * one that another tab wrote meanwhile stays.
+ */
+export async function keepOpened(vault: StoredVault): Promise<void> {
+  const here = await readVault(vault.document.user_id);
+  if (!here || here.document.revision < vault.document.revision) {
+    await writeVault(vault);
+  }
+}
+
 /** Delete the vault of an account from this browser. */
 export function forgetVault(userId: string): Promise<void> {
   return withDatabase((db) => db.delete("vaults", userId));

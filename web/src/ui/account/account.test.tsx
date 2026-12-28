@@ -47,13 +47,20 @@ test("a new account gets a mail", async () => {
   ]);
 });
 
-test("links in mails send the token of the fragment once", async () => {
+test("a link to confirm sends nothing before the person chooses the password", async () => {
   const app = await open("/confirmar#abc", { "POST /auth/verify": undefined });
+  assert.deepEqual(app.sent("POST /auth/verify"), []);
+  fill({ "Palavra-passe": "três palavras soltas" });
+  await press("Confirmar");
   await see("O teu endereço está confirmado.");
-  assert.deepEqual(app.sent("POST /auth/verify"), [{ token: "abc" }]);
+  assert.deepEqual(app.sent("POST /auth/verify"), [
+    { token: "abc", password: "três palavras soltas" },
+  ]);
   await open("/confirmar#old", {
     "POST /auth/verify": new Reply(400, "invalid_link", "Esta ligação já não é válida."),
   });
+  fill({ "Palavra-passe": "três palavras soltas" });
+  await press("Confirmar");
   await see("Esta ligação já não é válida.");
 });
 
@@ -88,8 +95,25 @@ test("an invitation for somebody without an account", async () => {
   ]);
 });
 
+test("an invitation for another address offers to change the account", async () => {
+  let account: unknown = me();
+  const app = await open("/convite#abc", {
+    "GET /auth/me": () => account,
+    "POST /invitations/preview": invitation,
+    "POST /auth/logout": () => {
+      account = signedOut;
+    },
+  });
+  await see("Entraste como ana@example.org, mas o convite é para rui@example.org.");
+  assert.equal(screen.queryByText("Aceitar convite"), null);
+  await press("Mudar de conta");
+  await see("Criar conta e aceitar");
+  assert.equal(app.place(), "/convite#abc");
+});
+
 test("an invitation for a known account", async () => {
   const app = await open("/convite#abc", {
+    "GET /auth/me": { ...me(), email: "Rui@example.org" },
     "POST /invitations/preview": invitation,
     "POST /invitations/accept": { id: ids.team, name: "Lebres", role: "athlete" },
   });
