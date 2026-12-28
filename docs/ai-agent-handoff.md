@@ -20,6 +20,7 @@ Living snapshot for the next agent. The backlog is [issues.yml](issues.yml). Gua
 | `SKW-011` Local browser checks | Done. `BROWSER_CHECKS=1 sh scripts/e2e.sh`, `scripts/nodedevops-pin.sh` |
 | `SKW-012` Dependabot git registry | Attached. Open until a Dependabot run after the merge clones the submodules |
 | `SKW-013` Autocomplete purpose of every field | Done. `web/src/vault/fields.ts` |
+| `SKW-014` Findings of the wave 10 review | Done in 1.2.0. `web/src/vault/state.ts`, `web/src/ui/account/signOut.ts`, `web/pwa/sw.js`, `web/api-headers.conf` |
 
 ## Commands / CI
 
@@ -55,7 +56,9 @@ Pinned reusable workflows: `commondevops` v6.33.0, `containerdevops` 6.27.0, `no
   (`choose`, rollback rule), `vault/rebase.ts`. The vectors are `web/contract/vectors-v1.1.json`, pinned by `api.lock` (skadi-api v1.1.0). The audit-key handover (7.8) is not built.
 - What the app keeps on the device (WEB-DATA-002): IndexedDB `skadi.vaults` (encrypted vault documents),
   localStorage (theme), Cache Storage `skadi-<version>` and `skadi-meta` (shell files, no API answer).
-  Sign-out and account deletion lock the vault and clear the query and mutation caches.
+  Sign-out and account deletion lock the vault, clear the query and mutation caches, and end push.
+- `SignedIn` gives the pages the account id as their key, and the query of the account drops every other
+  answer when the id changes. So nothing of one account reaches another in the same tab.
 - Browser tests import `test` from `web/e2e/fixtures.ts`. Pages from `person()` are watched too.
 
 ## Known pitfalls
@@ -71,8 +74,8 @@ Pinned reusable workflows: `commondevops` v6.33.0, `containerdevops` 6.27.0, `no
 - BuildKit of Docker 28, which CI uses, gives a folder made by `COPY --chmod` the mode 0755. So the
   Dockerfile copies the folder above `/tmp`.
 - nginx appends to `X-Forwarded-For`. The API reads it from the right and skips only `TRUSTED_PROXY_NETWORKS`.
-- The mutation score runs from `mutation-node.yml` every Sunday as five `node-mutation` jobs (1.11.0): crypto, vault
-  (content, log, and share), fields, tables (tables, resultList, and names), and rules (pricing, ranking, and
+- The mutation score runs from `mutation-node.yml` every Sunday as six `node-mutation` jobs (1.11.0): crypto, vault
+  (content, log, and share), trust (the other files of `src/vault` but `passkey.ts`), fields, tables (tables, resultList, and names), and rules (pricing, ranking, and
   enrollments). The command runner of Stryker has no per-test coverage, so every mutant runs the whole test command.
   Each job runs `npm run mutation:<group>`, which mutates that group and runs only `test:mutation:<group>`, the tests
   that reach it, and each group meets the floor of the pinned node profile on its own. Stryker counts a timeout as
@@ -87,6 +90,8 @@ Pinned reusable workflows: `commondevops` v6.33.0, `containerdevops` 6.27.0, `no
 - Prettier (`npm run format`) is the formatter and `format:check` is a gate. The commit that reformatted the tree is in `.git-blame-ignore-revs`.
 - The CSP has `style-src 'self'`. Any inline style, including a `style` prop with a computed value, is blocked and fails the e2e fixture. Use classes.
 - The service worker keeps the cache of the previous version (`skadi-meta` entry `/current`) until `clean()` runs after activation.
+- `VERSION` of the service worker hashes the content of `index.html` and `public/` too. Other names carry a hash.
+- An answer of `/api/` gets its headers from `web/api-headers.conf`. Keep it equal to `api/src/skadi/middleware.py`.
 - pdfjs-dist 6 has no `isEvalSupported` option, so it cannot be turned off. The CSP allows `wasm-unsafe-eval` only.
 - `@stryker-mutator/core` pins `minimatch ~10.2`, which has two advisories. `web/package.json` overrides it to 11.x under Stryker only (#49). Drop the override when Stryker moves to minimatch 11.
 - The machine default `node` may be 22; the web tests need Node 24. The gate runs them in containers, but a direct `npm test` or Stryker run needs Node 24 first on `PATH`.

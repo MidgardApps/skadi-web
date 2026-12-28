@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "skadi-api",
-    "version": "1.1.0"
+    "version": "1.2.0"
   },
   "paths": {
     "/api/v1/health": {
@@ -97,13 +97,13 @@
           "auth"
         ],
         "summary": "Verify",
-        "description": "Prove an address with the token of a mail.",
+        "description": "Prove an address with the token of a mail, and choose the password of the account.",
         "operationId": "verify_api_v1_auth_verify_post",
         "requestBody": {
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/LinkToken"
+                "$ref": "#/components/schemas/Confirmation"
               }
             }
           },
@@ -1126,16 +1126,16 @@
               "anyOf": [
                 {
                   "type": "string",
-                  "maxLength": 40
+                  "maxLength": 200
                 },
                 {
                   "type": "null"
                 }
               ],
-              "description": "Where the page starts, from the header X-Next-Cursor.",
+              "description": "Where the page starts, from the page before.",
               "title": "Cursor"
             },
-            "description": "Where the page starts, from the header X-Next-Cursor."
+            "description": "Where the page starts, from the page before."
           }
         ],
         "responses": {
@@ -3298,16 +3298,16 @@
               "anyOf": [
                 {
                   "type": "string",
-                  "maxLength": 40
+                  "maxLength": 200
                 },
                 {
                   "type": "null"
                 }
               ],
-              "description": "Where the page starts, from the header X-Next-Cursor.",
+              "description": "Where the page starts, from the page before.",
               "title": "Cursor"
             },
-            "description": "Where the page starts, from the header X-Next-Cursor."
+            "description": "Where the page starts, from the page before."
           }
         ],
         "responses": {
@@ -3375,16 +3375,16 @@
               "anyOf": [
                 {
                   "type": "string",
-                  "maxLength": 40
+                  "maxLength": 200
                 },
                 {
                   "type": "null"
                 }
               ],
-              "description": "Where the page starts, from the header X-Next-Cursor.",
+              "description": "Where the page starts, from the page before.",
               "title": "Cursor"
             },
-            "description": "Where the page starts, from the header X-Next-Cursor."
+            "description": "Where the page starts, from the page before."
           }
         ],
         "requestBody": {
@@ -5037,6 +5037,36 @@
         ],
         "title": "Chosen",
         "description": "Some enrollments."
+      },
+      "Confirmation": {
+        "properties": {
+          "token": {
+            "type": "string",
+            "maxLength": 256,
+            "minLength": 1,
+            "title": "Token"
+          },
+          "password": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 256,
+                "minLength": 12
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Password"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "token"
+        ],
+        "title": "Confirmation",
+        "description": "The token of a confirmation mail, and the password of the new account.\n\nWithout a password the account has none, and its owner asks for a new one by mail."
       },
       "Criterion": {
         "oneOf": [
@@ -6742,23 +6772,6 @@
         ],
         "title": "KeyView",
         "description": "The key of a team as one member sees it."
-      },
-      "LinkToken": {
-        "properties": {
-          "token": {
-            "type": "string",
-            "maxLength": 256,
-            "minLength": 1,
-            "title": "Token"
-          }
-        },
-        "additionalProperties": false,
-        "type": "object",
-        "required": [
-          "token"
-        ],
-        "title": "LinkToken",
-        "description": "The token of a mail link."
       },
       "Login": {
         "properties": {
