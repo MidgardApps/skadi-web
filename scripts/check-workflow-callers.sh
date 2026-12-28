@@ -29,6 +29,7 @@ require .github/workflows/security.yml "common-scorecard.yml@${COMMON}"
 require .github/workflows/security.yml "AGPL-3.0-only,AGPL-3.0-or-later,SSPL-1.0,BUSL-1.1,CC-BY-NC-4.0,CC-BY-NC-SA-4.0,CC-BY-NC-ND-4.0,GPL-2.0-only,CDDL-1.0,CDDL-1.1,EPL-1.0,MPL-1.1,BSD-4-Clause,CPL-1.0"
 require .github/workflows/images.yml "container-lint.yml@${CONTAINER}"
 require .github/workflows/images.yml "container-build.yml@${CONTAINER}"
+require .github/workflows/images.yml "container-scan.yml@${CONTAINER}"
 require .github/workflows/images.yml "container-compose-smoke.yml@${CONTAINER}"
 require .github/workflows/images.yml "image_name: skadi-web"
 require .github/workflows/images.yml "common-image-guard.yml@${COMMON}"
@@ -52,7 +53,7 @@ require .github/workflows/rescan.yml "common-deviation-reminder.yml@${COMMON}"
 # DOCKER-SEC-001: every job that builds an image scans it too.
 for file in .github/workflows/images.yml .github/workflows/release.yml; do
 	builds="$(grep -c 'container-build.yml@' "${file}" || true)"
-	scans="$(grep -c '^      scan_local: true$' "${file}" || true)"
+	scans="$(grep -cE '^      scan_local: true$|container-scan.yml@' "${file}" || true)"
 	if [ "${builds}" != "${scans}" ]; then
 		echo "${file} builds ${builds} images and scans ${scans}" >&2
 		exit 1
