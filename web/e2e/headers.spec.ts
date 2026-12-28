@@ -14,13 +14,18 @@ const HEADERS: Record<string, string> = {
   "cross-origin-resource-policy": "same-origin",
 };
 
-function expectHardened(response: APIResponse, where: string, proxied = false): void {
+// The JSON of the API needs no script and no style, so its policy allows nothing.
+const API_HEADERS: Record<string, string> = {
+  ...HEADERS,
+  "content-security-policy": "default-src 'none'; frame-ancestors 'none'",
+  "referrer-policy": "no-referrer",
+};
+
+function expectHardened(response: APIResponse, where: string, wanted = HEADERS): void {
   const headers = response.headers();
-  for (const [name, wanted] of Object.entries(HEADERS)) {
-    // The API sends a policy of its own, and the browser applies both. nginx adds its policy last.
-    const found = headers[name] ?? "";
-    const given = proxied ? found.split(", ") : [found];
-    expect(given.at(-1), `${name} on ${where}: ${found}`).toBe(wanted);
+  for (const [name, value] of Object.entries(wanted)) {
+    // A header that came twice would read "a, a" here.
+    expect(headers[name], `${name} on ${where}`).toBe(value);
   }
   expect(headers["server"] ?? "", `the server names no version on ${where}`).not.toMatch(/\d/);
 }
@@ -47,7 +52,10 @@ test("the page, its assets, the worker, the API, and an unknown address carry th
 
   const health = await request.get("/api/v1/health");
   expect(health.status()).toBe(200);
-  expectHardened(health, "/api/v1/health", true);
+  expectHardened(health, "/api/v1/health", API_HEADERS);
+  const refused = await request.post("/api/v1/auth/login", { data: "x".repeat(5_000_000) });
+  expect(refused.status()).toBe(413);
+  expectHardened(refused, "a body that nginx refuses", API_HEADERS);
 
   const unknown = await request.get("/no-such-page");
   expectHardened(unknown, "/no-such-page");

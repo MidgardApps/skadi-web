@@ -28,15 +28,18 @@ self.addEventListener("activate", (event) => {
   event.waitUntil(clean());
 });
 
-/** Keep files that never change under their name. */
-async function fromCache(request) {
-  const found = await caches.match(request);
+/**
+ * Answer from the cache of this version. The name of an asset has the hash of its content, so a page
+ * that is still open can also get one from the version before. Other files change under their name.
+ */
+async function fromCache(request, hashed) {
+  const cache = await caches.open(CACHE);
+  const found = (await cache.match(request)) ?? (hashed && (await caches.match(request)));
   if (found) {
     return found;
   }
   const answer = await fetch(request);
   if (answer.ok) {
-    const cache = await caches.open(CACHE);
     await cache.put(request, answer.clone());
   }
   return answer;
@@ -47,7 +50,7 @@ async function page(request) {
   try {
     return await fetch(request);
   } catch {
-    return (await caches.match("/")) ?? Response.error();
+    return (await (await caches.open(CACHE)).match("/")) ?? Response.error();
   }
 }
 
@@ -64,8 +67,11 @@ self.addEventListener("fetch", (event) => {
   }
   if (request.mode === "navigate") {
     event.respondWith(page(request));
-  } else if (url.pathname.startsWith("/assets/") || FILES.includes(url.pathname)) {
-    event.respondWith(fromCache(request));
+    return;
+  }
+  const hashed = url.pathname.startsWith("/assets/");
+  if (hashed || FILES.includes(url.pathname)) {
+    event.respondWith(fromCache(request, hashed));
   }
 });
 

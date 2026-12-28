@@ -10,19 +10,24 @@ function start(
   network: (url: string) => Promise<Response>,
   windows: { focus: () => void; navigate: (path: string) => void }[] = [],
 ) {
-  const stored = new Map<string, Response>();
-  const names = new Set(["skadi-old"]);
+  /** The files of each cache, by its name. The oldest comes first, as in a browser. */
+  const stores = new Map<string, Map<string, Response>>([["skadi-old", new Map()]]);
   const shown: { body: string }[] = [];
   const opened: string[] = [];
   const urlOf = (request: string | { url: string }) =>
     new URL(typeof request === "string" ? request : request.url, ORIGIN).pathname;
-  const cache = {
-    match: async (request: string | { url: string }) => stored.get(urlOf(request)),
+  const store = (name: string) => {
+    const found = stores.get(name) ?? new Map<string, Response>();
+    stores.set(name, found);
+    return found;
+  };
+  const cacheOf = (stored: Map<string, Response>) => ({
+    match: async (request: string | { url: string }) => stored.get(urlOf(request))?.clone(),
     addAll: async (files: string[]) =>
       files.forEach((file) => stored.set(file, new Response(`cached ${file}`))),
-    put: async (request: { url: string }, answer: Response) =>
+    put: async (request: string | { url: string }, answer: Response) =>
       void stored.set(urlOf(request), answer),
-  };
+  });
   const listeners = new Map<string, (event: unknown) => void>();
   const context = {
     URL,
@@ -31,10 +36,14 @@ function start(
     FILES: ["/", "/theme.js"],
     fetch: (request: string | { url: string }) => network(urlOf(request)),
     caches: {
-      open: async (name: string) => (names.add(name), cache),
-      keys: async () => [...names],
-      delete: async (name: string) => names.delete(name),
-      match: async (request: string | { url: string }) => stored.get(urlOf(request)),
+      open: async (name: string) => cacheOf(store(name)),
+      keys: async () => [...stores.keys()],
+      delete: async (name: string) => stores.delete(name),
+      match: async (request: string | { url: string }) =>
+        [...stores.values()]
+          .find((files) => files.has(urlOf(request)))
+          ?.get(urlOf(request))
+          ?.clone(),
     },
     self: {
       location: { origin: ORIGIN },
@@ -66,7 +75,9 @@ function start(
     send("fetch", {
       request: { url: new URL(path, ORIGIN).href, method: "GET", mode: "cors", ...options },
     }) as Promise<Response | undefined>;
-  return { send, ask, stored, names, shown, opened };
+  const names = () => [...stores.keys()].sort();
+  const files = () => [...store("skadi-new").keys()];
+  return { send, ask, store, files, names, shown, opened };
 }
 
 const offline = () => Promise.reject(new TypeError("offline"));
@@ -75,18 +86,25 @@ test("the app opens without a connection, and old caches go", async () => {
   const worker = start(offline);
   await worker.send("install");
   await worker.send("activate");
-  assert.deepEqual([...worker.names].sort(), ["skadi-meta", "skadi-new"]);
+  assert.deepEqual(worker.names(), ["skadi-meta", "skadi-new"]);
   const page = await worker.ask("/equipas/1", { mode: "navigate" });
   assert.equal(await page!.text(), "cached /");
 });
 
 test("the cache of the version before stays, so a page that is open can load its parts", async () => {
   const worker = start(offline);
-  worker.stored.set("/current", new Response("skadi-old"));
+  worker.store("skadi-meta").set("/current", new Response("skadi-old"));
+  for (const file of ["/", "/theme.js", "/assets/old.js"]) {
+    worker.store("skadi-old").set(file, new Response(`old ${file}`));
+  }
   await worker.send("install");
   await worker.send("activate");
-  assert.deepEqual([...worker.names].sort(), ["skadi-meta", "skadi-new", "skadi-old"]);
-  assert.equal(await worker.stored.get("/current")!.text(), "skadi-new");
+  assert.deepEqual(worker.names(), ["skadi-meta", "skadi-new", "skadi-old"]);
+  assert.equal(await worker.store("skadi-meta").get("/current")!.text(), "skadi-new");
+  assert.equal(await (await worker.ask("/assets/old.js"))!.text(), "old /assets/old.js");
+  // Files that change under their name come from the new version only.
+  assert.equal(await (await worker.ask("/theme.js"))!.text(), "cached /theme.js");
+  assert.equal(await (await worker.ask("/", { mode: "navigate" }))!.text(), "cached /");
 });
 
 test("answers of the API never reach a cache", async () => {
@@ -99,7 +117,7 @@ test("answers of the API never reach a cache", async () => {
   assert.equal(await worker.ask("/assets/a.js", { method: "POST" }), undefined);
   assert.equal(await worker.ask("https://tile.openstreetmap.org/1/1/1.png"), undefined);
   assert.equal(await worker.ask("/other.txt"), undefined);
-  assert.deepEqual([...worker.stored.keys()], ["/", "/theme.js"]);
+  assert.deepEqual(worker.files(), ["/", "/theme.js"]);
 });
 
 test("a part of the app is kept after its first use, but not an error", async () => {
@@ -111,7 +129,7 @@ test("a part of the app is kept after its first use, but not an error", async ()
   await worker.ask("/assets/a.js");
   await worker.ask("/assets/bad.js");
   assert.equal(calls, 2);
-  assert.deepEqual([...worker.stored.keys()], ["/assets/a.js"]);
+  assert.deepEqual(worker.files(), ["/assets/a.js"]);
 });
 
 test("a push shows the newest notice, or a plain text", async () => {
