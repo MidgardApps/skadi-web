@@ -1,11 +1,11 @@
 {
   "repository": "pirlruc/skadi-api",
-  "tag": "v1.6.0",
+  "tag": "v1.7.0",
   "files": [
     {
       "source": "api/openapi.json",
       "path": "web/contract/openapi.json",
-      "sha256": "8eb80661dc554bdb770cda5a46ebb6d7d1df89b646c10b96e068463867a2cd09"
+      "sha256": "a84fe50fea148ce26193ee03b5bb0cd75130d6022af170e84d6de7d26b444d4a"
     },
     {
       "source": "protocol/vectors/v1.json",
