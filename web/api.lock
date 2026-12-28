@@ -1,11 +1,11 @@
 {
   "repository": "pirlruc/skadi-api",
-  "tag": "v1.4.0",
+  "tag": "v1.5.0",
   "files": [
     {
       "source": "api/openapi.json",
       "path": "web/contract/openapi.json",
-      "sha256": "d824561e81993969e79e50faf0651a05e62f09cf73a216247e683d1a1dc30d7f"
+      "sha256": "598bb59ae7d23bc1398ea4018f6e387a5afdbe56089e16b81e8186dc955ca2c6"
     },
     {
       "source": "protocol/vectors/v1.json",
@@ -16,6 +16,11 @@
       "source": "protocol/vectors/v1.1.json",
       "path": "web/contract/vectors-v1.1.json",
       "sha256": "7e5328d4a1677373de648350e2598f796eb4dca067a26ef263500c008efa28be"
+    },
+    {
+      "source": "api/tests/list_cases.json",
+      "path": "web/contract/list-cases.json",
+      "sha256": "ec88af903249d2782cabbfc674d7fec4651da6d9c7f85b19309ed8c85fdee592"
     },
     {
       "source": "protocol/vectors/v1.2.json",
