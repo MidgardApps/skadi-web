@@ -24,6 +24,7 @@ function cellText(value: unknown): string {
 /**
  * Add up the unpacked sizes that the central directory of a ZIP file declares, so that a file that
  * unpacks to gigabytes is refused before anything unpacks it. A directory that cannot be read counts as too big.
+ * The reader unpacks each entry into a buffer of the declared size, so an entry that lies is cut there (APP-SHEET-002).
  */
 export function unpackedSize(zip: ArrayBuffer): number {
   const view = new DataView(zip);

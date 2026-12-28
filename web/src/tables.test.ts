@@ -248,14 +248,36 @@ test("a file that is too big, too long, or unpacks to too much is refused", asyn
   assert.equal(unpackedSize(new ArrayBuffer(30)), Number.POSITIVE_INFINITY);
 });
 
+test("a spreadsheet that declares less than it holds is not unpacked beyond that", async () => {
+  const blob = await tableFile([["nome"], ...Array.from({ length: 500 }, () => ["Ana"])], "xlsx");
+  const bytes = await blob.arrayBuffer();
+  assert.equal((await readTable(new File([bytes], "a.xlsx"))).length, 501);
+  // Every entry now claims 40 bytes. A reader that ignores the claim would still find the lines.
+  const view = new DataView(bytes);
+  for (let at = 0; at + 46 <= bytes.byteLength; at += 1) {
+    if (view.getUint32(at, true) === 0x02014b50) {
+      view.setUint32(at + 24, 40, true);
+    }
+  }
+  assert.ok(unpackedSize(bytes) < 1000);
+  await assert.rejects(readTable(new File([bytes], "a.xlsx")), /Não foi possível ler/);
+});
+
 test("a quoted cell keeps its spaces and line breaks, and a loose cell is trimmed", () => {
   assert.deepEqual(readCsv('"a\n";"  b  ";  c  '), [["a\n", "  b  ", "c"]]);
   assert.deepEqual(readCsv(writeCsv([["a\n", "a"]])), [["a\n", "a"]]);
 });
 
+test("a formula after quotes is made harmless too, and a pipe or a number is left alone", () => {
+  const cells = ['"=1+1', "' @a", "|x", "-12,5", "+351900000000"];
+  assert.deepEqual(readCsv(writeCsv([cells])), [
+    ["'\"=1+1", "'' @a", "|x", "-12,5", "+351900000000"],
+  ]);
+});
+
 /** What `writeCsv` makes of a cell: a formula or a line break at the start gets a quote mark. */
 function neutralised(cell: string): string {
-  const risky = /^[\t\r\n]/.test(cell) || /^[=+\-@]/.test(cell.trimStart());
+  const risky = /^[\t\r\n]/.test(cell) || /^[=+\-@]/.test(cell.replace(/^[\s"']+/, ""));
   return risky && !/^[+-]?\d+(?:[.,]\d+)?$/.test(cell) ? `'${cell}` : cell;
 }
 

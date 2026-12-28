@@ -43,15 +43,15 @@ export function readCsv(text: string): Table {
 }
 
 const NUMBER = /^[+-]?\d+(?:[.,]\d+)?$/;
-const FORMULA_START = /^[=+\-@]/;
+const FORMULA_START = /^[\s"']*[=+\-@]/;
 const CONTROL_START = /^[\t\r\n]/;
 
 /**
- * Keep a spreadsheet from running a value as a formula, also after spaces or a line break that it
- * skips. Plain numbers stay as they are.
+ * Keep a spreadsheet from running a value as a formula, also after spaces, quotes, or a line break
+ * that it skips (APP-SHEET-001). Plain numbers stay as they are.
  */
 function harmless(value: string): string {
-  const risky = CONTROL_START.test(value) || FORMULA_START.test(value.trimStart());
+  const risky = CONTROL_START.test(value) || FORMULA_START.test(value);
   return risky && !NUMBER.test(value) ? `'${value}` : value;
 }
 
