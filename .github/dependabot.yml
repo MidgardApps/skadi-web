@@ -22,17 +22,6 @@
 #   DOCKERHUB_USERNAME       dhi.io / Docker Hub username
 #   DOCKERHUB_TOKEN          matching registry token
 #
-# registries:
-#   github-private:
-#     type: git
-#     url: https://github.com
-#     username: x-access-token
-#     password: ${{secrets.DEPENDABOT_GITHUB_TOKEN}}
-#   dhi:
-#     type: docker-registry
-#     url: https://dhi.io
-#     username: ${{secrets.DOCKERHUB_USERNAME}}
-#     password: ${{secrets.DOCKERHUB_TOKEN}}
 # Then add `registries: [github-private]` (and/or dhi) under each git or docker
 # updates entry that needs them. Do not attach github-private to pip. That
 # registry is git, and pip does not clone with it.
@@ -40,6 +29,15 @@
 # expecting the grouped all-dependencies PR (open-PR limit otherwise blocks).
 
 version: 2
+
+# Every update clones the repository with its private submodules (SKW-012, SC-DEP-005). The secret is
+# a Dependabot secret, and it only reads.
+registries:
+  github-private:
+    type: git
+    url: https://github.com
+    username: x-access-token
+    password: ${{secrets.DEPENDABOT_GITHUB_TOKEN}}
 
 multi-ecosystem-groups:
   all-dependencies:
@@ -56,6 +54,7 @@ multi-ecosystem-groups:
 updates:
   - package-ecosystem: github-actions
     directory: /
+    registries: [github-private]
     patterns: ["*"]
     multi-ecosystem-group: all-dependencies
     cooldown:
@@ -67,6 +66,7 @@ updates:
         patterns: ["*"]
   - package-ecosystem: npm
     directory: /web
+    registries: [github-private]
     patterns: ["*"]
     multi-ecosystem-group: all-dependencies
     cooldown:
@@ -84,12 +84,32 @@ updates:
         patterns: ["*"]
   - package-ecosystem: docker
     directory: /web
+    registries: [github-private]
     patterns: ["*"]
     multi-ecosystem-group: all-dependencies
     cooldown:
       default-days: 7
     ignore:
       # reason: stay on the LTS version 24. Move the gates, the image, and the types together.
+      - dependency-name: "node"
+        versions: [">=25"]
+    groups:
+      security-updates:
+        applies-to: security-updates
+        patterns: ["*"]
+  # The compose files of the browser tests pin Postgres, Node, and Mailpit. The skadi-api image moves
+  # with web/api.lock, and scripts/check-api-image.sh fails when it does not.
+  - package-ecosystem: docker-compose
+    directory: /
+    registries: [github-private]
+    patterns: ["*"]
+    multi-ecosystem-group: all-dependencies
+    cooldown:
+      default-days: 7
+    ignore:
+      # reason: the version is the one of web/api.lock.
+      - dependency-name: "pirlruc/skadi-api"
+      # reason: stay on the LTS version 24, as the image build does.
       - dependency-name: "node"
         versions: [">=25"]
     groups:
