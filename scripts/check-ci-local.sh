@@ -68,7 +68,8 @@ ops_jobs() {
 }
 # node-quality, and client-contract: the committed client is the generated one.
 web_gates() {
-	docker run --rm -u "$(id -u):$(id -g)" -e HOME=/tmp -v "$ROOT/web:/src" -w /src "$NODE_IMAGE" sh -ec '
+	# The host network, as the browser tests use: a container network may lack a DNS server that answers.
+	docker run --rm --network host -u "$(id -u):$(id -g)" -e HOME=/tmp -v "$ROOT/web:/src" -w /src "$NODE_IMAGE" sh -ec '
 		npm ci --no-audit --no-fund
 		npm audit --audit-level=high
 		npm run generate:api

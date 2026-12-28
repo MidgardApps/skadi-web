@@ -73,7 +73,7 @@ browser_checks() {
 	changed="$ROOT/.cache/pwa-update"
 	rm -rf "$profile" "$changed"
 	mkdir -p "$changed"
-	docker run --rm -u "$(id -u):$(id -g)" -e HOME=/tmp -v "$GATES/browser:/src" -w /src "$PLAYWRIGHT_IMAGE" \
+	docker run --rm --network host -u "$(id -u):$(id -g)" -e HOME=/tmp -v "$GATES/browser:/src" -w /src "$PLAYWRIGHT_IMAGE" \
 		npm ci --no-audit --no-fund
 	echo "==> axe on $AXE_PAGES"
 	(cd web && PASS_ENV=AXE_PAGES bash "$in_browser" node "$GATES/browser/axe.mjs")
