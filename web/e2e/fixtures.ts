@@ -91,6 +91,9 @@ export const test = base.extend<Options & Fixtures>({
 
 /** WCAG 2.2 AA, every impact. */
 export async function expectAccessible(page: Page, where: string): Promise<void> {
+  // The bar at the top stays while the page scrolls. After filling a field, it can cover a part of another
+  // control, and axe then counts only the rest of its size.
+  await page.evaluate(() => window.scrollTo(0, 0));
   const { violations } = await new AxeBuilder({ page }).withTags(WCAG_TAGS).analyze();
   expect(
     violations.map(
