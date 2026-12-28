@@ -2108,8 +2108,6 @@ export interface components {
             gender_rank?: number | null;
             /** Category Rank */
             category_rank?: number | null;
-            /** Gender */
-            gender?: number | null;
             /** Category */
             category?: number | null;
             /** Team */
