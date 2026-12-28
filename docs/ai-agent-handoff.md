@@ -118,4 +118,4 @@ Pinned reusable workflows: `commondevops` v6.33.0, `containerdevops` 6.27.0, `no
 - #49 (after 1.1.0) overrides minimatch under Stryker for two advisories; no release, dev-only.
 - 1.0.1 moves to Vite 8, ESLint 10, React Router 8, jsdom 31, and knip 6.
 
-*Last updated: 2026-12-28 — sports wave 10, package A: pins, weekly rescan, local browser checks.*
+*Last updated: 2026-12-28 — sports wave 10, package F: sections, the owner, and the shown profile (1.4.0).*
