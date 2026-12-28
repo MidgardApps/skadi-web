@@ -108,8 +108,8 @@ Pinned reusable workflows: `commondevops` v6.33.0, `containerdevops` 6.27.0, `no
 ## Suggested next work
 
 - `SKW-012`: after the merge, read a Dependabot run, and close the epic when it cloned the submodules.
-- Move to TypeScript 7 when `openapi-typescript` and `typescript-eslint` accept it. Then remove its
-  entry under `ignore` in `.github/dependabot.yml`.
+- `SKW-019-T2`: move to a newer TypeScript when `openapi-typescript` and `typescript-eslint` accept it. Then
+  remove its entry under `ignore` in `.github/dependabot.yml` and the deviation SC-DEP-003 (review 2027-06-30).
 - Move to a newer LTS of Node in one step: the gates, `web/Dockerfile`, `docker-compose.e2e.yml`, the
   workflow, and `@types/node`. Dependabot skips it until then.
 
@@ -121,4 +121,4 @@ Pinned reusable workflows: `commondevops` v6.33.0, `containerdevops` 6.27.0, `no
 - #49 (after 1.1.0) overrides minimatch under Stryker for two advisories; no release, dev-only.
 - 1.0.1 moves to Vite 8, ESLint 10, React Router 8, jsdom 31, and knip 6.
 
-*Last updated: 2026-12-28 — sports wave 10, package I: circuits and refunds (1.7.0).*
+*Last updated: 2026-12-28 — the hold on TypeScript 6 has a deviation (SKW-019).*

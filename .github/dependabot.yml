@@ -72,7 +72,8 @@ updates:
     cooldown:
       default-days: 7
     ignore:
-      # reason: openapi-typescript 7 needs TypeScript 5, and typescript-eslint 8 needs less than 6.1.
+      # reason: openapi-typescript 7 accepts only TypeScript 5. Deviation SC-DEP-003, review 2027-06-30
+      # (SKW-019).
       - dependency-name: "typescript"
         versions: [">=6"]
       # reason: NODE-RUN-001 pins Node 24 until its review in 2027-04. The types follow it.
