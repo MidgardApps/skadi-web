@@ -1476,6 +1476,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/teams/{team_id}/results/layout": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Layout
+         * @description Say which column holds what. The browser sends titles and masked values, never the list.
+         */
+        post: operations["layout_api_v1_teams__team_id__results_layout_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/me/result-names": {
         parameters: {
             query?: never;
@@ -2066,6 +2086,34 @@ export interface components {
         Chosen: {
             /** Enrollment Ids */
             enrollment_ids: string[];
+        };
+        /**
+         * ColumnRoles
+         * @description The number of the column that holds each thing, in the words of sports-scraper.
+         */
+        ColumnRoles: {
+            /** Name */
+            name: number[];
+            /** Time */
+            time: number;
+            /** Chip Time */
+            chip_time?: number | null;
+            /** Two Part Time */
+            two_part_time?: ("minutes_seconds" | "hours_minutes") | null;
+            /** Bib */
+            bib?: number | null;
+            /** Rank */
+            rank?: number | null;
+            /** Gender Rank */
+            gender_rank?: number | null;
+            /** Category Rank */
+            category_rank?: number | null;
+            /** Category */
+            category?: number | null;
+            /** Team */
+            team?: number | null;
+            /** Status */
+            status?: number | null;
         };
         /**
          * Confirmation
@@ -2708,6 +2756,16 @@ export interface components {
         /** @enum {string} */
         Kind: "road" | "trail" | "other";
         /**
+         * LayoutQuestion
+         * @description The masked columns of one list.
+         */
+        LayoutQuestion: {
+            /** Platform */
+            platform: string;
+            /** Columns */
+            columns: components["schemas"]["MaskedColumn"][];
+        };
+        /**
          * Login
          * @description Credentials. A phone asks for tokens, a browser gets a cookie.
          */
@@ -2778,6 +2836,32 @@ export interface components {
              * @default false
              */
             includes_medal?: boolean;
+        };
+        /**
+         * MaskedColumn
+         * @description What may leave this service about a column.
+         */
+        MaskedColumn: {
+            /**
+             * Header
+             * @default
+             */
+            header?: string;
+            /**
+             * Hint
+             * @default
+             */
+            hint?: string;
+            /**
+             * Shapes
+             * @default []
+             */
+            shapes?: string[];
+            /**
+             * Codes
+             * @default []
+             */
+            codes?: string[];
         };
         /**
          * MatchedEntry
@@ -7075,6 +7159,41 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    layout_api_v1_teams__team_id__results_layout_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                team_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LayoutQuestion"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ColumnRoles"];
+                };
             };
             /** @description Validation Error */
             422: {

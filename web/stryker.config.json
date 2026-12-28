@@ -8,7 +8,7 @@
   "mutate": [
     "src/crypto/*.ts",
     "src/vault/!(passkey).ts",
-    "src/{pricing,ranking,tables,resultList,names,enrollments}.ts",
+    "src/{pricing,ranking,tables,resultList,listLayout,names,enrollments}.ts",
     "!src/**/*.test.ts"
   ],
   "reporters": ["json", "clear-text", "progress"],

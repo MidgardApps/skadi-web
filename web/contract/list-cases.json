@@ -1,0 +1,40 @@
+{
+  "likeness": [
+    ["Rita Lobo", "RITA LOBO", 1],
+    ["Rita Lobo", "Lobo, Rita", 1],
+    ["Célia Osório", "Celia Osorio", 1],
+    ["Rita de Lobo", "Rita Lobo", 1],
+    ["Rita Lobo", "R. Lobo", 0.9],
+    ["Rita Lobo", "Rita Maria Lobo", 0.9],
+    ["Rita Lobo", "Rita Loba", 0.925],
+    ["Rita", "Rita Lobo", 0.5],
+    ["Rita Lobo", "Bruno Melo", 0],
+    ["", "Rita Lobo", 0]
+  ],
+  "times": [
+    ["1:02:03", 3723],
+    ["48:10", 2890],
+    ["01:02:03.450", 3723],
+    ["1h02m03", 3723],
+    ["48m10s", 2890],
+    ["0:00:00", null],
+    ["1:75", null],
+    ["DNF", null],
+    ["", null]
+  ],
+  "shapes": [
+    ["Rita Lobo", "Aaaa Aaaa"],
+    ["CÉLIA d'Osório", "AAAAA a'Aaaaaa"],
+    ["1:02:03", "9:99:99"],
+    ["3-M40", "9-A99"],
+    ["12.º", "99.a"]
+  ],
+  "certain": [
+    { "names": ["Rita Lobo"], "bib": "", "lines": [["Rita Lobo", "7"], ["Eva Lobo", "8"]], "line": 0, "certain": true },
+    { "names": ["Rita Lobo"], "bib": "", "lines": [["Rita Lobo", "7"], ["Rita Lobo", "8"]], "line": 0, "certain": false },
+    { "names": ["Rita Lobo"], "bib": "8", "lines": [["Rita Lobo", "7"], ["Rita Lobo", "8"]], "line": 1, "certain": true },
+    { "names": ["Rita Lobo"], "bib": "7", "lines": [["Gil Torres", "7"]], "line": null, "certain": false },
+    { "names": ["Rita Lobo"], "bib": "", "lines": [["Rita Maria Lobo", "7"]], "line": 0, "certain": false },
+    { "names": ["R. Lobo", "Rita M. Lobo"], "bib": "", "lines": [["Rita M Lobo", "7"]], "line": 0, "certain": true }
+  ]
+}

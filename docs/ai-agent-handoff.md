@@ -22,6 +22,7 @@ Living snapshot for the next agent. The backlog is [issues.yml](issues.yml). Gua
 | `SKW-013` Autocomplete purpose of every field | Done. `web/src/vault/fields.ts` |
 | `SKW-014` Findings of the wave 10 review | Done in 1.2.0. `web/src/vault/state.ts`, `web/src/ui/account/signOut.ts`, `web/pwa/sw.js`, `web/api-headers.conf` |
 | `SKW-015` Owner, sections, and the shown profile | Done in 1.4.0. `web/src/ui/team/`, `web/src/ui/session.tsx` (`useDecides`), `web/src/crypto/audit.ts` (`keysAfter`) |
+| `SKW-016` Lists without known titles | Done in 1.5.0. `web/src/listLayout.ts` masks and asks, `web/src/resultList.ts` reads. `web/contract/list-cases.json` is shared with the API |
 
 ## Commands / CI
 
@@ -80,7 +81,7 @@ Pinned reusable workflows: `commondevops` v6.33.0, `containerdevops` 6.27.0, `no
   Dockerfile copies the folder above `/tmp`.
 - nginx appends to `X-Forwarded-For`. The API reads it from the right and skips only `TRUSTED_PROXY_NETWORKS`.
 - The mutation score runs from `mutation-node.yml` every Sunday as six `node-mutation` jobs (1.11.0): crypto, vault
-  (content, log, and share), trust (the other files of `src/vault` but `passkey.ts`), fields, tables (tables, resultList, and names), and rules (pricing, ranking, and
+  (content, log, and share), trust (the other files of `src/vault` but `passkey.ts`), fields, tables (tables, resultList, listLayout, and names), and rules (pricing, ranking, and
   enrollments). The command runner of Stryker has no per-test coverage, so every mutant runs the whole test command.
   Each job runs `npm run mutation:<group>`, which mutates that group and runs only `test:mutation:<group>`, the tests
   that reach it, and each group meets the floor of the pinned node profile on its own. Stryker counts a timeout as
@@ -118,4 +119,4 @@ Pinned reusable workflows: `commondevops` v6.33.0, `containerdevops` 6.27.0, `no
 - #49 (after 1.1.0) overrides minimatch under Stryker for two advisories; no release, dev-only.
 - 1.0.1 moves to Vite 8, ESLint 10, React Router 8, jsdom 31, and knip 6.
 
-*Last updated: 2026-12-28 — sports wave 10, package F: sections, the owner, and the shown profile (1.4.0).*
+*Last updated: 2026-12-28 — sports wave 10, package G: the columns of a list without titles (1.5.0).*

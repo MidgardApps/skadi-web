@@ -217,3 +217,21 @@ test("a list can be read again, and a race with nobody or in the future says so"
   await open(PAGE, routes({ [`GET ${T}/races/${ids.race}`]: race }));
   await see("A prova ainda não aconteceu");
 });
+
+test("a list without known titles asks with masked columns, and works without an answer", async () => {
+  const list = `Ana Silva;1:10:00;M40\nRui Costa;1:15:00;F35`;
+  const layout = `POST ${T}/results/layout`;
+  const app = await open(PAGE, routes({ [layout]: { name: [0], time: 1, category: 2 } }));
+  fill({ "Ou cola aqui a tabela": list });
+  await press("Ler tabela");
+  await see("A lista tem 2 linhas com resultado.");
+  await see("Ana Silva · 1:10:00");
+  const [asked] = app.sent(layout) as [Schemas["LayoutQuestion"]];
+  assert.equal(asked.platform, "upload");
+  assert.deepEqual(asked.columns[0]!.shapes, ["Aaa Aaaaa"]);
+  assert.doesNotMatch(JSON.stringify(asked), /Silva|Costa|1:1/);
+  await open(PAGE, routes());
+  fill({ "Ou cola aqui a tabela": list });
+  await press("Ler tabela");
+  await see("A lista tem 2 linhas com resultado.");
+});

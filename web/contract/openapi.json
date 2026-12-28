@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "skadi-api",
-    "version": "1.4.0"
+    "version": "1.5.0"
   },
   "paths": {
     "/api/v1/health": {
@@ -4427,6 +4427,60 @@
         }
       }
     },
+    "/api/v1/teams/{team_id}/results/layout": {
+      "post": {
+        "tags": [
+          "results"
+        ],
+        "summary": "Layout",
+        "description": "Say which column holds what. The browser sends titles and masked values, never the list.",
+        "operationId": "layout_api_v1_teams__team_id__results_layout_post",
+        "parameters": [
+          {
+            "name": "team_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Team Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LayoutQuestion"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ColumnRoles"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/me/result-names": {
       "get": {
         "tags": [
@@ -5808,6 +5862,133 @@
         ],
         "title": "Chosen",
         "description": "Some enrollments."
+      },
+      "ColumnRoles": {
+        "properties": {
+          "name": {
+            "items": {
+              "type": "integer"
+            },
+            "type": "array",
+            "maxItems": 2,
+            "minItems": 1,
+            "title": "Name"
+          },
+          "time": {
+            "type": "integer",
+            "title": "Time"
+          },
+          "chip_time": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Chip Time"
+          },
+          "two_part_time": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "minutes_seconds",
+                  "hours_minutes"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Two Part Time"
+          },
+          "bib": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Bib"
+          },
+          "rank": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rank"
+          },
+          "gender_rank": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Gender Rank"
+          },
+          "category_rank": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Category Rank"
+          },
+          "category": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Category"
+          },
+          "team": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Team"
+          },
+          "status": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Status"
+          }
+        },
+        "type": "object",
+        "required": [
+          "name",
+          "time"
+        ],
+        "title": "ColumnRoles",
+        "description": "The number of the column that holds each thing, in the words of sports-scraper."
       },
       "Confirmation": {
         "properties": {
@@ -7571,6 +7752,32 @@
           "other"
         ]
       },
+      "LayoutQuestion": {
+        "properties": {
+          "platform": {
+            "type": "string",
+            "pattern": "^[a-z0-9_.-]{1,60}$",
+            "title": "Platform"
+          },
+          "columns": {
+            "items": {
+              "$ref": "#/components/schemas/MaskedColumn"
+            },
+            "type": "array",
+            "maxItems": 24,
+            "minItems": 2,
+            "title": "Columns"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "platform",
+          "columns"
+        ],
+        "title": "LayoutQuestion",
+        "description": "The masked columns of one list."
+      },
       "Login": {
         "properties": {
           "email": {
@@ -7662,6 +7869,48 @@
         "type": "object",
         "title": "Logistics",
         "description": "What the organizer offers on the day."
+      },
+      "MaskedColumn": {
+        "properties": {
+          "header": {
+            "type": "string",
+            "maxLength": 40,
+            "title": "Header",
+            "default": ""
+          },
+          "hint": {
+            "type": "string",
+            "maxLength": 40,
+            "title": "Hint",
+            "default": ""
+          },
+          "shapes": {
+            "items": {
+              "type": "string",
+              "maxLength": 40,
+              "pattern": "^(?:[Aa9]|[^\\p{L}\\p{N}])*$"
+            },
+            "type": "array",
+            "maxItems": 6,
+            "title": "Shapes",
+            "default": []
+          },
+          "codes": {
+            "items": {
+              "type": "string",
+              "maxLength": 12,
+              "pattern": "^(?:[A-Z]{1,3}|[A-Z]{1,5}\\d{2})$"
+            },
+            "type": "array",
+            "maxItems": 12,
+            "title": "Codes",
+            "default": []
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "MaskedColumn",
+        "description": "What may leave this service about a column."
       },
       "MatchedEntry": {
         "properties": {

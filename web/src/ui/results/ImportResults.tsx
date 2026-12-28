@@ -4,8 +4,9 @@ import { useState } from "react";
 import { ask, type Schemas } from "../../api/client.ts";
 import { formatKm, formatTime } from "../../format.ts";
 import { count, OUTCOMES } from "../../labels.ts";
+import { readList, type MaskedColumn } from "../../listLayout.ts";
 import { courseOf, matchedEntry, type Course } from "../../resultEntry.ts";
-import { finishersOf, matchLines, readLines, type Line, type Match } from "../../resultList.ts";
+import { finishersOf, matchLines, type Line, type Match } from "../../resultList.ts";
 import { useAction, useServices } from "../context.tsx";
 import { Action, Check, Form, Input, numeric, Select } from "../parts/Form.tsx";
 import { Section } from "../parts/Page.tsx";
@@ -23,7 +24,7 @@ export function ImportResults({ race }: { race: Race }) {
   return (
     <Section
       title="Importar resultados"
-      intro="A lista é lida neste dispositivo. Só as linhas da equipa e o número de pessoas que terminaram são enviados."
+      intro="A lista é lida neste dispositivo. Só as linhas da equipa e o número de pessoas que terminaram são enviados. Se as colunas não tiverem títulos conhecidos, enviamos também os títulos e a forma das colunas, sem nomes, dorsais nem tempos."
     >
       <Loaded query={query}>
         {(wanted) =>
@@ -52,6 +53,14 @@ function Importer({ race, wanted }: { race: Race; wanted: readonly Schemas["Want
       ),
     () => setLines(null),
   );
+  // Without an answer the list is read as plain text, so a failure stops nothing.
+  const askLayout = (columns: MaskedColumn[]) =>
+    ask(
+      api.POST("/api/v1/teams/{team_id}/results/layout", {
+        params: { path: { team_id: team.id } },
+        body: { platform: "upload", columns },
+      }),
+    ).catch(() => null);
   if (!lines) {
     return (
       <>
@@ -63,7 +72,7 @@ function Importer({ race, wanted }: { race: Race; wanted: readonly Schemas["Want
         <TableInput
           accept=".csv,.xlsx,.pdf,.json,.txt"
           formats="CSV, XLSX ou PDF com texto."
-          onTable={(table) => setLines(readLines(table))}
+          onTable={async (table) => setLines(await readList(table, askLayout))}
         />
       </>
     );

@@ -100,7 +100,7 @@ function ResultNames() {
   return (
     <Section
       title="Nomes nos resultados"
-      intro="Como apareces nas listas públicas de resultados. Serve para a equipa encontrar a tua linha, e os administradores da equipa veem estes nomes. Se não quiseres, deixa vazio."
+      intro="Como apareces nas listas públicas de resultados. Serve para encontrar a tua linha: o Skadi pode procurar estes nomes nas listas públicas das provas em que te inscreves, e os administradores da equipa veem-nos. Se não quiseres, deixa vazio."
     >
       <Loaded query={query}>
         {({ names }) => (
