@@ -16,6 +16,11 @@
       "source": "protocol/vectors/v1.1.json",
       "path": "web/contract/vectors-v1.1.json",
       "sha256": "7e5328d4a1677373de648350e2598f796eb4dca067a26ef263500c008efa28be"
+    },
+    {
+      "source": "protocol/vectors/v1.2.json",
+      "path": "web/contract/vectors-v1.2.json",
+      "sha256": "75143fabd6c59157373606f35d3eb44ee895feedeb5e5737aca371cedf2f7719"
     }
   ]
 }

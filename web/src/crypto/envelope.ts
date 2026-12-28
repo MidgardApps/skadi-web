@@ -130,8 +130,8 @@ function envelopeContext(address: Address): Bytes {
   );
 }
 
-/** Write the plaintext of an envelope. The spaces hide the length of the values. */
-function padded(fields: Profile): Bytes {
+/** Write the plaintext of an envelope or a refund. The spaces hide the length of the values. */
+export function padded(fields: Readonly<Record<string, string>>): Bytes {
   const body = utf8(canonical({ fields: { ...fields } }));
   const spaces = (PADDING - (body.length % PADDING)) % PADDING;
   return concat(body, utf8(" ".repeat(spaces)));
@@ -153,7 +153,8 @@ export async function sealEnvelope(
     fields: [...address.fields].sort(),
     expires_at: instant(address.expires_at),
   };
-  return { ...full, sealed: await seal(teamPublicKey, padded(chosen), envelopeContext(full)) };
+  const plain = padded(chosen as Readonly<Record<string, string>>);
+  return { ...full, sealed: await seal(teamPublicKey, plain, envelopeContext(full)) };
 }
 
 /** Keep the fields that the envelope names, and only when they are short text. */

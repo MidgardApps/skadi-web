@@ -10,6 +10,8 @@ import { useServices } from "../context.tsx";
 import { Badge, Facts, Page, Section, Wide } from "../parts/Page.tsx";
 import { Loaded, Message } from "../parts/States.tsx";
 import { buttonClass } from "../parts/styles.ts";
+import { RaceCircuits } from "../circuits/RaceCircuits.tsx";
+import { RefundPanel } from "../refunds/RefundPanel.tsx";
 import { sectionOf, useDecides, useTeam } from "../session.tsx";
 import { Distances } from "./Distances.tsx";
 import { RaceState } from "./RaceCard.tsx";
@@ -54,16 +56,35 @@ function RaceContent({ race, entry }: { race: Race; entry: Schemas["SeasonRace"]
       <Head race={race} section={sectionOf(entry)} />
       {past ? null : chosen ? <Signup race={race} entry={chosen} /> : <Vote raceId={race.id} />}
       <TeamLinks race={race} chosen={chosen} past={past} />
-      {chosen ? <Roster entry={chosen} /> : null}
-      {chosen && !past ? <Trips raceId={race.id} /> : null}
+      <Together raceId={race.id} entry={entry} trips={chosen !== null && !past} />
       <Distances race={race} />
       <Prices race={race} />
       <Details facts={facts} />
+      <RaceCircuits raceId={race.id} entry={entry} />
       <Spot facts={facts} />
       <Ratings race={race} past={past} />
       <News raceId={race.id} />
       <TermsPanel race={race} entry={entry} />
     </Page>
+  );
+}
+
+/** Who goes, how they get there, and what the team pays back. */
+function Together({
+  raceId,
+  entry,
+  trips,
+}: {
+  raceId: string;
+  entry: Schemas["SeasonRace"] | null;
+  trips: boolean;
+}) {
+  return (
+    <>
+      {entry?.terms.stage === "selected" ? <Roster entry={entry} /> : null}
+      {trips ? <Trips raceId={raceId} /> : null}
+      <RefundPanel raceId={raceId} mine={entry?.mine ?? null} />
+    </>
   );
 }
 

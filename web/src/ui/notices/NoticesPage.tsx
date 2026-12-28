@@ -48,14 +48,20 @@ export function NoticesPage() {
   );
 }
 
+/** Return the page where somebody can act on a notice. */
+function placeOf({ kind, team_id, race_id }: Schemas["NoticeView"]): string {
+  if (kind === "data_requested" || kind === "share_again") {
+    return "/cofre/partilhas";
+  }
+  return kind === "refund_requested"
+    ? `/equipas/${team_id}/reembolsos`
+    : `/equipas/${team_id}/provas/${race_id}`;
+}
+
 function Notice({ notice }: { notice: Schemas["NoticeView"] }) {
-  const to =
-    notice.kind === "data_requested" || notice.kind === "share_again"
-      ? "/cofre/partilhas"
-      : `/equipas/${notice.team_id}/provas/${notice.race_id}`;
   return (
     <li>
-      <Link to={to} className={`${PANEL} block space-y-1 p-4 text-sm hover:bg-strong`}>
+      <Link to={placeOf(notice)} className={`${PANEL} block space-y-1 p-4 text-sm hover:bg-strong`}>
         <span className={`block text-ink ${notice.read ? "" : "font-semibold"}`}>
           {notice.text}
         </span>

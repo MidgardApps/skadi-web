@@ -108,6 +108,20 @@ export const PAYMENTS: Names = {
   reimbursed: "Reembolsado",
   paid_by_athlete: "Pago pelo atleta",
 };
+const REFUNDS: Names = {
+  requested: "Pedido",
+  approved: "Aprovado",
+  paid: "Pago",
+  refused: "Recusado",
+};
+export const refundState = named(REFUNDS);
+const REFUND_TONES: Readonly<Record<string, Tone>> = {
+  requested: "info",
+  approved: "warn",
+  paid: "good",
+  refused: "bad",
+};
+export const refundTone = (code: string): Tone => REFUND_TONES[code] ?? "neutral";
 export const STAGES: Names = {
   candidate: "Em votação",
   selected: "Escolhida",

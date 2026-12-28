@@ -24,6 +24,7 @@ Living snapshot for the next agent. The backlog is [issues.yml](issues.yml). Gua
 | `SKW-015` Owner, sections, and the shown profile | Done in 1.4.0. `web/src/ui/team/`, `web/src/ui/session.tsx` (`useDecides`), `web/src/crypto/audit.ts` (`keysAfter`) |
 | `SKW-016` Lists without known titles | Done in 1.5.0. `web/src/listLayout.ts` masks and asks, `web/src/resultList.ts` reads. `web/contract/list-cases.json` is shared with the API |
 | `SKW-017` League | Done in 1.6.0. `web/src/league/` reads a file on the main thread, because a worker has no `DOMParser`. `web/src/ui/league/` |
+| `SKW-018` Circuits and refunds | Done in 1.7.0. `web/src/crypto/refund.ts` (protocol 1.2), `web/src/vault/refund.ts`, `web/src/ui/refunds/`, `web/src/ui/circuits/`. `web/src/ui/vault/Trust.tsx` asks about the key of a team for shares and refunds |
 
 ## Commands / CI
 

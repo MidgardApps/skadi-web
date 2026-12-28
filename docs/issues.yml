@@ -629,3 +629,35 @@ milestones:
             instructions:
               files: [web/src/ui/league/LeaguePage.tsx, web/src/ui/league/Courses.tsx, web/e2e/league.spec.ts]
             verification: [sh scripts/check-ci-local.sh, sh scripts/e2e.sh league]
+
+      - id: SKW-018
+        status: done
+        title: Ask for refunds with a sealed account, and show the circuits of a team
+        overview:
+          problem: >-
+            The API takes refund requests and knows the circuits of a race, and the app has no page for either.
+            An account number typed wrong sends the money to somebody else.
+          goal: An athlete gets the money of a sign-up back through the app, and the team sees its circuits.
+        decision: >-
+          In the context of refunds inside a team, facing account numbers that the server must not read, we
+          decided to seal the account and the receipt in the browser and to check the request before opening it,
+          to achieve a payment to the right account, accepting that an admin needs an open vault to pay.
+        acceptance_criteria:
+          - The IBAN never reaches the server in the clear, and the browser tests look for it there
+          - An IBAN with wrong check digits is refused when it is sent and when it is opened
+          - A document for another request, athlete, or amount shows an error and no account
+          - A photo of a receipt is drawn again before it is sealed
+        guardrail_refs: [WEB-DATA-002, NODE-TEST-005, WEB-TEST-002]
+        tasks:
+          - id: SKW-018-T1
+            status: done
+            title: Refund panel of the athlete and page of the admin
+            instructions:
+              files: [web/src/crypto/refund.ts, web/src/vault/refund.ts, web/src/ui/refunds/RefundsPage.tsx, web/e2e/refund.spec.ts]
+            verification: [sh scripts/check-ci-local.sh, sh scripts/e2e.sh refund]
+          - id: SKW-018-T2
+            status: done
+            title: Circuits page, and the circuits of a race
+            instructions:
+              files: [web/src/ui/circuits/CircuitsPage.tsx, web/src/ui/circuits/RaceCircuits.tsx]
+            verification: [sh scripts/check-ci-local.sh]

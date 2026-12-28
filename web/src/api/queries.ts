@@ -269,6 +269,42 @@ export function reads(api: Api) {
         queryFn: () =>
           ask(api.GET("/api/v1/teams/{team_id}/league/races/{race_id}/runs", race(id, raceId))),
       }),
+    ownRefunds: () =>
+      queryOptions({
+        queryKey: ["own-refunds"],
+        queryFn: () => ask(api.GET("/api/v1/me/refunds")),
+      }),
+    refunds: (id: string, year: number) =>
+      queryOptions({
+        queryKey: ["refunds", id, year],
+        queryFn: () =>
+          ask(
+            api.GET("/api/v1/teams/{team_id}/refunds", {
+              params: { path: { team_id: id }, query: { year } },
+            }),
+          ),
+      }),
+    circuits: (id: string) =>
+      queryOptions({
+        queryKey: ["circuits", id],
+        queryFn: () => ask(api.GET("/api/v1/teams/{team_id}/circuits", team(id))),
+      }),
+    circuit: (id: string, name: string, year: number) =>
+      queryOptions({
+        queryKey: ["circuit", id, name, year],
+        queryFn: () =>
+          ask(
+            api.GET("/api/v1/teams/{team_id}/circuits/results", {
+              params: { path: { team_id: id }, query: { name, year } },
+            }),
+          ),
+      }),
+    raceCircuits: (id: string, raceId: string) =>
+      queryOptions({
+        queryKey: ["race-circuits", id, raceId],
+        queryFn: () =>
+          ask(api.GET("/api/v1/teams/{team_id}/races/{race_id}/circuits", race(id, raceId))),
+      }),
     notices: () =>
       queryOptions({
         queryKey: ["notices"],

@@ -17,7 +17,7 @@ import { Bars } from "../parts/Bars.tsx";
 import { Select } from "../parts/Form.tsx";
 import { Page, Section } from "../parts/Page.tsx";
 import { Empty, Loaded } from "../parts/States.tsx";
-import { choiceClass, PANEL } from "../parts/styles.ts";
+import { buttonClass, choiceClass, PANEL } from "../parts/styles.ts";
 import { useParam } from "../parts/useParam.ts";
 import { useTeam } from "../session.tsx";
 import { HeadToHead } from "./HeadToHead.tsx";
@@ -36,7 +36,15 @@ export function StatisticsPage() {
   const year = search.get("ano") ?? ALWAYS;
   const query = useQuery(read.statistics(team.id, Number(year) || undefined));
   return (
-    <Page title="Estatísticas" width="wide">
+    <Page
+      title="Estatísticas"
+      width="wide"
+      actions={
+        <Link to={`/equipas/${team.id}/circuitos`} className={buttonClass("quiet")}>
+          Circuitos
+        </Link>
+      }
+    >
       <Loaded query={query}>
         {({ athletes, bests, years }) =>
           years.length > 0 || athletes.length > 0 ? (
