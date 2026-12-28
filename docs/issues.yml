@@ -814,7 +814,7 @@ milestones:
         acceptance_criteria:
           - No link or image name points to the old owner, except in the changelog and the backlog
           - Every check of a pull request passes in the new organisation
-          - The image of the first release there can be pulled without a login, and its signature is checked
+          - The image of the first release there is private, the server can pull it with its login, and its signature is checked
         guardrail_refs: [SC-SIGN-004, CI-034, DOCKER-SEC-001]
         tasks:
           - id: SKW-023-T1

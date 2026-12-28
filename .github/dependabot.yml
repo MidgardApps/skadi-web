@@ -109,7 +109,7 @@ updates:
       default-days: 7
     ignore:
       # reason: the version is the one of web/api.lock.
-      - dependency-name: "pirlruc/skadi-api"
+      - dependency-name: "midgardapps/skadi-api"
       # reason: NODE-RUN-001 pins Node 24 until its review in 2027-04.
       - dependency-name: "node"
         versions: [">=25"]
