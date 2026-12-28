@@ -694,3 +694,36 @@ milestones:
             verification:
               - npm view openapi-typescript peerDependencies names the new major
               - sh scripts/check-ci-local.sh
+
+      - id: SKW-020
+        status: open
+        title: Let a person join without a name, and choose who sees the address
+        overview:
+          problem: >-
+            The sign-up asks for "Nome na equipa" and does not go on without it, so people write their real
+            name. The page of the team shows the address of every member to the admins.
+          goal: Nobody has to write a name, and a member decides for each team whether the address is shown.
+        decision: >-
+          In the context of a sign-up that anybody can finish on a phone, facing a required field that reads
+          like a real name, we decided to ask for an optional nickname and to put the choice about the address
+          next to the name and photo of the member, to achieve one place for everything a team may see,
+          accepting pages that show a neutral label for some members.
+        acceptance_criteria:
+          - The sign-up and the invitation work with an empty field, which says that no real name is needed
+          - Removing the nickname later shows the neutral label
+          - The page of the team shows an address only for members who agreed
+          - The browser test finds no address of another member in any answer that an admin gets
+        guardrail_refs: [NODE-TEST-005, WEB-TEST-002]
+        tasks:
+          - id: SKW-020-T1
+            status: open
+            title: Ask for an optional nickname at sign-up, in the invitation, and in the account
+            instructions:
+              files: [web/src/ui/account/SignUp.tsx, web/src/ui/account/Account.tsx, web/api.lock]
+            verification: [sh scripts/check-ci-local.sh, SKA-024-T1 is released]
+          - id: SKW-020-T2
+            status: open
+            title: Let a member show or hide the address for a team
+            instructions:
+              files: [web/src/ui/team/OwnProfile.tsx, web/src/ui/team/Members.tsx, web/e2e]
+            verification: [sh scripts/check-ci-local.sh, SKA-024-T2 is released]

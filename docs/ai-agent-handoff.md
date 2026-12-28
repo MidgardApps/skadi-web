@@ -107,6 +107,8 @@ Pinned reusable workflows: `commondevops` v6.33.0, `containerdevops` 6.27.0, `no
 
 ## Suggested next work
 
+- `SKW-020`: an optional nickname, and an address that a member shows by choice. It needs SKA-024 of skadi-api, and
+  both come before the first tester.
 - `SKW-012`: after the merge, read a Dependabot run, and close the epic when it cloned the submodules.
 - `SKW-019-T2`: move to a newer TypeScript when `openapi-typescript` and `typescript-eslint` accept it. Then
   remove its entry under `ignore` in `.github/dependabot.yml` and the deviation SC-DEP-003 (review 2027-06-30).
@@ -121,4 +123,4 @@ Pinned reusable workflows: `commondevops` v6.33.0, `containerdevops` 6.27.0, `no
 - #49 (after 1.1.0) overrides minimatch under Stryker for two advisories; no release, dev-only.
 - 1.0.1 moves to Vite 8, ESLint 10, React Router 8, jsdom 31, and knip 6.
 
-*Last updated: 2026-12-28 — the hold on TypeScript 6 has a deviation (SKW-019).*
+*Last updated: 2026-12-28 — SKW-020 is next, after SKA-024 of skadi-api.*
