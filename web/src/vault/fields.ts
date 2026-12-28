@@ -24,6 +24,7 @@ export const FIELDS: readonly Field[] = [
       ["M", "Masculino"],
       ["X", "Outro"],
     ],
+    autoComplete: "sex",
   },
   {
     name: "nationality",

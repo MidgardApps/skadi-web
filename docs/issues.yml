@@ -390,7 +390,7 @@ milestones:
             verification: [npm run test:coverage]
 
       - id: SKW-011
-        status: open
+        status: done
         title: Run every hosted browser check in the local gate
         overview:
           problem: >-
@@ -411,13 +411,13 @@ milestones:
         guardrail_refs: [CI-008, WEB-A11Y-001]
         tasks:
           - id: SKW-011-T1
-            status: open
+            status: done
             title: Run the axe and installable-app checks in the local gate
             instructions:
               files: [scripts/check-ci-local.sh, scripts/e2e.sh]
             verification: [sh scripts/check-ci-local.sh]
           - id: SKW-011-T2
-            status: open
+            status: done
             title: Give each browser test run its own project name and ports
             instructions:
               files: [scripts/e2e.sh]
@@ -445,7 +445,7 @@ milestones:
         guardrail_refs: [SC-DEP-005]
         tasks:
           - id: SKW-012-T1
-            status: open
+            status: done
             title: Define the git registry and attach it to every updates entry
             instructions:
               files: [.github/dependabot.yml]
@@ -454,7 +454,7 @@ milestones:
               - sh scripts/check-ci-local.sh
 
       - id: SKW-013
-        status: open
+        status: done
         title: Give every personal-data field its autocomplete purpose
         overview:
           problem: >-
@@ -476,7 +476,7 @@ milestones:
         guardrail_refs: [WEB-A11Y-001]
         tasks:
           - id: SKW-013-T1
-            status: open
+            status: done
             title: Pass autocomplete to selects and give gender "sex"
             instructions:
               files: [web/src/vault/fields.ts, web/src/vault/fields.test.ts, web/src/ui/vault/VaultPage.tsx, web/src/ui/vault/vault.test.tsx]

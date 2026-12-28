@@ -62,6 +62,7 @@ test("the browser is told the purpose of the personal fields (WCAG 2.2, 1.3.5)",
   assert.deepEqual(Object.fromEntries(purposes), {
     full_name: "name",
     birth_date: "bday",
+    gender: "sex",
     nationality: "country",
     phone: "tel",
   });

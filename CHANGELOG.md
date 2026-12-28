@@ -7,8 +7,22 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- A weekly scan of the released image, with its signature, and a weekly check of the Node.js end-of-life
+  date and of the deviations that are due for review.
+
+### Changed
+
+- The field "Género" of the vault has the autocomplete token `sex` (SKW-013, WEB-A11Y-001).
+- The local gate runs the axe and installable-app checks of the hosted browser job (SKW-011), and it
+  fails when the comparison of the CI jobs fails. Before, it printed a note and continued.
+- The browser tests use Postgres 18.7 and name the trusted proxy network.
+
 ### Security
 
+- Dependabot reads the private submodules with its own token, and it also updates the images of the
+  Compose files (SKW-012).
 - Closed minimatch advisories GHSA-c859-jr93-m5j4 and GHSA-g3hv-75wg-m249 by overriding minimatch to
   11.0.22 inside the mutation-testing tool (Stryker pins an affected 10.x). Only that copy moves; the
   other minimatch copies are unchanged.

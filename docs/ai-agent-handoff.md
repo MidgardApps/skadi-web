@@ -17,8 +17,9 @@ Living snapshot for the next agent. The backlog is [issues.yml](issues.yml). Gua
 | `SKW-008` Installable app and notices | Done. `web/pwa/`, `web/src/ui/notices/` |
 | `SKW-009` Vault, key trust, and review findings | Done in 1.1.0. `web/src/vault/trust.ts`, `web/src/vault/teamKey.ts`, `web/src/vault/state.ts` |
 | `SKW-010` Headers, scanner findings, and web pack gaps | Done in 1.1.0. `web/e2e/`, `web/nginx.conf`, `web/src/api/paging.ts` |
-| `SKW-011` Local browser checks | Open: axe and installable-app checks in the local gate, unique test project and ports |
-| `SKW-012` Dependabot git registry | Open |
+| `SKW-011` Local browser checks | Done. `BROWSER_CHECKS=1 sh scripts/e2e.sh`, `scripts/nodedevops-pin.sh` |
+| `SKW-012` Dependabot git registry | Attached. Open until a Dependabot run after the merge clones the submodules |
+| `SKW-013` Autocomplete purpose of every field | Done. `web/src/vault/fields.ts` |
 
 ## Commands / CI
 
@@ -36,7 +37,7 @@ digest, and `scripts/check-api-image.sh` fails when the API image is not the rel
 `web/api.lock` follows the lock format of the scaffold (`repository`, `tag`, and files with paths from the
 repository root). `npm run contract -- check --release` and `-- update vX.Y.Z` run its script.
 
-Pinned reusable workflows: `commondevops` v6.32.0, `containerdevops` 6.26.0, `nodedevops` 1.10.0.
+Pinned reusable workflows: `commondevops` v6.33.0, `containerdevops` 6.27.0, `nodedevops` 1.11.0.
 
 ## Conventions
 
@@ -69,8 +70,8 @@ Pinned reusable workflows: `commondevops` v6.32.0, `containerdevops` 6.26.0, `no
 - The Playwright image in `scripts/e2e.sh` must have the version of `@playwright/test`.
 - BuildKit of Docker 28, which CI uses, gives a folder made by `COPY --chmod` the mode 0755. So the
   Dockerfile copies the folder above `/tmp`.
-- nginx appends to `X-Forwarded-For`. The API counts from the right with `TRUSTED_PROXIES`.
-- The mutation score runs from `mutation-node.yml` every Sunday as five `node-mutation` jobs (1.10.0): crypto, vault
+- nginx appends to `X-Forwarded-For`. The API reads it from the right and skips only `TRUSTED_PROXY_NETWORKS`.
+- The mutation score runs from `mutation-node.yml` every Sunday as five `node-mutation` jobs (1.11.0): crypto, vault
   (content, log, and share), fields, tables (tables, resultList, and names), and rules (pricing, ranking, and
   enrollments). The command runner of Stryker has no per-test coverage, so every mutant runs the whole test command.
   Each job runs `npm run mutation:<group>`, which mutates that group and runs only `test:mutation:<group>`, the tests
@@ -88,17 +89,12 @@ Pinned reusable workflows: `commondevops` v6.32.0, `containerdevops` 6.26.0, `no
 - The service worker keeps the cache of the previous version (`skadi-meta` entry `/current`) until `clean()` runs after activation.
 - pdfjs-dist 6 has no `isEvalSupported` option, so it cannot be turned off. The CSP allows `wasm-unsafe-eval` only.
 - `@stryker-mutator/core` pins `minimatch ~10.2`, which has two advisories. `web/package.json` overrides it to 11.x under Stryker only (#49). Drop the override when Stryker moves to minimatch 11.
-- Dependabot cannot clone the private submodules: no updates entry attaches a git registry, so security updates fail with "Cloning of submodule failed" (`SKW-012`). Until then, fix an advisory by hand.
-- `scripts/e2e.sh` uses a fixed Compose project and fixed ports, so two local gates on one machine break each other's browser tests. Run one at a time until `SKW-011-T2`.
 - The machine default `node` may be 22; the web tests need Node 24. The gate runs them in containers, but a direct `npm test` or Stryker run needs Node 24 first on `PATH`.
-
 - The local gate moves `.cache` away while it checks ignore dates, because `commondevops` has its own.
 
 ## Suggested next work
 
-- `SKW-011`: run the hosted axe and installable-app checks locally (CI-008, deviation of wave 2), and make the browser test stack unique per run.
-- `SKW-012`: attach the git registry to every Dependabot entry.
-- `SKW-013`: pass autocomplete to selects and give the gender field "sex" (WCAG 1.3.5).
+- `SKW-012`: after the merge, read a Dependabot run, and close the epic when it cloned the submodules.
 - Move to TypeScript 7 when `openapi-typescript` and `typescript-eslint` accept it. Then remove its
   entry under `ignore` in `.github/dependabot.yml`.
 - Move to a newer LTS of Node in one step: the gates, `web/Dockerfile`, `docker-compose.e2e.yml`, the
@@ -112,4 +108,4 @@ Pinned reusable workflows: `commondevops` v6.32.0, `containerdevops` 6.26.0, `no
 - #49 (after 1.1.0) overrides minimatch under Stryker for two advisories; no release, dev-only.
 - 1.0.1 moves to Vite 8, ESLint 10, React Router 8, jsdom 31, and knip 6.
 
-*Last updated: 2026-12-23 — SKW-013 (autocomplete on selects) in the backlog.*
+*Last updated: 2026-12-28 — sports wave 10, package A: pins, weekly rescan, local browser checks.*
