@@ -28,6 +28,7 @@ Living snapshot for the next agent. The backlog is [issues.yml](issues.yml). Gua
 | `SKW-020` Optional name, address by choice | Done in 1.8.0. `aliasOf` in `web/src/ui/account/SignUp.tsx`, `web/src/ui/team/OwnAddress.tsx`, `web/e2e/address.spec.ts` |
 | `SKW-021` Fixes of the wave 10 review | Done in 1.8.0. `web/src/listLayout.ts` (`codesOf`), the mutation groups `league` and `refund`, and image checks in the local gate |
 | `SKW-022` AGPL, source link, and result link | Done in 1.8.0. `web/src/source.ts`, `web/src/ui/layout/Footer.tsx`, `Proof` in `web/src/ui/results/ResultsPage.tsx` |
+| `SKW-023` Move to MidgardApps | 1.8.1, after skadi-api 1.8.1. It takes the contract and the image of that release |
 
 ## Commands / CI
 
@@ -74,6 +75,12 @@ Pinned reusable workflows: `commondevops` v6.33.0, `containerdevops` 6.27.0, `no
 
 ## Known pitfalls
 
+- The repository moved to `MidgardApps`; the shared workflows stay with `pirlruc`. Their CI images are private packages, so
+  the calls of `common-secrets-sast` and `common-supply-chain` pass `container_username` and the secret
+  `GHCR_READ_TOKEN`, which exists for Actions and for Dependabot.
+- An image name takes lower case only, and `github.repository_owner` is `MidgardApps`. Write `ghcr.io/midgardapps/...`,
+  pass `github_owner: midgardapps` to `container-publish`, and let `container-build` scan its own image (`scan_local`)
+  without a hand-off, until [containerdevops 406](https://github.com/pirlruc/containerdevops/issues/406) is fixed.
 - `ops` checks read the private guardrails repository with the Actions secret `GUARDRAILS_READ_TOKEN`.
   Dependabot runs cannot see it, so they use the Dependabot secret `DEPENDABOT_GITHUB_TOKEN`.
 - The test runner needs Node 24. The gate uses the container.
@@ -114,7 +121,7 @@ Pinned reusable workflows: `commondevops` v6.33.0, `containerdevops` 6.27.0, `no
 
 ## Suggested next work
 
-- The move of the repository to MidgardApps, then 1.8.1 with the new links and image name.
+- After 1.8.1: make the image public, and release skadi-api 1.8.2, whose production stack starts it.
 - `SKW-019-T2`: move to a newer TypeScript when `openapi-typescript` and `typescript-eslint` accept it. Then
   remove its entry under `ignore` in `.github/dependabot.yml` and the deviation SC-DEP-003 (review 2027-06-30).
 - Move to a newer LTS of Node in one step: the gates, `web/Dockerfile`, `docker-compose.e2e.yml`, the
@@ -129,5 +136,6 @@ Pinned reusable workflows: `commondevops` v6.33.0, `containerdevops` 6.27.0, `no
 - 1.0.1 moves to Vite 8, ESLint 10, React Router 8, jsdom 31, and knip 6.
 
 - Wave 11 (1.8.0 on 2026-12-28): SKW-020 to SKW-022, with skadi-api 1.8.0.
+- Move to MidgardApps (1.8.1 on 2026-12-28): links, image name, and the access to the CI images (SKW-023).
 
-*Last updated: 2026-12-28 — next is the move to MidgardApps.*
+*Last updated: 2026-12-28 — next is skadi-api 1.8.2 with the image of 1.8.1.*

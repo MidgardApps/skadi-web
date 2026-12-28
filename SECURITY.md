@@ -3,7 +3,7 @@
 ## Reporting a vulnerability
 
 Do not open a public issue for a vulnerability. Use coordinated disclosure: report it privately at
-<https://github.com/pirlruc/skadi-web/security/advisories/new>, with a description, the affected component,
+<https://github.com/MidgardApps/skadi-web/security/advisories/new>, with a description, the affected component,
 and a way to reproduce it.
 
 | Step | Time |

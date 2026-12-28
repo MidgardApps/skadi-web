@@ -24,7 +24,7 @@ RUN apk upgrade --no-cache \
 
 FROM scratch
 LABEL org.opencontainers.image.title="skadi-web" \
-      org.opencontainers.image.source="https://github.com/pirlruc/skadi-web" \
+      org.opencontainers.image.source="https://github.com/MidgardApps/skadi-web" \
       org.opencontainers.image.licenses="AGPL-3.0-only"
 COPY --from=runtime /rootfs/etc /etc
 COPY --from=runtime /rootfs/lib /lib
