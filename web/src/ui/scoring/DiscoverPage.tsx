@@ -15,7 +15,7 @@ import { Empty, Loaded } from "../parts/States.tsx";
 import { buttonClass } from "../parts/styles.ts";
 import { RaceCard } from "../race/RaceCard.tsx";
 import { VoteButtons } from "../race/Vote.tsx";
-import { useTeam } from "../session.tsx";
+import { useLeads, useTeam } from "../session.tsx";
 import { Breakdown } from "./Breakdown.tsx";
 import { WeightSliders } from "./WeightSliders.tsx";
 
@@ -30,6 +30,7 @@ const SORTS: [string, string][] = [
 export function DiscoverPage() {
   const { read } = useServices();
   const team = useTeam();
+  const adds = useLeads().length > 0 || team.admin;
   const races = useQuery(read.races(team.id));
   const ranking = useQuery(read.ranking(team.id));
   return (
@@ -42,7 +43,7 @@ export function DiscoverPage() {
           : "As provas que vêm aí. Vota nas que gostavas de fazer."
       }
       actions={
-        team.admin ? (
+        adds ? (
           <Link to={`/equipas/${team.id}/provas/nova`} className={buttonClass("quiet")}>
             <Plus aria-hidden="true" className="size-4" />
             Acrescentar prova

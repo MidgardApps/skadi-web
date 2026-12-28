@@ -29,6 +29,12 @@ const TYPE_TONES: Readonly<Record<string, Tone>> = {
 };
 export const raceTone = (code: string): Tone => TYPE_TONES[code] ?? "neutral";
 
+/** What a member is, in a team and in a section. */
+export const ROLES: Names = { admin: "Administração", athlete: "Atleta" };
+
+export const SECTIONS: Names = { road: "Estrada", trail: "Trail", other: "Outra" };
+export const sectionKind = named(SECTIONS);
+
 export const COMPETITIONS: Names = {
   fpa_national_trail_ultra_endurance: "Campeonato Nacional de Trail Ultra Endurance",
   fpa_national_trail_ultra: "Campeonato Nacional de Trail Ultra",

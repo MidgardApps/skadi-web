@@ -1,3 +1,4 @@
+import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 
 import { ask, type Schemas } from "../../api/client.ts";
@@ -7,7 +8,7 @@ import { useAction, useServices } from "../context.tsx";
 import { Action, Check, Form, Input, numeric, Select, TextArea, value } from "../parts/Form.tsx";
 import { Section } from "../parts/Page.tsx";
 import { Failure } from "../parts/States.tsx";
-import { useTeam } from "../session.tsx";
+import { sectionOf, useDecides, useLeads, useTeam } from "../session.tsx";
 import { activeDistances } from "./Distances.tsx";
 
 type Race = Schemas["RaceView"];
@@ -35,17 +36,30 @@ const NOTHING: Terms = {
   priority: 0,
   quality: 0,
   notes: "",
+  section_id: null,
 };
 
-/** What the team decided about a race. Admins can change it. */
+/** What the team decided about a race. Its admins and those of the section can change it. */
 export function TermsPanel({ race, entry }: { race: Race; entry: Schemas["SeasonRace"] | null }) {
-  const team = useTeam();
-  if (team.admin) {
-    return <TermsForm key={entry ? "known" : "new"} race={race} terms={entry?.terms ?? null} />;
+  const starts = useLeads().length > 0;
+  const decides = useDecides(sectionOf(entry));
+  if (decides || (!entry && starts)) {
+    return <Decision key={entry ? "known" : "new"} race={race} terms={entry?.terms ?? null} />;
   }
-  return entry?.terms.notes ? (
+  return entry ? <Notes text={entry.terms.notes} /> : null;
+}
+
+/** The form waits for the sections, so nobody sends a decision without theirs. */
+function Decision({ race, terms }: { race: Race; terms: Terms | null }) {
+  const { read } = useServices();
+  const { data = [], isPending } = useQuery(read.sections(useTeam().id));
+  return isPending ? null : <TermsForm race={race} terms={terms} sections={data} />;
+}
+
+function Notes({ text }: { text: string }) {
+  return text ? (
     <Section title="Notas da equipa">
-      <p className="text-sm break-words whitespace-pre-line text-ink">{entry.terms.notes}</p>
+      <p className="text-sm break-words whitespace-pre-line text-ink">{text}</p>
     </Section>
   ) : null;
 }
@@ -69,6 +83,8 @@ function readTerms(form: FormData): Schemas["TermsBody"] {
     priority: numeric(form, "priority") ?? 0,
     quality: numeric(form, "quality") ?? 0,
     notes: value(form, "notes"),
+    // Without sections there is no such field, and the API keeps what it has.
+    ...(form.has("section_id") ? { section_id: value(form, "section_id") || null } : {}),
   } as Schemas["TermsBody"];
 }
 
@@ -81,7 +97,15 @@ function suggestedDeadline(race: Race): string | null {
   return next === undefined ? null : new Date(next).toISOString();
 }
 
-function TermsForm({ race, terms }: { race: Race; terms: Terms | null }) {
+function TermsForm({
+  race,
+  terms,
+  sections,
+}: {
+  race: Race;
+  terms: Terms | null;
+  sections: readonly Schemas["SectionView"][];
+}) {
   const { api } = useServices();
   const path = { team_id: useTeam().id, race_id: race.id };
   const known = terms ?? { ...NOTHING, deadline: suggestedDeadline(race) };
@@ -110,6 +134,7 @@ function TermsForm({ race, terms }: { race: Race; terms: Terms | null }) {
         extra={terms ? <Remove path={path} /> : null}
       >
         <div className="grid gap-4 sm:grid-cols-2">
+          <SectionChoice rows={sections} chosen={known.section_id} />
           <Select
             label="Estado"
             name="stage"
@@ -148,6 +173,28 @@ function TermsForm({ race, terms }: { race: Race; terms: Terms | null }) {
       </Form>
     </Section>
   );
+}
+
+/** Who the race is for. An admin of a section can only choose their own. */
+function SectionChoice({
+  rows,
+  chosen,
+}: {
+  rows: readonly Schemas["SectionView"][];
+  chosen: string | null;
+}) {
+  const team = useTeam();
+  const leads = useLeads();
+  const own = rows.filter((row) => team.admin || leads.includes(row.id));
+  const everybody: [string, string][] = team.admin ? [["", "Toda a equipa"]] : [];
+  return own.length > 0 ? (
+    <Select
+      label="Secção"
+      name="section_id"
+      defaultValue={chosen ?? ""}
+      options={[...everybody, ...own.map((row): [string, string] => [row.id, row.name])]}
+    />
+  ) : null;
 }
 
 function Remove({ path }: { path: { team_id: string; race_id: string } }) {

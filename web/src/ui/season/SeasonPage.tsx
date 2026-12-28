@@ -11,10 +11,12 @@ import { ExpiryAlert, QuestionAlert } from "../Home.tsx";
 import { Badge, Page } from "../parts/Page.tsx";
 import { Empty, Loaded } from "../parts/States.tsx";
 import { buttonClass, choiceClass } from "../parts/styles.ts";
+import { SectionFilter } from "../parts/SectionFilter.tsx";
 import { useParam } from "../parts/useParam.ts";
 import { useYear, YearSwitch } from "../parts/Year.tsx";
 import { RaceCard } from "../race/RaceCard.tsx";
-import { useTeam } from "../session.tsx";
+import { SectionBadge } from "../race/SectionBadge.tsx";
+import { useLeads, useTeam } from "../session.tsx";
 
 type Card = Schemas["SeasonCard"];
 
@@ -34,7 +36,12 @@ function inView(card: Card, view: View, now: string): boolean {
 
 /** The coming races, also those of next year, or the races of one past year. */
 export function SeasonPage() {
+  const { read } = useServices();
   const [param, setParam] = useParam("vista");
+  const [chosen, setChosen] = useParam("seccao");
+  const sections = useQuery(read.sections(useTeam().id)).data ?? [];
+  // An address can name a section that is gone. It then shows every race, as the list says.
+  const section = sections.some((row) => row.id === chosen) ? chosen : "";
   const view = VIEWS.find(([key]) => key === param)?.[0] ?? "next";
   const setView = (next: View) => setParam(next === "next" ? "" : next);
   return (
@@ -54,23 +61,35 @@ export function SeasonPage() {
           </button>
         ))}
       </div>
-      {view === "past" ? <PastYear /> : <Coming view={view} />}
+      {sections.length > 0 ? (
+        <SectionFilter
+          all="Todas as provas"
+          sections={sections}
+          value={section}
+          onChange={setChosen}
+        />
+      ) : null}
+      {view === "past" ? <PastYear section={section} /> : <Coming view={view} section={section} />}
     </Page>
   );
 }
 
-function pick(cards: readonly Card[], view: View): Card[] {
+function pick(cards: readonly Card[], view: View, section: string): Card[] {
   const now = today();
-  return cards.filter((card) => card.terms.stage !== "dropped" && inView(card, view, now));
+  return cards
+    .filter(({ terms }) => terms.stage !== "dropped" && (!section || terms.section_id === section))
+    .filter((card) => inView(card, view, now));
 }
 
-function PastYear() {
+function PastYear({ section }: { section: string }) {
   const { read } = useServices();
   const query = useQuery(read.season(useTeam().id, useYear()));
-  return <Loaded query={query}>{(cards) => <Months cards={pick(cards, "past")} />}</Loaded>;
+  return (
+    <Loaded query={query}>{(cards) => <Months cards={pick(cards, "past", section)} />}</Loaded>
+  );
 }
 
-function Coming({ view }: { view: View }) {
+function Coming({ view, section }: { view: View; section: string }) {
   const { read } = useServices();
   const team = useTeam();
   const year = Number(today().slice(0, 4));
@@ -80,7 +99,7 @@ function Coming({ view }: { view: View }) {
     <Loaded query={current}>
       {(cards) => (
         <Loaded query={following}>
-          {(later) => <Months cards={pick([...cards, ...later], view)} />}
+          {(later) => <Months cards={pick([...cards, ...later], view, section)} />}
         </Loaded>
       )}
     </Loaded>
@@ -89,11 +108,12 @@ function Coming({ view }: { view: View }) {
 
 function Months({ cards }: { cards: readonly Card[] }) {
   const team = useTeam();
+  const chooses = useLeads().length > 0 || team.admin;
   if (cards.length === 0) {
     return (
       <Empty title="Sem provas nesta lista">
         <p>
-          {team.admin
+          {chooses
             ? "Escolhe provas no calendário nacional, ou acrescenta uma que lá não esteja."
             : "Quando a equipa escolher provas, aparecem aqui. Entretanto, podes votar nas que gostavas de fazer."}
         </p>
@@ -122,6 +142,7 @@ function SeasonRow({ card }: { card: Card }) {
   const joined = mine && mine.status !== "cancelled" ? mine : null;
   const badges = (
     <>
+      <SectionBadge id={terms.section_id} />
       {terms.stage === "candidate" ? <Badge tone="special">{stageName("candidate")}</Badge> : null}
       {joined ? (
         <Badge tone={statusTone(joined.status)}>

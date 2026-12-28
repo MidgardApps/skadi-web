@@ -22,7 +22,7 @@ import { ResultsPage } from "./results/ResultsPage.tsx";
 import { DiscoverPage } from "./scoring/DiscoverPage.tsx";
 import { ScoringPage } from "./scoring/ScoringPage.tsx";
 import { SeasonPage } from "./season/SeasonPage.tsx";
-import { InTeam, SignedIn } from "./session.tsx";
+import { InTeam, Leading, SignedIn } from "./session.tsx";
 import { StatisticsPage } from "./statistics/StatisticsPage.tsx";
 import { TeamPage } from "./team/TeamPage.tsx";
 import { AccessLog } from "./vault/AccessLog.tsx";
@@ -78,10 +78,12 @@ export function App({ api, client }: { api: Api; client: QueryClient }) {
                   </Route>
                   <Route path="/equipas/:team" element={<InTeam admins />}>
                     <Route path="pontuacao" element={<ScoringPage />} />
-                    <Route path="orcamento" element={<BudgetPage />} />
                     <Route path="historico" element={<HistoryPage />} />
-                    <Route path="provas/nova" element={<NewRacePage />} />
                     <Route path="provas/:race/editar" element={<EditRacePage />} />
+                  </Route>
+                  <Route path="/equipas/:team" element={<Leading />}>
+                    <Route path="orcamento" element={<BudgetPage />} />
+                    <Route path="provas/nova" element={<NewRacePage />} />
                     <Route path="provas/:race/inscricoes" element={<EnrollmentsPage />} />
                   </Route>
                   <Route path="*" element={<NotFound />} />

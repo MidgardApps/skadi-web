@@ -480,6 +480,222 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/teams/{team_id}/owner": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Pass On
+         * @description Give the team to another admin.
+         */
+        put: operations["pass_on_api_v1_teams__team_id__owner_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/teams/{team_id}/delete": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Delete Team
+         * @description Delete the team with everything in it. The log of each athlete keeps the end of a share.
+         */
+        post: operations["delete_team_api_v1_teams__team_id__delete_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/teams/{team_id}/sections": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Sections
+         * @description List the sections by name.
+         */
+        get: operations["sections_api_v1_teams__team_id__sections_get"];
+        put?: never;
+        /**
+         * Add Section
+         * @description Add a section.
+         */
+        post: operations["add_section_api_v1_teams__team_id__sections_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/teams/{team_id}/sections/{section_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Change Section
+         * @description Change the name or the kind of a section.
+         */
+        put: operations["change_section_api_v1_teams__team_id__sections__section_id__put"];
+        post?: never;
+        /**
+         * Delete Section
+         * @description Delete a section. Its races stay, and belong to the whole team.
+         */
+        delete: operations["delete_section_api_v1_teams__team_id__sections__section_id__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/teams/{team_id}/sections/{section_id}/members": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Section Members
+         * @description List who is in a section, by alias.
+         */
+        get: operations["section_members_api_v1_teams__team_id__sections__section_id__members_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/teams/{team_id}/sections/{section_id}/members/{user_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Put Member
+         * @description Bring a member of the team into a section, or change what they do there.
+         */
+        put: operations["put_member_api_v1_teams__team_id__sections__section_id__members__user_id__put"];
+        post?: never;
+        /**
+         * Remove Section Member
+         * @description Take somebody out of a section. They stay in the team.
+         */
+        delete: operations["remove_section_member_api_v1_teams__team_id__sections__section_id__members__user_id__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/teams/{team_id}/profiles": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Profiles
+         * @description List the names that members chose to show. Nobody is asked to.
+         */
+        get: operations["profiles_api_v1_teams__team_id__profiles_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/teams/{team_id}/profiles/consent": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Consent Text
+         * @description Return the text that a member accepts before anything is stored.
+         */
+        get: operations["consent_text_api_v1_teams__team_id__profiles_consent_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/teams/{team_id}/profiles/me": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Show Me
+         * @description Show the own name, and a photo, to the team.
+         */
+        put: operations["show_me_api_v1_teams__team_id__profiles_me_put"];
+        post?: never;
+        /**
+         * Hide Me
+         * @description Take the consent back. The name and the photo are deleted now.
+         */
+        delete: operations["hide_me_api_v1_teams__team_id__profiles_me_delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/teams/{team_id}/profiles/{user_id}/photo": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Photo
+         * @description Return the photo of a member.
+         */
+        get: operations["photo_api_v1_teams__team_id__profiles__user_id__photo_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/teams/{team_id}/races": {
         parameters: {
             query?: never;
@@ -861,7 +1077,7 @@ export interface paths {
         };
         /**
          * Budget
-         * @description Add up the approved, enrolled, and confirmed enrollments of a year.
+         * @description Add up the approved, enrolled, and confirmed enrollments of a year, also of one section.
          */
         get: operations["budget_api_v1_teams__team_id__budget_get"];
         put?: never;
@@ -1549,7 +1765,7 @@ export interface paths {
         };
         /**
          * Audit Log
-         * @description Return the next entries of the own log.
+         * @description Return the next entries of the own log, and every change of the signing key.
          */
         get: operations["audit_log_api_v1_me_audit_get"];
         put?: never;
@@ -1671,6 +1887,20 @@ export interface components {
             recency?: number;
         };
         /**
+         * AuditKeyChange
+         * @description A new signing key, signed with the key before it (protocol 1.1, 7.8).
+         */
+        AuditKeyChange: {
+            /** Old Public Key */
+            old_public_key: string;
+            /** Public Key */
+            public_key: string;
+            /** From Sequence */
+            from_sequence: number;
+            /** Signature */
+            signature: string;
+        };
+        /**
          * AuditLine
          * @description One entry as it was signed. Do not parse and write it again before checking.
          */
@@ -1693,6 +1923,8 @@ export interface components {
             items: components["schemas"]["AuditLine"][];
             /** More */
             more: boolean;
+            /** Handovers */
+            handovers?: components["schemas"]["AuditKeyChange"][];
         };
         /**
          * Batch
@@ -1846,6 +2078,16 @@ export interface components {
             token: string;
             /** Password */
             password?: string | null;
+        };
+        /**
+         * Consent
+         * @description The text to show, with the number to send back.
+         */
+        Consent: {
+            /** Version */
+            version: number;
+            /** Text */
+            text: string;
         };
         Criterion: components["schemas"]["Proximity"] | components["schemas"]["Reputation"] | components["schemas"]["Variety"] | components["schemas"]["Quality"] | components["schemas"]["Interest"] | components["schemas"]["Attendance"] | components["schemas"]["Price"] | components["schemas"]["Custom"];
         /**
@@ -2463,6 +2705,8 @@ export interface components {
             /** Admins */
             admins: components["schemas"]["AdminKey"][];
         };
+        /** @enum {string} */
+        Kind: "road" | "trail" | "other";
         /**
          * Login
          * @description Credentials. A phone asks for tokens, a browser gets a cookie.
@@ -2618,6 +2862,8 @@ export interface components {
             joined_at: string;
             /** Email */
             email: string | null;
+            /** Owner */
+            owner: boolean;
         };
         /**
          * Names
@@ -2626,6 +2872,17 @@ export interface components {
         Names: {
             /** Names */
             names: string[];
+        };
+        /**
+         * NewOwner
+         * @description The admin who gets the team.
+         */
+        NewOwner: {
+            /**
+             * User Id
+             * Format: uuid
+             */
+            user_id: string;
         };
         /**
          * NewPassword
@@ -2792,6 +3049,38 @@ export interface components {
              * @default 30
              */
             expensive_eur?: number;
+        };
+        /**
+         * ProfileBody
+         * @description What the member shows, and the text that they accepted.
+         */
+        ProfileBody: {
+            /** Name */
+            name: string;
+            /** Photo */
+            photo?: string | null;
+            /** Consent Version */
+            consent_version: number;
+        };
+        /**
+         * ProfileView
+         * @description What a member shows to the team.
+         */
+        ProfileView: {
+            /**
+             * User Id
+             * Format: uuid
+             */
+            user_id: string;
+            /** Name */
+            name: string;
+            /** Has Photo */
+            has_photo: boolean;
+            /**
+             * Consented At
+             * Format: date-time
+             */
+            consented_at: string;
         };
         /**
          * Progress
@@ -3316,6 +3605,58 @@ export interface components {
             mine: components["schemas"]["EnrollmentView"] | null;
         };
         /**
+         * SectionBody
+         * @description Name and kind of a section.
+         */
+        SectionBody: {
+            /** Name */
+            name: string;
+            /** @default other */
+            kind?: components["schemas"]["Kind"];
+        };
+        /**
+         * SectionMemberView
+         * @description Somebody in a section, by alias.
+         */
+        SectionMemberView: {
+            /**
+             * User Id
+             * Format: uuid
+             */
+            user_id: string;
+            /** Alias */
+            alias: string;
+            /** Role */
+            role: string;
+        };
+        /**
+         * SectionRole
+         * @description What a member does in a section.
+         */
+        SectionRole: {
+            /** @default athlete */
+            role?: components["schemas"]["Role"];
+        };
+        /**
+         * SectionView
+         * @description A section as a member of the team sees it.
+         */
+        SectionView: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Name */
+            name: string;
+            /** Kind */
+            kind: string;
+            /** Members */
+            members: number;
+            /** Role */
+            role: string | null;
+        };
+        /**
          * SessionView
          * @description A signed-in browser or phone.
          */
@@ -3495,6 +3836,10 @@ export interface components {
             home_lon: number;
             /** Role */
             role: string;
+            /** Owner */
+            owner: boolean;
+            /** Leads */
+            leads: string[];
         };
         /**
          * Terms
@@ -3517,6 +3862,8 @@ export interface components {
             quality: number;
             /** Notes */
             notes: string;
+            /** Section Id */
+            section_id: string | null;
         };
         /**
          * TermsBody
@@ -3554,6 +3901,8 @@ export interface components {
              * @default
              */
             notes?: string;
+            /** Section Id */
+            section_id?: string | null;
         };
         /**
          * Tokens
@@ -4673,6 +5022,459 @@ export interface operations {
             };
         };
     };
+    pass_on_api_v1_teams__team_id__owner_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                team_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["NewOwner"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    delete_team_api_v1_teams__team_id__delete_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                team_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PasswordOnly"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    sections_api_v1_teams__team_id__sections_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                team_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SectionView"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    add_section_api_v1_teams__team_id__sections_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                team_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SectionBody"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SectionView"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    change_section_api_v1_teams__team_id__sections__section_id__put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                section_id: string;
+                team_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SectionBody"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SectionView"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    delete_section_api_v1_teams__team_id__sections__section_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                section_id: string;
+                team_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    section_members_api_v1_teams__team_id__sections__section_id__members_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                section_id: string;
+                team_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SectionMemberView"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    put_member_api_v1_teams__team_id__sections__section_id__members__user_id__put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                section_id: string;
+                user_id: string;
+                team_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SectionRole"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    remove_section_member_api_v1_teams__team_id__sections__section_id__members__user_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                section_id: string;
+                user_id: string;
+                team_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    profiles_api_v1_teams__team_id__profiles_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                team_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProfileView"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    consent_text_api_v1_teams__team_id__profiles_consent_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                team_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Consent"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    show_me_api_v1_teams__team_id__profiles_me_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                team_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ProfileBody"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    hide_me_api_v1_teams__team_id__profiles_me_delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                team_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    photo_api_v1_teams__team_id__profiles__user_id__photo_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                user_id: string;
+                team_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The photo */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "image/webp": string;
+                    "image/jpeg": string;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     list_races_api_v1_teams__team_id__races_get: {
         parameters: {
             query?: {
@@ -5448,6 +6250,7 @@ export interface operations {
         parameters: {
             query: {
                 year: number;
+                section_id?: string | null;
             };
             header?: never;
             path: {

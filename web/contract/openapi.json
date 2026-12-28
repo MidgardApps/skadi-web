@@ -1051,6 +1051,724 @@
         }
       }
     },
+    "/api/v1/teams/{team_id}/owner": {
+      "put": {
+        "tags": [
+          "teams"
+        ],
+        "summary": "Pass On",
+        "description": "Give the team to another admin.",
+        "operationId": "pass_on_api_v1_teams__team_id__owner_put",
+        "parameters": [
+          {
+            "name": "team_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Team Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NewOwner"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/teams/{team_id}/delete": {
+      "post": {
+        "tags": [
+          "teams"
+        ],
+        "summary": "Delete Team",
+        "description": "Delete the team with everything in it. The log of each athlete keeps the end of a share.",
+        "operationId": "delete_team_api_v1_teams__team_id__delete_post",
+        "parameters": [
+          {
+            "name": "team_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Team Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PasswordOnly"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/teams/{team_id}/sections": {
+      "get": {
+        "tags": [
+          "teams"
+        ],
+        "summary": "Sections",
+        "description": "List the sections by name.",
+        "operationId": "sections_api_v1_teams__team_id__sections_get",
+        "parameters": [
+          {
+            "name": "team_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Team Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/SectionView"
+                  },
+                  "title": "Response Sections Api V1 Teams  Team Id  Sections Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "teams"
+        ],
+        "summary": "Add Section",
+        "description": "Add a section.",
+        "operationId": "add_section_api_v1_teams__team_id__sections_post",
+        "parameters": [
+          {
+            "name": "team_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Team Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SectionBody"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SectionView"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/teams/{team_id}/sections/{section_id}": {
+      "put": {
+        "tags": [
+          "teams"
+        ],
+        "summary": "Change Section",
+        "description": "Change the name or the kind of a section.",
+        "operationId": "change_section_api_v1_teams__team_id__sections__section_id__put",
+        "parameters": [
+          {
+            "name": "section_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Section Id"
+            }
+          },
+          {
+            "name": "team_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Team Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SectionBody"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SectionView"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "teams"
+        ],
+        "summary": "Delete Section",
+        "description": "Delete a section. Its races stay, and belong to the whole team.",
+        "operationId": "delete_section_api_v1_teams__team_id__sections__section_id__delete",
+        "parameters": [
+          {
+            "name": "section_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Section Id"
+            }
+          },
+          {
+            "name": "team_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Team Id"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/teams/{team_id}/sections/{section_id}/members": {
+      "get": {
+        "tags": [
+          "teams"
+        ],
+        "summary": "Section Members",
+        "description": "List who is in a section, by alias.",
+        "operationId": "section_members_api_v1_teams__team_id__sections__section_id__members_get",
+        "parameters": [
+          {
+            "name": "section_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Section Id"
+            }
+          },
+          {
+            "name": "team_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Team Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/SectionMemberView"
+                  },
+                  "title": "Response Section Members Api V1 Teams  Team Id  Sections  Section Id  Members Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/teams/{team_id}/sections/{section_id}/members/{user_id}": {
+      "put": {
+        "tags": [
+          "teams"
+        ],
+        "summary": "Put Member",
+        "description": "Bring a member of the team into a section, or change what they do there.",
+        "operationId": "put_member_api_v1_teams__team_id__sections__section_id__members__user_id__put",
+        "parameters": [
+          {
+            "name": "section_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Section Id"
+            }
+          },
+          {
+            "name": "user_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "User Id"
+            }
+          },
+          {
+            "name": "team_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Team Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SectionRole"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "teams"
+        ],
+        "summary": "Remove Section Member",
+        "description": "Take somebody out of a section. They stay in the team.",
+        "operationId": "remove_section_member_api_v1_teams__team_id__sections__section_id__members__user_id__delete",
+        "parameters": [
+          {
+            "name": "section_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Section Id"
+            }
+          },
+          {
+            "name": "user_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "User Id"
+            }
+          },
+          {
+            "name": "team_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Team Id"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/teams/{team_id}/profiles": {
+      "get": {
+        "tags": [
+          "profiles"
+        ],
+        "summary": "Profiles",
+        "description": "List the names that members chose to show. Nobody is asked to.",
+        "operationId": "profiles_api_v1_teams__team_id__profiles_get",
+        "parameters": [
+          {
+            "name": "team_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Team Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/ProfileView"
+                  },
+                  "title": "Response Profiles Api V1 Teams  Team Id  Profiles Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/teams/{team_id}/profiles/consent": {
+      "get": {
+        "tags": [
+          "profiles"
+        ],
+        "summary": "Consent Text",
+        "description": "Return the text that a member accepts before anything is stored.",
+        "operationId": "consent_text_api_v1_teams__team_id__profiles_consent_get",
+        "parameters": [
+          {
+            "name": "team_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Team Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Consent"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/teams/{team_id}/profiles/me": {
+      "put": {
+        "tags": [
+          "profiles"
+        ],
+        "summary": "Show Me",
+        "description": "Show the own name, and a photo, to the team.",
+        "operationId": "show_me_api_v1_teams__team_id__profiles_me_put",
+        "parameters": [
+          {
+            "name": "team_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Team Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ProfileBody"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "profiles"
+        ],
+        "summary": "Hide Me",
+        "description": "Take the consent back. The name and the photo are deleted now.",
+        "operationId": "hide_me_api_v1_teams__team_id__profiles_me_delete",
+        "parameters": [
+          {
+            "name": "team_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Team Id"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/teams/{team_id}/profiles/{user_id}/photo": {
+      "get": {
+        "tags": [
+          "profiles"
+        ],
+        "summary": "Photo",
+        "description": "Return the photo of a member.",
+        "operationId": "photo_api_v1_teams__team_id__profiles__user_id__photo_get",
+        "parameters": [
+          {
+            "name": "user_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "User Id"
+            }
+          },
+          {
+            "name": "team_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Team Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The photo",
+            "content": {
+              "image/webp": {
+                "schema": {
+                  "type": "string",
+                  "contentMediaType": "image/webp"
+                }
+              },
+              "image/jpeg": {
+                "schema": {
+                  "type": "string",
+                  "contentMediaType": "image/jpeg"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/teams/{team_id}/races": {
       "get": {
         "tags": [
@@ -2280,7 +2998,7 @@
           "season"
         ],
         "summary": "Budget",
-        "description": "Add up the approved, enrolled, and confirmed enrollments of a year.",
+        "description": "Add up the approved, enrolled, and confirmed enrollments of a year, also of one section.",
         "operationId": "budget_api_v1_teams__team_id__budget_get",
         "parameters": [
           {
@@ -2302,6 +3020,23 @@
               "maximum": 2100,
               "minimum": 2000,
               "title": "Year"
+            }
+          },
+          {
+            "name": "section_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Section Id"
             }
           }
         ],
@@ -4426,7 +5161,7 @@
           "vault"
         ],
         "summary": "Audit Log",
-        "description": "Return the next entries of the own log.",
+        "description": "Return the next entries of the own log, and every change of the signing key.",
         "operationId": "audit_log_api_v1_me_audit_get",
         "parameters": [
           {
@@ -4682,6 +5417,35 @@
         "title": "Attendance",
         "description": "How often and how many of the team went before."
       },
+      "AuditKeyChange": {
+        "properties": {
+          "old_public_key": {
+            "type": "string",
+            "title": "Old Public Key"
+          },
+          "public_key": {
+            "type": "string",
+            "title": "Public Key"
+          },
+          "from_sequence": {
+            "type": "integer",
+            "title": "From Sequence"
+          },
+          "signature": {
+            "type": "string",
+            "title": "Signature"
+          }
+        },
+        "type": "object",
+        "required": [
+          "old_public_key",
+          "public_key",
+          "from_sequence",
+          "signature"
+        ],
+        "title": "AuditKeyChange",
+        "description": "A new signing key, signed with the key before it (protocol 1.1, 7.8)."
+      },
       "AuditLine": {
         "properties": {
           "entry": {
@@ -4722,6 +5486,13 @@
           "more": {
             "type": "boolean",
             "title": "More"
+          },
+          "handovers": {
+            "items": {
+              "$ref": "#/components/schemas/AuditKeyChange"
+            },
+            "type": "array",
+            "title": "Handovers"
           }
         },
         "type": "object",
@@ -5067,6 +5838,25 @@
         ],
         "title": "Confirmation",
         "description": "The token of a confirmation mail, and the password of the new account.\n\nWithout a password the account has none, and its owner asks for a new one by mail."
+      },
+      "Consent": {
+        "properties": {
+          "version": {
+            "type": "integer",
+            "title": "Version"
+          },
+          "text": {
+            "type": "string",
+            "title": "Text"
+          }
+        },
+        "type": "object",
+        "required": [
+          "version",
+          "text"
+        ],
+        "title": "Consent",
+        "description": "The text to show, with the number to send back."
       },
       "Criterion": {
         "oneOf": [
@@ -6773,6 +7563,14 @@
         "title": "KeyView",
         "description": "The key of a team as one member sees it."
       },
+      "Kind": {
+        "type": "string",
+        "enum": [
+          "road",
+          "trail",
+          "other"
+        ]
+      },
       "Login": {
         "properties": {
           "email": {
@@ -7061,6 +7859,10 @@
               }
             ],
             "title": "Email"
+          },
+          "owner": {
+            "type": "boolean",
+            "title": "Owner"
           }
         },
         "type": "object",
@@ -7069,7 +7871,8 @@
           "alias",
           "role",
           "joined_at",
-          "email"
+          "email",
+          "owner"
         ],
         "title": "MemberView",
         "description": "A member, by alias. Only admins see addresses."
@@ -7094,6 +7897,22 @@
         ],
         "title": "Names",
         "description": "Names as they appear in public result lists. The athlete decides to share them."
+      },
+      "NewOwner": {
+        "properties": {
+          "user_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "User Id"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "user_id"
+        ],
+        "title": "NewOwner",
+        "description": "The admin who gets the team."
       },
       "NewPassword": {
         "properties": {
@@ -7444,6 +8263,72 @@
         ],
         "title": "Price",
         "description": "How cheap the race is."
+      },
+      "ProfileBody": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "maxLength": 120,
+            "pattern": "^[^\\s\\p{C}]([^\\p{C}]*[^\\s\\p{C}])?$",
+            "title": "Name"
+          },
+          "photo": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 200000,
+                "pattern": "^[A-Za-z0-9_-]+$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Photo"
+          },
+          "consent_version": {
+            "type": "integer",
+            "title": "Consent Version"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "name",
+          "consent_version"
+        ],
+        "title": "ProfileBody",
+        "description": "What the member shows, and the text that they accepted."
+      },
+      "ProfileView": {
+        "properties": {
+          "user_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "User Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "has_photo": {
+            "type": "boolean",
+            "title": "Has Photo"
+          },
+          "consented_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Consented At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "user_id",
+          "name",
+          "has_photo",
+          "consented_at"
+        ],
+        "title": "ProfileView",
+        "description": "What a member shows to the team."
       },
       "Progress": {
         "properties": {
@@ -8708,6 +9593,106 @@
         "title": "SeasonRace",
         "description": "A race of the season with everybody who goes."
       },
+      "SectionBody": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "maxLength": 120,
+            "pattern": "^[^\\s\\p{C}]([^\\p{C}]*[^\\s\\p{C}])?$",
+            "title": "Name"
+          },
+          "kind": {
+            "$ref": "#/components/schemas/Kind",
+            "default": "other"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "name"
+        ],
+        "title": "SectionBody",
+        "description": "Name and kind of a section."
+      },
+      "SectionMemberView": {
+        "properties": {
+          "user_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "User Id"
+          },
+          "alias": {
+            "type": "string",
+            "title": "Alias"
+          },
+          "role": {
+            "type": "string",
+            "title": "Role"
+          }
+        },
+        "type": "object",
+        "required": [
+          "user_id",
+          "alias",
+          "role"
+        ],
+        "title": "SectionMemberView",
+        "description": "Somebody in a section, by alias."
+      },
+      "SectionRole": {
+        "properties": {
+          "role": {
+            "$ref": "#/components/schemas/Role",
+            "default": "athlete"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "SectionRole",
+        "description": "What a member does in a section."
+      },
+      "SectionView": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "kind": {
+            "type": "string",
+            "title": "Kind"
+          },
+          "members": {
+            "type": "integer",
+            "title": "Members"
+          },
+          "role": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Role"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "kind",
+          "members",
+          "role"
+        ],
+        "title": "SectionView",
+        "description": "A section as a member of the team sees it."
+      },
       "SessionView": {
         "properties": {
           "id": {
@@ -9052,6 +10037,18 @@
           "role": {
             "type": "string",
             "title": "Role"
+          },
+          "owner": {
+            "type": "boolean",
+            "title": "Owner"
+          },
+          "leads": {
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "type": "array",
+            "title": "Leads"
           }
         },
         "type": "object",
@@ -9061,7 +10058,9 @@
           "home_label",
           "home_lat",
           "home_lon",
-          "role"
+          "role",
+          "owner",
+          "leads"
         ],
         "title": "TeamView",
         "description": "A team as its members see it."
@@ -9111,6 +10110,18 @@
           "notes": {
             "type": "string",
             "title": "Notes"
+          },
+          "section_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Section Id"
           }
         },
         "type": "object",
@@ -9122,7 +10133,8 @@
           "subsidy_value",
           "priority",
           "quality",
-          "notes"
+          "notes",
+          "section_id"
         ],
         "title": "Terms",
         "description": "What the team decided about a race."
@@ -9185,6 +10197,18 @@
             "maxLength": 2000,
             "title": "Notes",
             "default": ""
+          },
+          "section_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Section Id"
           }
         },
         "additionalProperties": false,

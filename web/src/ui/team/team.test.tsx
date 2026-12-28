@@ -17,7 +17,7 @@ import {
   until,
   type Routes,
 } from "../../test/app.tsx";
-import { card, enrollment, ids, inDays, me, teamPath, terms } from "../../test/data.ts";
+import { card, enrollment, ids, inDays, me, team, teamPath, terms } from "../../test/data.ts";
 import { PHRASE, serverVault, teamKeyFor, vaultOf, vaultRoutes } from "../../test/people.ts";
 import { openWithPassphrase, ownKeys, withContent } from "../../vault/content.ts";
 import { forgetVault } from "../../vault/store.ts";
@@ -32,6 +32,7 @@ const people = [
     role: "admin",
     joined_at: inDays(-9),
     email: "ana@example.org",
+    owner: true,
   },
   {
     user_id: ids.rui,
@@ -39,6 +40,7 @@ const people = [
     role: "athlete",
     joined_at: inDays(-3),
     email: "rui@example.org",
+    owner: false,
   },
 ];
 const none: Schemas["KeyView"] = {
@@ -56,14 +58,7 @@ const routes = (change: Routes = {}): Routes => ({
     { id: ids.other, email: "eva@example.org", role: "admin", expires_at: inDays(5) },
   ],
   [`GET ${T}/key`]: none,
-  [`GET ${T}`]: {
-    id: ids.team,
-    name: "Lebres",
-    home_label: "Alvalade",
-    home_lat: 38.75,
-    home_lon: -9.14,
-    role: "admin",
-  },
+  [`GET ${T}`]: team,
   ...change,
 });
 
@@ -78,7 +73,7 @@ test("an admin manages people, invitations, and the settings", async () => {
       [`PUT ${T}`]: {},
     }),
   );
-  await press("Tornar administrador: Rui");
+  await press("Dar administração: Rui");
   assert.deepEqual(app.sent(`PUT ${T}/members/${ids.rui}`), [{ role: "admin" }]);
   await press("Remover Rui");
   await see("Não pode ser.");

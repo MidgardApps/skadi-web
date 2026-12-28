@@ -27,6 +27,11 @@ export function me(role: "admin" | "athlete" = "athlete"): Schemas["Me"] {
   };
 }
 
+export const consent: Schemas["Consent"] = {
+  version: 1,
+  text: "A equipa vê o teu nome e a tua fotografia.",
+};
+
 /** Build a past or future moment. */
 export function inDays(days: number): string {
   return new Date(Date.now() + days * 86_400_000).toISOString();
@@ -180,7 +185,25 @@ export const terms: Schemas["Terms"] = {
   priority: 0,
   quality: 0,
   notes: "",
+  section_id: null,
 };
+
+export const team: Schemas["TeamView"] = {
+  id: ids.team,
+  name: "Lebres",
+  home_label: "Alvalade",
+  home_lat: 38.75,
+  home_lon: -9.14,
+  role: "admin",
+  owner: false,
+  leads: [],
+};
+
+/** Two sections. The account is an admin of the first one, unless a test says otherwise. */
+export const sections: Schemas["SectionView"][] = [
+  { id: ids.long, name: "Serra", kind: "trail", members: 2, role: "admin" },
+  { id: ids.short, name: "Alcatrão", kind: "road", members: 1, role: null },
+];
 
 export const seasonRace: Schemas["SeasonRace"] = {
   race_id: ids.race,
