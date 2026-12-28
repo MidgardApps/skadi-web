@@ -799,7 +799,7 @@ milestones:
             verification: [web/src/ui/results/results.test.tsx passes]
 
       - id: SKW-023
-        status: open
+        status: done
         title: Move the project to the organisation MidgardApps
         overview:
           problem: >-
@@ -818,7 +818,7 @@ milestones:
         guardrail_refs: [SC-SIGN-004, CI-034, DOCKER-SEC-001]
         tasks:
           - id: SKW-023-T1
-            status: open
+            status: done
             title: Change links, image names, and the access to the CI images, and release 1.8.1
             instructions:
               files: [.github/workflows/ops.yml, .github/workflows/images.yml, .github/workflows/release.yml, .github/workflows/rescan.yml, web/src/source.ts, web/api.lock, docker-compose.e2e.yml, scripts/check-api-image.sh]
