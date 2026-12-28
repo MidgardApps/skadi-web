@@ -7,6 +7,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.5.0] - 2026-12-28
+
+### Added
+
+- An uploaded list of results without known titles is read by its columns. The browser asks the server which
+  column is which, with titles and masked values. No name, bib, or time leaves the device.
+
+### Changed
+
+- The account says that Skadi may look for the names of the athlete in public lists of results.
+- It needs skadi-api 1.5.0.
+
+## [1.4.0] - 2026-12-28
+
 ### Added
 
 - Sections, such as road and trail. Everybody chooses where they belong, and an admin of a section decides
