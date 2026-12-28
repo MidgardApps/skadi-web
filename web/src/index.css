@@ -154,6 +154,11 @@
   stroke: var(--surface);
 }
 
+.race-course {
+  fill: none;
+  stroke: var(--accent);
+}
+
 .leaflet-container {
   background-color: var(--strong);
   font: inherit;

@@ -1560,6 +1560,178 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/teams/{team_id}/league": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * League
+         * @description Tell whether the caller is in the league.
+         */
+        get: operations["league_api_v1_teams__team_id__league_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/teams/{team_id}/league/me": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Join League
+         * @description Take part, after reading the text.
+         */
+        put: operations["join_league_api_v1_teams__team_id__league_me_put"];
+        post?: never;
+        /**
+         * Leave League
+         * @description Leave the league. Every run is deleted now.
+         */
+        delete: operations["leave_league_api_v1_teams__team_id__league_me_delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/teams/{team_id}/league/boards": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * League Boards
+         * @description Return the boards of the trainings or of the races, for a time and a section.
+         */
+        get: operations["league_boards_api_v1_teams__team_id__league_boards_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/teams/{team_id}/league/runs": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Runs
+         * @description List the own runs of a year. An admin of the team can read the runs of a member.
+         */
+        get: operations["runs_api_v1_teams__team_id__league_runs_get"];
+        put?: never;
+        /**
+         * Add Training
+         * @description Add a training. It has no map.
+         */
+        post: operations["add_training_api_v1_teams__team_id__league_runs_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/teams/{team_id}/league/runs/{run_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /**
+         * Delete Run
+         * @description Delete an own run.
+         */
+        delete: operations["delete_run_api_v1_teams__team_id__league_runs__run_id__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/teams/{team_id}/league/runs/{run_id}/hidden": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Hide Run
+         * @description Take an impossible run out of the boards, and tell the athlete why.
+         */
+        put: operations["hide_run_api_v1_teams__team_id__league_runs__run_id__hidden_put"];
+        post?: never;
+        /**
+         * Show Run
+         * @description Put a run back in the boards.
+         */
+        delete: operations["show_run_api_v1_teams__team_id__league_runs__run_id__hidden_delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/teams/{team_id}/league/races/{race_id}/runs": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Race Runs
+         * @description List who brought a map of a race.
+         */
+        get: operations["race_runs_api_v1_teams__team_id__league_races__race_id__runs_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/teams/{team_id}/league/races/{race_id}/me": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Put Own Race
+         * @description Add or replace the own run in a race, with its map.
+         */
+        put: operations["put_own_race_api_v1_teams__team_id__league_races__race_id__me_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/me/vault": {
         parameters: {
             query?: never;
@@ -1982,6 +2154,16 @@ export interface components {
              * Format: date
              */
             day: string;
+        };
+        /**
+         * Board
+         * @description One list. A board that nobody is on is left out.
+         */
+        Board: {
+            /** Key */
+            key: string;
+            /** Places */
+            places: components["schemas"]["Place"][];
         };
         /**
          * Bracket
@@ -2615,6 +2797,14 @@ export interface components {
             version: string;
         };
         /**
+         * HideBody
+         * @description Why a run does not count. The athlete reads it.
+         */
+        HideBody: {
+            /** Reason */
+            reason: string;
+        };
+        /**
          * Import
          * @description Many races at once. A race with the same year and name is replaced.
          */
@@ -2727,6 +2917,14 @@ export interface components {
             password: string;
         };
         /**
+         * JoinBody
+         * @description The text that the member accepted.
+         */
+        JoinBody: {
+            /** Consent Version */
+            consent_version: number;
+        };
+        /**
          * KeyBody
          * @description A new version of the key, with a copy for each admin who has a vault.
          */
@@ -2764,6 +2962,15 @@ export interface components {
             platform: string;
             /** Columns */
             columns: components["schemas"]["MaskedColumn"][];
+        };
+        /**
+         * LeagueView
+         * @description Whether the caller takes part, and the text to accept before.
+         */
+        LeagueView: {
+            /** Joined */
+            joined: boolean;
+            consent: components["schemas"]["Consent"];
         };
         /**
          * Login
@@ -3113,6 +3320,23 @@ export interface components {
             alias: string;
         };
         /**
+         * Place
+         * @description Somebody on a board.
+         */
+        Place: {
+            /** Rank */
+            rank: number;
+            /**
+             * User Id
+             * Format: uuid
+             */
+            user_id: string;
+            /** Alias */
+            alias: string;
+            /** Value */
+            value: number;
+        };
+        /**
          * Price
          * @description How cheap the race is.
          */
@@ -3364,6 +3588,62 @@ export interface components {
             price_from_eur: string | null;
         };
         /**
+         * RaceRunBody
+         * @description A run in a race that the member signed up for, with its simplified course.
+         */
+        RaceRunBody: {
+            /**
+             * Day
+             * Format: date
+             */
+            day: string;
+            /** Distance M */
+            distance_m: number;
+            /** Climb M */
+            climb_m: number;
+            /** Seconds */
+            seconds: number;
+            /** Best 1K */
+            best_1k?: number | null;
+            /** Best 5K */
+            best_5k?: number | null;
+            /** Best 10K */
+            best_10k?: number | null;
+            /** Best Half */
+            best_half?: number | null;
+            /** Best Marathon */
+            best_marathon?: number | null;
+            /** Track */
+            track: [
+                number,
+                number
+            ][];
+        };
+        /**
+         * RaceRunView
+         * @description The run of a member in a race, with its course, for the team.
+         */
+        RaceRunView: {
+            /**
+             * User Id
+             * Format: uuid
+             */
+            user_id: string;
+            /** Alias */
+            alias: string;
+            /** Distance M */
+            distance_m: number;
+            /** Climb M */
+            climb_m: number;
+            /** Seconds */
+            seconds: number;
+            /** Track */
+            track: [
+                number,
+                number
+            ][];
+        };
+        /**
          * RaceView
          * @description A race with everything that is known about it.
          */
@@ -3574,6 +3854,41 @@ export interface components {
          */
         RoleChange: {
             role: components["schemas"]["Role"];
+        };
+        /**
+         * RunView
+         * @description A run for the athlete and for the admins.
+         */
+        RunView: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * User Id
+             * Format: uuid
+             */
+            user_id: string;
+            /** Race Id */
+            race_id: string | null;
+            /** Race Name */
+            race_name: string | null;
+            /**
+             * Day
+             * Format: date
+             */
+            day: string;
+            /** Surface */
+            surface: string;
+            /** Distance M */
+            distance_m: number;
+            /** Climb M */
+            climb_m: number;
+            /** Seconds */
+            seconds: number;
+            /** Hidden Reason */
+            hidden_reason: string | null;
         };
         /**
          * Runner
@@ -3859,6 +4174,8 @@ export interface components {
             /** Likeness */
             likeness: number;
         };
+        /** @enum {string} */
+        Surface: "road" | "trail" | "other";
         Table: {
             [key: string]: number;
         };
@@ -4022,6 +4339,34 @@ export interface components {
             athlete_cents: number;
             /** Pending Cents */
             pending_cents: number;
+        };
+        /**
+         * TrainingBody
+         * @description A training. It has no map, and no place.
+         */
+        TrainingBody: {
+            /**
+             * Day
+             * Format: date
+             */
+            day: string;
+            /** Distance M */
+            distance_m: number;
+            /** Climb M */
+            climb_m: number;
+            /** Seconds */
+            seconds: number;
+            /** Best 1K */
+            best_1k?: number | null;
+            /** Best 5K */
+            best_5k?: number | null;
+            /** Best 10K */
+            best_10k?: number | null;
+            /** Best Half */
+            best_half?: number | null;
+            /** Best Marathon */
+            best_marathon?: number | null;
+            surface: components["schemas"]["Surface"];
         };
         /**
          * TripBody
@@ -7309,6 +7654,366 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Statistics"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    league_api_v1_teams__team_id__league_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                team_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LeagueView"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    join_league_api_v1_teams__team_id__league_me_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                team_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["JoinBody"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    leave_league_api_v1_teams__team_id__league_me_delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                team_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    league_boards_api_v1_teams__team_id__league_boards_get: {
+        parameters: {
+            query: {
+                kind: "training" | "race";
+                year?: number | null;
+                month?: number | null;
+                section_id?: string | null;
+            };
+            header?: never;
+            path: {
+                team_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Board"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    runs_api_v1_teams__team_id__league_runs_get: {
+        parameters: {
+            query: {
+                year: number;
+                user_id?: string | null;
+            };
+            header?: never;
+            path: {
+                team_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RunView"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    add_training_api_v1_teams__team_id__league_runs_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                team_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TrainingBody"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RunView"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    delete_run_api_v1_teams__team_id__league_runs__run_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                run_id: string;
+                team_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    hide_run_api_v1_teams__team_id__league_runs__run_id__hidden_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                run_id: string;
+                team_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["HideBody"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    show_run_api_v1_teams__team_id__league_runs__run_id__hidden_delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                run_id: string;
+                team_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    race_runs_api_v1_teams__team_id__league_races__race_id__runs_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                race_id: string;
+                team_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RaceRunView"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    put_own_race_api_v1_teams__team_id__league_races__race_id__me_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                race_id: string;
+                team_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RaceRunBody"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RunView"];
                 };
             };
             /** @description Validation Error */

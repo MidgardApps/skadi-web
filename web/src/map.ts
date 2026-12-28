@@ -1,4 +1,4 @@
-/** One place on a Leaflet map. Pages load this file only when they show a map. */
+/** Leaflet maps. Pages load this file only when they show one. */
 
 import L from "leaflet";
 import "leaflet/dist/leaflet.css";
@@ -11,6 +11,13 @@ interface Spot {
   label: string;
 }
 
+function addTiles(map: L.Map): void {
+  L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
+    attribution: '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
+    maxZoom: 19,
+  }).addTo(map);
+}
+
 /** Show a place, and return the way to remove the map. */
 export function showSpot(
   element: HTMLElement,
@@ -20,10 +27,7 @@ export function showSpot(
     [latitude, longitude],
     exact ? 14 : 10,
   );
-  L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
-    attribution: '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
-    maxZoom: 19,
-  }).addTo(map);
+  addTiles(map);
   const text = document.createElement("span");
   text.textContent = label;
   L.circleMarker([latitude, longitude], {
@@ -33,6 +37,23 @@ export function showSpot(
   })
     .bindPopup(text)
     .addTo(map);
+  return () => {
+    map.remove();
+  };
+}
+
+/** Show the course of a race, and return the way to remove the map. */
+export function showCourse(
+  element: HTMLElement,
+  course: readonly (readonly [number, number])[],
+): () => void {
+  const map = L.map(element, { scrollWheelZoom: false });
+  addTiles(map);
+  const drawn = L.polyline(
+    course.map(([latitude, longitude]) => L.latLng(latitude, longitude)),
+    { className: "race-course", weight: 4 },
+  ).addTo(map);
+  map.fitBounds(drawn.getBounds(), { padding: [16, 16] });
   return () => {
     map.remove();
   };

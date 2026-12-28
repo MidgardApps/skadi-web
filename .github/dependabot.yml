@@ -75,7 +75,7 @@ updates:
       # reason: openapi-typescript 7 needs TypeScript 5, and typescript-eslint 8 needs less than 6.1.
       - dependency-name: "typescript"
         versions: [">=6"]
-      # reason: the types follow the Node version of the gates and the image build, which is 24.
+      # reason: NODE-RUN-001 pins Node 24 until its review in 2027-04. The types follow it.
       - dependency-name: "@types/node"
         versions: [">=25"]
     groups:
@@ -90,7 +90,7 @@ updates:
     cooldown:
       default-days: 7
     ignore:
-      # reason: stay on the LTS version 24. Move the gates, the image, and the types together.
+      # reason: NODE-RUN-001 pins Node 24 until its review in 2027-04.
       - dependency-name: "node"
         versions: [">=25"]
     groups:
@@ -109,10 +109,11 @@ updates:
     ignore:
       # reason: the version is the one of web/api.lock.
       - dependency-name: "pirlruc/skadi-api"
-      # reason: stay on the LTS version 24, as the image build does.
+      # reason: NODE-RUN-001 pins Node 24 until its review in 2027-04.
       - dependency-name: "node"
         versions: [">=25"]
-      # The browser tests use the major version of the production stack of skadi-api.
+      # reason: SQL-TEST-003 asks for the major version of production, which is 18 in skadi-api.
+      # Review in 2027-04.
       - dependency-name: "postgres"
         versions: [">=19"]
     groups:

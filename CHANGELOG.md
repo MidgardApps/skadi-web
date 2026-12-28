@@ -7,6 +7,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.6.0] - 2026-12-28
+
+### Added
+
+- The league of a team, for whoever wants to be in it. A member brings the GPX, FIT, or TCX file of a run, and
+  the app reads it on the device and shows what it sends: the day, the surface, the distance, the climb, and the
+  times. The file, the heart rate, and the hours stay on the device.
+- The run of a race also sends a simplified course, which its results page shows on a map after a click.
+- Boards of trainings and of races, for all time, a year, or a month, and for the team or a section.
+
+### Changed
+
+- It needs skadi-api 1.6.0.
+
 ## [1.5.0] - 2026-12-28
 
 ### Added

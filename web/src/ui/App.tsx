@@ -14,6 +14,7 @@ import { EnrollmentsPage } from "./enrollment/EnrollmentsPage.tsx";
 import { HistoryPage } from "./history/HistoryPage.tsx";
 import { Home } from "./Home.tsx";
 import { Frame, OpenFrame } from "./layout/Header.tsx";
+import { LeaguePage } from "./league/LeaguePage.tsx";
 import { NotFound } from "./layout/NotFound.tsx";
 import { NoticesPage } from "./notices/NoticesPage.tsx";
 import { EditRacePage, NewRacePage } from "./race/CustomRacePage.tsx";
@@ -71,6 +72,7 @@ export function App({ api, client }: { api: Api; client: QueryClient }) {
                   <Route path="/equipas/:team" element={<InTeam />}>
                     <Route index element={<SeasonPage />} />
                     <Route path="descobrir" element={<DiscoverPage />} />
+                    <Route path="liga" element={<LeaguePage />} />
                     <Route path="estatisticas" element={<StatisticsPage />} />
                     <Route path="membros" element={<TeamPage />} />
                     <Route path="provas/:race" element={<RacePage />} />

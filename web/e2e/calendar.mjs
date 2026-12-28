@@ -99,6 +99,11 @@ const RACES = [
       [["10 km", 10, null]],
     ),
   ),
+  // Somebody can bring a run of a race only from its day on.
+  {
+    ...race(31, "Corrida do Próprio Dia", "road", 0, SINTRA, [["10 km", 10, null]]),
+    enrollment_windows: [],
+  },
 ];
 
 function answer(path) {

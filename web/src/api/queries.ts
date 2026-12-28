@@ -6,6 +6,13 @@ import { allPages } from "./paging.ts";
 import { ask, askPage, Problem, type Api, type Schemas } from "./client.ts";
 
 type Window = { first?: string; last?: string };
+/** Which boards of the league to read. */
+export interface BoardQuery {
+  kind: "training" | "race";
+  year?: number;
+  month?: number;
+  section_id?: string;
+}
 
 function team(teamId: string) {
   return { params: { path: { team_id: teamId } } };
@@ -230,6 +237,37 @@ export function reads(api: Api) {
               params: { path: { team_id: id }, query: year ? { year } : {} },
             }),
           ),
+      }),
+    league: (id: string) =>
+      queryOptions({
+        queryKey: ["league", id],
+        queryFn: () => ask(api.GET("/api/v1/teams/{team_id}/league", team(id))),
+      }),
+    boards: (id: string, query: BoardQuery) =>
+      queryOptions({
+        queryKey: ["boards", id, query],
+        queryFn: () =>
+          ask(
+            api.GET("/api/v1/teams/{team_id}/league/boards", {
+              params: { path: { team_id: id }, query },
+            }),
+          ),
+      }),
+    runs: (id: string, year: number, userId: string) =>
+      queryOptions({
+        queryKey: ["runs", id, year, userId],
+        queryFn: () =>
+          ask(
+            api.GET("/api/v1/teams/{team_id}/league/runs", {
+              params: { path: { team_id: id }, query: { year, user_id: userId } },
+            }),
+          ),
+      }),
+    raceRuns: (id: string, raceId: string) =>
+      queryOptions({
+        queryKey: ["race-runs", id, raceId],
+        queryFn: () =>
+          ask(api.GET("/api/v1/teams/{team_id}/league/races/{race_id}/runs", race(id, raceId))),
       }),
     notices: () =>
       queryOptions({
