@@ -59,7 +59,6 @@ Object.defineProperty(view, "scrollTo", {
 install("window", view);
 install("document", view.document);
 install("navigator", view.navigator);
-install("DOMParser", view.DOMParser);
 install("FormData", view.FormData);
 install("MutationObserver", view.MutationObserver);
 install("getComputedStyle", view.getComputedStyle.bind(view));

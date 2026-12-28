@@ -23,7 +23,7 @@ Living snapshot for the next agent. The backlog is [issues.yml](issues.yml). Gua
 | `SKW-014` Findings of the wave 10 review | Done in 1.2.0. `web/src/vault/state.ts`, `web/src/ui/account/signOut.ts`, `web/pwa/sw.js`, `web/api-headers.conf` |
 | `SKW-015` Owner, sections, and the shown profile | Done in 1.4.0. `web/src/ui/team/`, `web/src/ui/session.tsx` (`useDecides`), `web/src/crypto/audit.ts` (`keysAfter`) |
 | `SKW-016` Lists without known titles | Done in 1.5.0. `web/src/listLayout.ts` masks and asks, `web/src/resultList.ts` reads. `web/contract/list-cases.json` is shared with the API |
-| `SKW-017` League | Done in 1.6.0. `web/src/league/` reads a file on the main thread, because a worker has no `DOMParser`. `web/src/ui/league/` |
+| `SKW-017` League | Done in 1.6.0. `web/src/league/` reads a file on the main thread, because a worker has no `DOMParser`. `web/src/ui/league/` `web/src/league/elements.ts` reads GPX and TCX without `DOMParser`, which CodeQL refuses for the text of a file. |
 
 ## Commands / CI
 
