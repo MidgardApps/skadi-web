@@ -80,7 +80,7 @@ Pinned reusable workflows: `commondevops` v6.33.0, `containerdevops` 6.27.0, `no
   Dockerfile copies the folder above `/tmp`.
 - nginx appends to `X-Forwarded-For`. The API reads it from the right and skips only `TRUSTED_PROXY_NETWORKS`.
 - The mutation score runs from `mutation-node.yml` every Sunday as six `node-mutation` jobs (1.11.0): crypto, vault
-  (content, log, and share), trust (the other files of `src/vault` but `passkey.ts`), fields, tables (tables, resultList, and names), and rules (pricing, ranking, and
+  (content, log, and share), trust (the other files of `src/vault` but `passkey.ts`), fields, tables (tables, resultList, listLayout, and names), and rules (pricing, ranking, and
   enrollments). The command runner of Stryker has no per-test coverage, so every mutant runs the whole test command.
   Each job runs `npm run mutation:<group>`, which mutates that group and runs only `test:mutation:<group>`, the tests
   that reach it, and each group meets the floor of the pinned node profile on its own. Stryker counts a timeout as

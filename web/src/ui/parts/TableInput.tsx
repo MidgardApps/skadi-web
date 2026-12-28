@@ -5,7 +5,7 @@ import { readCsv, type Table } from "../../tables.ts";
 import { useAction } from "../context.tsx";
 import { Form, Input, TextArea, value } from "./Form.tsx";
 
-/** Read a table from a file or from pasted text. Nothing is sent. */
+/** Read a table from a file or from pasted text. Nothing is sent from here. */
 export function TableInput({
   accept,
   formats,
@@ -13,7 +13,7 @@ export function TableInput({
 }: {
   accept: string;
   formats: string;
-  onTable: (table: Table) => void;
+  onTable: (table: Table) => void | Promise<void>;
 }) {
   const [file, setFile] = useState<File | null>(null);
   const read = useAction(async (form: FormData) => {
@@ -21,8 +21,8 @@ export function TableInput({
     if (!file && !text) {
       throw new Error("Escolhe um ficheiro ou cola uma tabela.");
     }
-    return file ? readTable(file) : readCsv(text);
-  }, onTable);
+    await onTable(file ? await readTable(file) : readCsv(text));
+  });
   return (
     <Form
       onSubmit={read.act}

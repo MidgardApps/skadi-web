@@ -565,3 +565,35 @@ milestones:
             instructions:
               files: [web/src/crypto/audit.ts, web/src/vault/log.ts]
             verification: [sh scripts/check-ci-local.sh, npm run mutation:crypto in web/ (Node 24)]
+
+      - id: SKW-016
+        status: open
+        title: Read a result list whose columns have no known titles
+        overview:
+          problem: >-
+            An uploaded list is read by a fixed set of column titles. A list with other titles is read as plain
+            text, which finds fewer people and no place by sex or age group.
+          goal: A list of any site is read by its columns, and no name, bib, or time leaves the browser.
+        decision: >-
+          In the context of result lists with other columns on every site, facing lists that name people who
+          never used Skadi, we decided to mask the columns in the browser and to ask the API only which column
+          holds what, to achieve one way to read uploaded and fetched lists, accepting that the title of a
+          column is sent as it is.
+        acceptance_criteria:
+          - A list with known titles is read without a question
+          - The question has titles, shapes, and short codes, and no name, bib, or time
+          - Without a sound answer the list is read as before
+        guardrail_refs: [WEB-DATA-002, NODE-TEST-005]
+        tasks:
+          - id: SKW-016-T1
+            status: done
+            title: Mask the columns, ask, and check the answer against the rows
+            instructions:
+              files: [web/src/listLayout.ts, web/src/resultList.ts, web/src/ui/results/ImportResults.tsx]
+            verification: [sh scripts/check-ci-local.sh, npm run mutation:tables in web/ (Node 24)]
+          - id: SKW-016-T2
+            status: done
+            title: Say in the account that Skadi may look for these names in public lists
+            instructions:
+              files: [web/src/ui/account/Account.tsx]
+            verification: [sh scripts/check-ci-local.sh]
