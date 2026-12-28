@@ -17,6 +17,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- markdownlint findings in the committed files fail the documentation check (DOC-LINT-003).
 - The page of a confirmation link asks for the password and sends nothing before the person confirms.
   Mail programs open links, and somebody else may have typed the password of the registration. It needs
   skadi-api 1.2.0.
@@ -83,6 +84,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Labels for the audit action `merged` and the notice kind `race_merged`. An unknown value is shown
   as text and does not break the page.
 - Epics SKW-009 and SKW-010 in the backlog.
+- A scheduled mutation run, `mutation-node.yml`, with StrykerJS in the lockfile.
+- Checks of the security headers of the page, the assets, and the service worker in the image smoke test.
 
 ### Fixed
 
@@ -106,11 +109,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The license check of the release and of the dependency review also denies the licenses that
   GPL-3.0-only cannot use.
 - `SECURITY.md` links the private advisory form and names the disclosure time.
-
-### Added
-
-- A scheduled mutation run, `mutation-node.yml`, with StrykerJS in the lockfile.
-- Checks of the security headers of the page, the assets, and the service worker in the image smoke test.
 
 ## [1.0.1] - 2026-12-20
 
