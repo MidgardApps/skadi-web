@@ -11,7 +11,7 @@ from pathlib import Path
 
 tag = json.loads(Path("web/api.lock").read_text(encoding="utf-8"))["tag"].removeprefix("v")
 compose = Path("docker-compose.e2e.yml").read_text(encoding="utf-8")
-found = re.search(r"SKADI_API_IMAGE:-ghcr\.io/pirlruc/skadi-api:([^@}\s]+)@sha256:[0-9a-f]{64}\}", compose)
+found = re.search(r"SKADI_API_IMAGE:-ghcr\.io/midgardapps/skadi-api:([^@}\s]+)@sha256:[0-9a-f]{64}\}", compose)
 if not found:
     sys.exit("docker-compose.e2e.yml: the default skadi-api image needs a tag and a digest")
 if found.group(1) != tag:

@@ -1,4 +1,4 @@
-# The web app alone. The whole product is in https://github.com/pirlruc/skadi-api
+# The web app alone. The whole product is in https://github.com/MidgardApps/skadi-api
 services:
   web:
     image: ${SKADI_WEB_IMAGE:-skadi-web:local}

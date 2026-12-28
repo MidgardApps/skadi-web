@@ -53,6 +53,7 @@ jobs:
       packages: write
     uses: pirlruc/containerdevops/.github/workflows/container-build.yml@ddad4e921bbc52089d9b18ca6f1886cf6a3065ef # 6.27.0
     with:
+      push_handoff: false
       context: web
       dockerfile: web/Dockerfile
       image_name: skadi-web:ci
@@ -61,10 +62,49 @@ jobs:
       scripts_ref: ddad4e921bbc52089d9b18ca6f1886cf6a3065ef
       blocking: true
 
-  web-scan:
+  # The shared build job would push this image under the owner name with its capital letters, which a registry
+  # refuses. Remove this job when https://github.com/pirlruc/containerdevops/issues/406 is fixed.
+  web-handoff:
     needs: web-build
-    # A fork pull request skips web-build, and then this job (CI-071).
     if: ${{ !cancelled() && needs.web-build.result == 'success' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      packages: write
+    outputs:
+      digest: ${{ steps.push.outputs.digest }}
+    steps:
+      - name: Check out the project
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+
+      - name: Log in to the registry
+        uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ github.token }}
+
+      - name: Build and push the image for the scan
+        id: push
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        with:
+          context: web
+          file: web/Dockerfile
+          push: true
+          provenance: false
+          tags: ghcr.io/midgardapps/skadi-web:ci-run-${{ github.run_id }}
+          cache-from: type=gha,scope=web-image
+
+  web-scan:
+    needs: web-handoff
+    # A fork pull request skips web-build, and then this job (CI-071).
+    if: ${{ !cancelled() && needs.web-handoff.result == 'success' }}
     permissions:
       actions: read
       contents: read
@@ -72,7 +112,7 @@ jobs:
       security-events: write
     uses: pirlruc/containerdevops/.github/workflows/container-scan.yml@ddad4e921bbc52089d9b18ca6f1886cf6a3065ef # 6.27.0
     with:
-      image: ${{ format('ghcr.io/{0}/{1}@{2}', github.repository_owner, needs.web-build.outputs.handoff_package, needs.web-build.outputs.digest) }}
+      image: ghcr.io/midgardapps/skadi-web@${{ needs.web-handoff.outputs.digest }}
       results_artifact: web-scan
       sarif_category: trivy-web
       scripts_ref: ddad4e921bbc52089d9b18ca6f1886cf6a3065ef
@@ -97,7 +137,7 @@ jobs:
 
   required:
     if: always()
-    needs: [image-guard, web-lint, web-build, web-scan, compose-smoke]
+    needs: [image-guard, web-lint, web-build, web-handoff, web-scan, compose-smoke]
     permissions: {}
     uses: pirlruc/commondevops/.github/workflows/common-required-jobs.yml@f7932e71ccde0323e83423dc58a2633d8d1a6341 # v6.33.0
     with:

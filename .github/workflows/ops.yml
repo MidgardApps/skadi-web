@@ -77,9 +77,12 @@ jobs:
       packages: read # the job runs in the private ci-lint image
     uses: pirlruc/commondevops/.github/workflows/common-secrets-sast.yml@f7932e71ccde0323e83423dc58a2633d8d1a6341 # v6.33.0
     with:
+      # The shared CI images are private packages of the owner of the workflow.
+      container_username: pirlruc
       blocking: true
       scripts_ref: f7932e71ccde0323e83423dc58a2633d8d1a6341
     secrets:
+      container_token: ${{ secrets.GHCR_READ_TOKEN }}
       checkout_token: ${{ secrets.GUARDRAILS_READ_TOKEN || secrets.DEPENDABOT_GITHUB_TOKEN }}
 
   required:

@@ -2,7 +2,7 @@
 
 Web app for running and trail running teams in Portugal, in Portuguese. A team ranks the coming
 races, plans a season, and enrolls its athletes. It works on phones and can be installed.
-[skadi-api](https://github.com/pirlruc/skadi-api) is the service behind it.
+[skadi-api](https://github.com/MidgardApps/skadi-api) is the service behind it.
 
 **Personal data:** names, identity numbers, and medical dates stay in a vault that is encrypted on
 the athlete's device. An athlete shares chosen fields for one race and a limited time. Only the
@@ -11,7 +11,7 @@ admins of the team can open them, and only in their browser.
 ## Run it
 
 You need Docker. The Compose file of
-[skadi-api](https://github.com/pirlruc/skadi-api#run-it) starts the whole product.
+[skadi-api](https://github.com/MidgardApps/skadi-api#run-it) starts the whole product.
 
 The image of this repository serves the files on port 8080 and passes `/api/` to `http://api:8000`.
 Mount another `api-upstream.conf` over `/etc/nginx/api-upstream.conf` to change that address.

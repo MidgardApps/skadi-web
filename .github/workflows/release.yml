@@ -34,12 +34,16 @@ jobs:
       security-events: write
     uses: pirlruc/commondevops/.github/workflows/common-supply-chain.yml@f7932e71ccde0323e83423dc58a2633d8d1a6341 # v6.33.0
     with:
+      # The shared CI images are private packages of the owner of the workflow.
+      container_username: pirlruc
       blocking: true
       scripts_ref: f7932e71ccde0323e83423dc58a2633d8d1a6341
       license_engine: spdx-deny
       # SC-LIC-005: the org deny list, and the licenses that AGPL-3.0-only cannot use. Our own
       # lock file keeps the older GPL-3.0-only for this app, because the gate cannot leave out a package yet.
       license_deny_list: '["AGPL-3.0-only","AGPL-3.0-or-later","SSPL-1.0","BUSL-1.1","CC-BY-NC-4.0","CC-BY-NC-SA-4.0","CC-BY-NC-ND-4.0","Commons-Clause","GPL-2.0-only","CDDL-1.0","CDDL-1.1","EPL-1.0","MPL-1.1","BSD-4-Clause","CPL-1.0"]'
+    secrets:
+      container_token: ${{ secrets.GHCR_READ_TOKEN }}
 
   web-build:
     needs: version-preflight
@@ -48,6 +52,11 @@ jobs:
       packages: write
     uses: pirlruc/containerdevops/.github/workflows/container-build.yml@ddad4e921bbc52089d9b18ca6f1886cf6a3065ef # 6.27.0
     with:
+      # The hand-off image would get the name of the owner with its capital letters, which a registry refuses
+      # (https://github.com/pirlruc/containerdevops/issues/406). So this job scans the image that it built, with
+      # the same scanners and limits, and pushes nothing.
+      push_handoff: false
+      scan_local: true
       context: web
       dockerfile: web/Dockerfile
       image_name: skadi-web:ci
@@ -56,23 +65,8 @@ jobs:
       scripts_ref: ddad4e921bbc52089d9b18ca6f1886cf6a3065ef
       blocking: true
 
-  web-scan:
-    needs: web-build
-    permissions:
-      actions: read
-      contents: read
-      packages: read
-      security-events: write
-    uses: pirlruc/containerdevops/.github/workflows/container-scan.yml@ddad4e921bbc52089d9b18ca6f1886cf6a3065ef # 6.27.0
-    with:
-      image: ${{ format('ghcr.io/{0}/{1}@{2}', github.repository_owner, needs.web-build.outputs.handoff_package, needs.web-build.outputs.digest) }}
-      results_artifact: web-scan
-      sarif_category: trivy-web
-      scripts_ref: ddad4e921bbc52089d9b18ca6f1886cf6a3065ef
-      blocking: true
-
   web-publish:
-    needs: [web-scan, supply-chain]
+    needs: [web-build, supply-chain]
     permissions:
       attestations: write
       contents: read
@@ -80,6 +74,7 @@ jobs:
       packages: write
     uses: pirlruc/containerdevops/.github/workflows/container-publish.yml@ddad4e921bbc52089d9b18ca6f1886cf6a3065ef # 6.27.0
     with:
+      github_owner: midgardapps
       context: web
       dockerfile: web/Dockerfile
       image_name: skadi-web
@@ -110,9 +105,8 @@ jobs:
     steps:
       - id: ref
         env:
-          OWNER: ${{ github.repository_owner }}
           TAG: ${{ github.ref_name }}
-        run: echo "image=ghcr.io/${OWNER}/skadi-web:${TAG#v}" >>"${GITHUB_OUTPUT}"
+        run: echo "image=ghcr.io/midgardapps/skadi-web:${TAG#v}" >>"${GITHUB_OUTPUT}"
 
   release-digests:
     needs: [web-publish, release, image-ref]
