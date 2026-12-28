@@ -96,6 +96,11 @@ export function reads(api: Api) {
         queryKey: ["consent", id],
         queryFn: () => ask(api.GET("/api/v1/teams/{team_id}/profiles/consent", team(id))),
       }),
+    address: (id: string) =>
+      queryOptions({
+        queryKey: ["address", id],
+        queryFn: () => ask(api.GET("/api/v1/teams/{team_id}/profiles/me/address", team(id))),
+      }),
     invitations: (id: string) =>
       queryOptions({
         queryKey: ["invitations", id],

@@ -3,13 +3,13 @@ import { Link, useNavigate } from "react-router";
 
 import { ask, type Schemas } from "../../api/client.ts";
 import { useAction, useServices } from "../context.tsx";
-import { Action, Form, value } from "../parts/Form.tsx";
+import { Action, Form } from "../parts/Form.tsx";
 import { Page } from "../parts/Page.tsx";
 import { Failure, Loaded, Message } from "../parts/States.tsx";
 import { buttonClass } from "../parts/styles.ts";
 import { useLinkToken } from "./MailLinks.tsx";
 import { useLogout, useSignedOut } from "./signOut.ts";
-import { Alias, NewPassword } from "./SignUp.tsx";
+import { Alias, aliasOf, NewPassword } from "./SignUp.tsx";
 
 /** Join a team with the link of an invitation, with or without an account. */
 export function Invitation() {
@@ -101,7 +101,7 @@ function Register({
   const register = useAction((form: FormData) =>
     ask(
       api.POST("/api/v1/invitations/register", {
-        body: { token, alias: value(form, "alias"), password: String(form.get("password")) },
+        body: { token, alias: aliasOf(form), password: String(form.get("password")) },
       }),
     ),
   );

@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "skadi-api",
-    "version": "1.7.1"
+    "version": "1.8.0"
   },
   "paths": {
     "/api/v1/health": {
@@ -363,7 +363,7 @@
           "auth"
         ],
         "summary": "Change Me",
-        "description": "Change the alias.",
+        "description": "Change the alias, or take it back and get a label.",
         "operationId": "change_me_api_v1_auth_me_patch",
         "requestBody": {
           "content": {
@@ -1755,6 +1755,130 @@
                 }
               }
             }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/teams/{team_id}/profiles/me/address": {
+      "get": {
+        "tags": [
+          "profiles"
+        ],
+        "summary": "Address",
+        "description": "Tell whether the admins see the own address. It starts hidden.",
+        "operationId": "address_api_v1_teams__team_id__profiles_me_address_get",
+        "parameters": [
+          {
+            "name": "team_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Team Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AddressView"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "profiles"
+        ],
+        "summary": "Show Address",
+        "description": "Show the own address to the admins of the team.",
+        "operationId": "show_address_api_v1_teams__team_id__profiles_me_address_put",
+        "parameters": [
+          {
+            "name": "team_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Team Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AddressBody"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "profiles"
+        ],
+        "summary": "Hide Address",
+        "description": "Hide the own address again, at once.",
+        "operationId": "hide_address_api_v1_teams__team_id__profiles_me_address_delete",
+        "parameters": [
+          {
+            "name": "team_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Team Id"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
           },
           "422": {
             "description": "Validation Error",
@@ -3964,7 +4088,7 @@
           "scoring"
         ],
         "summary": "Ranking",
-        "description": "Score the races from today on, or of a period, a page at a time.",
+        "description": "Return the races from today on, or of a period, best first, a page at a time.",
         "operationId": "ranking_api_v1_teams__team_id__ranking_get",
         "parameters": [
           {
@@ -4075,7 +4199,7 @@
           "scoring"
         ],
         "summary": "Preview",
-        "description": "Score the coming races with settings that are not saved, a page at a time.",
+        "description": "Score the next 500 races with settings that are not saved, a page at a time.",
         "operationId": "preview_api_v1_teams__team_id__ranking_preview_post",
         "parameters": [
           {
@@ -4275,7 +4399,7 @@
           "results"
         ],
         "summary": "Enter Own",
-        "description": "Enter the own result by hand.",
+        "description": "Enter the own result by hand, with a page about it if the athlete wants.",
         "operationId": "enter_own_api_v1_teams__team_id__races__race_id__results_me_put",
         "parameters": [
           {
@@ -4304,7 +4428,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/Entry"
+                "$ref": "#/components/schemas/OwnEntry"
               }
             }
           }
@@ -4386,7 +4510,7 @@
           "results"
         ],
         "summary": "Delete Result",
-        "description": "Delete a result, or say that a match is wrong.",
+        "description": "Delete a result, or say that a match is wrong. The lists do not bring it back.",
         "operationId": "delete_result_api_v1_teams__team_id__results__result_id__delete",
         "parameters": [
           {
@@ -6462,9 +6586,16 @@
       "AccountChange": {
         "properties": {
           "alias": {
-            "type": "string",
-            "maxLength": 120,
-            "pattern": "^[^\\s\\p{C}]([^\\p{C}]*[^\\s\\p{C}])?$",
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 120,
+                "pattern": "^[^\\s\\p{C}]([^\\p{C}]*[^\\s\\p{C}])?$"
+              },
+              {
+                "type": "null"
+              }
+            ],
             "title": "Alias"
           }
         },
@@ -6474,7 +6605,22 @@
           "alias"
         ],
         "title": "AccountChange",
-        "description": "What people may change about themselves."
+        "description": "What people may change about themselves. Null takes the alias back."
+      },
+      "AddressBody": {
+        "properties": {
+          "consent_version": {
+            "type": "integer",
+            "title": "Consent Version"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "consent_version"
+        ],
+        "title": "AddressBody",
+        "description": "The text that the member accepted."
       },
       "AddressOnly": {
         "properties": {
@@ -6492,6 +6638,24 @@
         ],
         "title": "AddressOnly",
         "description": "An address that asks for a mail."
+      },
+      "AddressView": {
+        "properties": {
+          "shown": {
+            "type": "boolean",
+            "title": "Shown"
+          },
+          "consent": {
+            "$ref": "#/components/schemas/Consent"
+          }
+        },
+        "type": "object",
+        "required": [
+          "shown",
+          "consent"
+        ],
+        "title": "AddressView",
+        "description": "Whether the admins see the address of the caller, and the text to accept before."
       },
       "AdminKey": {
         "properties": {
@@ -8380,123 +8544,6 @@
         "title": "EnrollmentView",
         "description": "An enrollment with its costs. Only admins and the athlete see it."
       },
-      "Entry": {
-        "properties": {
-          "distance_name": {
-            "type": "string",
-            "maxLength": 120,
-            "title": "Distance Name",
-            "default": ""
-          },
-          "distance_km": {
-            "type": "number",
-            "maximum": 1000.0,
-            "exclusiveMinimum": 0.0,
-            "title": "Distance Km"
-          },
-          "elevation_gain_m": {
-            "anyOf": [
-              {
-                "type": "integer",
-                "maximum": 30000.0,
-                "minimum": 0.0
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Elevation Gain M"
-          },
-          "outcome": {
-            "type": "string",
-            "enum": [
-              "finished",
-              "dnf",
-              "dns"
-            ],
-            "title": "Outcome",
-            "default": "finished"
-          },
-          "seconds": {
-            "anyOf": [
-              {
-                "type": "integer",
-                "maximum": 1000000.0,
-                "minimum": 60.0
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Seconds"
-          },
-          "overall_rank": {
-            "anyOf": [
-              {
-                "type": "integer",
-                "maximum": 200000.0,
-                "minimum": 1.0
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Overall Rank"
-          },
-          "gender_rank": {
-            "anyOf": [
-              {
-                "type": "integer",
-                "maximum": 200000.0,
-                "minimum": 1.0
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Gender Rank"
-          },
-          "category_rank": {
-            "anyOf": [
-              {
-                "type": "integer",
-                "maximum": 200000.0,
-                "minimum": 1.0
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Category Rank"
-          },
-          "category": {
-            "type": "string",
-            "maxLength": 40,
-            "title": "Category",
-            "default": ""
-          },
-          "finishers": {
-            "anyOf": [
-              {
-                "type": "integer",
-                "maximum": 200000.0,
-                "minimum": 1.0
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Finishers"
-          }
-        },
-        "additionalProperties": false,
-        "type": "object",
-        "required": [
-          "distance_km"
-        ],
-        "title": "Entry",
-        "description": "One result."
-      },
       "EnvelopeBody": {
         "properties": {
           "id": {
@@ -9076,9 +9123,16 @@
             "title": "Token"
           },
           "alias": {
-            "type": "string",
-            "maxLength": 120,
-            "pattern": "^[^\\s\\p{C}]([^\\p{C}]*[^\\s\\p{C}])?$",
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 120,
+                "pattern": "^[^\\s\\p{C}]([^\\p{C}]*[^\\s\\p{C}])?$"
+              },
+              {
+                "type": "null"
+              }
+            ],
             "title": "Alias"
           },
           "password": {
@@ -9092,11 +9146,10 @@
         "type": "object",
         "required": [
           "token",
-          "alias",
           "password"
         ],
         "title": "InvitedAccount",
-        "description": "An account for an invited address that has none."
+        "description": "An account for an invited address that has none. The alias is optional."
       },
       "JoinBody": {
         "properties": {
@@ -9526,6 +9579,10 @@
             "type": "string",
             "title": "Alias"
           },
+          "alias_chosen": {
+            "type": "boolean",
+            "title": "Alias Chosen"
+          },
           "teams": {
             "items": {
               "$ref": "#/components/schemas/TeamSummary"
@@ -9543,6 +9600,7 @@
           "id",
           "email",
           "alias",
+          "alias_chosen",
           "teams",
           "csrf_token"
         ],
@@ -9595,7 +9653,7 @@
           "owner"
         ],
         "title": "MemberView",
-        "description": "A member, by alias. Only admins see addresses."
+        "description": "A member, by alias. Admins see the address of a member who agreed to it."
       },
       "Names": {
         "properties": {
@@ -9776,6 +9834,136 @@
         ],
         "title": "OpenedDocument",
         "description": "The sealed document, with everything that its encryption authenticates."
+      },
+      "OwnEntry": {
+        "properties": {
+          "distance_name": {
+            "type": "string",
+            "maxLength": 120,
+            "title": "Distance Name",
+            "default": ""
+          },
+          "distance_km": {
+            "type": "number",
+            "maximum": 1000.0,
+            "exclusiveMinimum": 0.0,
+            "title": "Distance Km"
+          },
+          "elevation_gain_m": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 30000.0,
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Elevation Gain M"
+          },
+          "outcome": {
+            "type": "string",
+            "enum": [
+              "finished",
+              "dnf",
+              "dns"
+            ],
+            "title": "Outcome",
+            "default": "finished"
+          },
+          "seconds": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 1000000.0,
+                "minimum": 60.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Seconds"
+          },
+          "overall_rank": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 200000.0,
+                "minimum": 1.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Overall Rank"
+          },
+          "gender_rank": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 200000.0,
+                "minimum": 1.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Gender Rank"
+          },
+          "category_rank": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 200000.0,
+                "minimum": 1.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Category Rank"
+          },
+          "category": {
+            "type": "string",
+            "maxLength": 40,
+            "title": "Category",
+            "default": ""
+          },
+          "finishers": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 200000.0,
+                "minimum": 1.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Finishers"
+          },
+          "link": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 500,
+                "pattern": "^https://([A-Za-z0-9-]+\\.)+[A-Za-z]{2,}(:\\d{1,5})?([/?#][^\\s\\p{C}<>\\\"\\\\]*)?$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Link"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "distance_km"
+        ],
+        "title": "OwnEntry",
+        "description": "The own result, with an optional page about it. Leaving the page out removes it."
       },
       "PasswordChange": {
         "properties": {
@@ -11280,9 +11468,16 @@
             "title": "Email"
           },
           "alias": {
-            "type": "string",
-            "maxLength": 120,
-            "pattern": "^[^\\s\\p{C}]([^\\p{C}]*[^\\s\\p{C}])?$",
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 120,
+                "pattern": "^[^\\s\\p{C}]([^\\p{C}]*[^\\s\\p{C}])?$"
+              },
+              {
+                "type": "null"
+              }
+            ],
             "title": "Alias"
           },
           "password": {
@@ -11296,11 +11491,10 @@
         "type": "object",
         "required": [
           "email",
-          "alias",
           "password"
         ],
         "title": "Registration",
-        "description": "A new account."
+        "description": "A new account. Without an alias it gets a neutral label, such as \"Atleta 48213\"."
       },
       "Reputation": {
         "properties": {
@@ -11445,6 +11639,17 @@
             ],
             "title": "Finishers"
           },
+          "link": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Link"
+          },
           "confirmed": {
             "type": "boolean",
             "title": "Confirmed"
@@ -11466,6 +11671,7 @@
           "category_rank",
           "category",
           "finishers",
+          "link",
           "confirmed"
         ],
         "title": "ResultView",

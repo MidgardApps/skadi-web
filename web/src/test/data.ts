@@ -22,6 +22,7 @@ export function me(role: "admin" | "athlete" = "athlete"): Schemas["Me"] {
     id: ids.ana,
     email: "ana@example.org",
     alias: "Ana",
+    alias_chosen: true,
     csrf_token: "token",
     teams: [{ id: ids.team, name: "Lebres", role }],
   };
@@ -30,6 +31,11 @@ export function me(role: "admin" | "athlete" = "athlete"): Schemas["Me"] {
 export const consent: Schemas["Consent"] = {
   version: 1,
   text: "A equipa vê o teu nome e a tua fotografia.",
+};
+
+export const address: Schemas["AddressView"] = {
+  shown: false,
+  consent: { version: 1, text: "Só os administradores veem o teu e-mail." },
 };
 
 /** Build a past or future moment. */

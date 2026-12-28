@@ -5,7 +5,7 @@ import { fireEvent, screen } from "@testing-library/react";
 import { toBase64 } from "../../crypto/bytes.ts";
 import { fill, open, press, Reply, section, see, settle, type Routes } from "../../test/app.tsx";
 import { fakeCanvas, PICTURE } from "../../test/canvas.ts";
-import { ids, inDays, me, team, teamPath } from "../../test/data.ts";
+import { address, ids, inDays, me, team, teamPath } from "../../test/data.ts";
 
 const T = `/teams/${ids.team}`;
 const PAGE = `${teamPath}/membros`;
@@ -80,6 +80,36 @@ test("a picture that the browser cannot read is not sent", async () => {
   await press("Mostrar à equipa", box);
   await see(/Não foi possível ler esta imagem/);
   assert.deepEqual(app.sent(`PUT ${T}/profiles/me`), []);
+});
+
+test("the address starts hidden, and a member shows and hides it", async () => {
+  const where = `${T}/profiles/me/address`;
+  let shown = false;
+  const app = await open(
+    PAGE,
+    routes({
+      [`GET ${where}`]: () => ({ ...address, shown }),
+      [`PUT ${where}`]: () => {
+        shown = true;
+      },
+      [`DELETE ${where}`]: () => {
+        shown = false;
+      },
+    }),
+  );
+  const box = section("O meu e-mail");
+  await see("Só os administradores veem o teu e-mail.");
+  assert.equal(
+    screen.getByLabelText<HTMLInputElement>("Li e aceito mostrar o e-mail").required,
+    true,
+  );
+  fill({ "Li e aceito mostrar o e-mail": true }, box);
+  fireEvent.submit(box.querySelector("form")!);
+  await see("Os administradores veem o teu e-mail.");
+  assert.deepEqual(app.sent(`PUT ${where}`), [{ consent_version: 1 }]);
+  await press("Esconder o e-mail", box);
+  await see("Só os administradores veem o teu e-mail.");
+  assert.equal(app.sent(`DELETE ${where}`).length, 1);
 });
 
 const asAdmin = (owner: boolean, change: Routes = {}) =>

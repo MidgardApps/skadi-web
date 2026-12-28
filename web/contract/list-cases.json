@@ -29,6 +29,14 @@
     ["3-M40", "9-A99"],
     ["12.º", "99.a"]
   ],
+  "codes": [
+    { "cells": ["M40", "M40", "F35 Clube", "F35"], "codes": ["F35", "M40"] },
+    { "cells": ["F12", "F12", "ACB21", "ACB21"], "codes": [] },
+    { "cells": ["M40", "F40"], "codes": [] },
+    { "cells": ["M40 M40", ""], "codes": [] },
+    { "cells": ["SEN", "SEN", "DNF", "DNF", "RITA", "RITA"], "codes": ["DNF", "SEN"] },
+    { "cells": ["VET45", "VET45", "M99", "M99", "M23", "M23"], "codes": ["M23", "VET45"] }
+  ],
   "certain": [
     { "names": ["Rita Lobo"], "bib": "", "lines": [["Rita Lobo", "7"], ["Eva Lobo", "8"]], "line": 0, "certain": true },
     { "names": ["Rita Lobo"], "bib": "", "lines": [["Rita Lobo", "7"], ["Rita Lobo", "8"]], "line": 0, "certain": false },

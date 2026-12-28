@@ -15,7 +15,9 @@ You need Docker. The Compose file of
 
 The image of this repository serves the files on port 8080 and passes `/api/` to `http://api:8000`.
 Mount another `api-upstream.conf` over `/etc/nginx/api-upstream.conf` to change that address.
-The server adds the address of its caller to `X-Forwarded-For`. Name that
+In production no port of it is open: the tunnel of skadi-api reaches it, for example at
+`https://skadi.midgardapps.com`. It runs as a user without rights on a read-only file system, and writes only to
+`/tmp`, which is memory. The server adds the address of its caller to `X-Forwarded-For`. Name that
 address, and the one of an HTTPS proxy in front, in `TRUSTED_PROXY_NETWORKS` of the API, or all people
 share one limit for sign-in attempts.
 Outside `localhost`, browsers allow encryption and installation only over HTTPS.
@@ -32,7 +34,7 @@ cd .. && sh scripts/check-ci-local.sh   # every gate and the browser tests, befo
 `web/api.lock` names the release of the API that this version needs. `npm run contract -- check --release` compares the files with it, and needs `gh`. To move to another one:
 
 ```sh
-cd web && npm run contract -- update v1.7.1 && npm run generate:api
+cd web && npm run contract -- update v1.8.0 && npm run generate:api
 ```
 
 The backlog is [docs/issues.yml](docs/issues.yml), and the notes for the next contributor are in
@@ -54,4 +56,15 @@ map loads only after the reader presses "Mostrar mapa".
 
 ## License
 
-GPL-3.0-only. See [LICENSE](LICENSE).
+Copyright (C) 2026 Nuno Monteiro (MidgardApps)
+
+This program is free software: you can redistribute it and/or modify it under the terms of the GNU Affero General
+Public License as published by the Free Software Foundation, version 3 of the License. It is distributed in the
+hope that it will be useful, but WITHOUT ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or
+FITNESS FOR A PARTICULAR PURPOSE. See the [GNU Affero General Public License](LICENSE) for more details.
+
+Whoever runs a changed version for other people must offer them its source code (section 13). The link at the
+bottom of every page does that. Change it in `web/src/source.ts` when you run your own version. Versions up to
+1.7.0 were published under GPL-3.0-only and keep that licence.
+
+SPDX-License-Identifier: AGPL-3.0-only

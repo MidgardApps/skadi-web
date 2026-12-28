@@ -57,14 +57,14 @@ export function QuestionAlert() {
 
 /** The first page: the only team, a list of teams, or a form to create one. */
 export function Home() {
-  const { teams, alias } = useMe();
+  const { teams, alias, alias_chosen } = useMe();
   // Only on arrival: who creates a first team here goes to its members instead.
   const [only] = useState(() => (teams.length === 1 ? teams[0] : undefined));
   if (only) {
     return <Navigate to={`/equipas/${only.id}`} replace />;
   }
   return (
-    <Page title={`Olá, ${alias}`} width="narrow">
+    <Page title={alias_chosen ? `Olá, ${alias}` : "Olá"} width="narrow">
       <ExpiryAlert />
       <QuestionAlert />
       {teams.length > 0 ? (

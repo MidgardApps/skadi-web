@@ -25,6 +25,9 @@ Living snapshot for the next agent. The backlog is [issues.yml](issues.yml). Gua
 | `SKW-016` Lists without known titles | Done in 1.5.0. `web/src/listLayout.ts` masks and asks, `web/src/resultList.ts` reads. `web/contract/list-cases.json` is shared with the API |
 | `SKW-017` League | Done in 1.6.0. `web/src/league/` reads a file on the main thread, which takes half a second for the largest one. `web/src/ui/league/` `web/src/league/elements.ts` reads GPX and TCX without `DOMParser`, which CodeQL refuses for the text of a file. |
 | `SKW-018` Circuits and refunds | Done in 1.7.0. `web/src/crypto/refund.ts` (protocol 1.2), `web/src/vault/refund.ts`, `web/src/ui/refunds/`, `web/src/ui/circuits/`. `web/src/ui/vault/Trust.tsx` asks about the key of a team for shares and refunds |
+| `SKW-020` Optional name, address by choice | Done in 1.8.0. `aliasOf` in `web/src/ui/account/SignUp.tsx`, `web/src/ui/team/OwnAddress.tsx`, `web/e2e/address.spec.ts` |
+| `SKW-021` Fixes of the wave 10 review | Done in 1.8.0. `web/src/listLayout.ts` (`codesOf`), the mutation groups `league` and `refund`, and image checks in the local gate |
+| `SKW-022` AGPL, source link, and result link | Done in 1.8.0. `web/src/source.ts`, `web/src/ui/layout/Footer.tsx`, `Proof` in `web/src/ui/results/ResultsPage.tsx` |
 
 ## Commands / CI
 
@@ -77,14 +80,18 @@ Pinned reusable workflows: `commondevops` v6.33.0, `containerdevops` 6.27.0, `no
 - The Content-Security-Policy forbids blob workers, so the spreadsheet packages are imported from
   their `universal` and `universal-single-thread` entries.
 - nginx does not know `.mjs`. Without the rule in `web/nginx.conf`, reading a PDF fails.
-- No hosted job runs Gitleaks. The local gate runs it from the root with `.gitleaks.toml`.
+- The hosted job `secrets-sast` scans for secrets, and the local gate runs Gitleaks from the root with `.gitleaks.toml`.
+- `package-lock.json` still says GPL-3.0-only for this app. The licence gate of a release matches every package, so
+  AGPL-3.0-only there would fail it. `npm install` writes the new value: put the old line back.
+  `scripts/check-licenses.sh` finds it.
 - The Playwright image in `scripts/e2e.sh` must have the version of `@playwright/test`.
 - BuildKit of Docker 28, which CI uses, gives a folder made by `COPY --chmod` the mode 0755. So the
   Dockerfile copies the folder above `/tmp`.
 - nginx appends to `X-Forwarded-For`. The API reads it from the right and skips only `TRUSTED_PROXY_NETWORKS`.
-- The mutation score runs from `mutation-node.yml` every Sunday as six `node-mutation` jobs (1.11.0): crypto, vault
-  (content, log, and share), trust (the other files of `src/vault` but `passkey.ts`), fields, tables (tables, resultList, listLayout, and names), and rules (pricing, ranking, and
-  enrollments). The command runner of Stryker has no per-test coverage, so every mutant runs the whole test command.
+- The mutation score runs from `mutation-node.yml` every Sunday as eight `node-mutation` jobs (1.11.0): crypto, vault
+  (content, log, and share), trust (the other files of `src/vault` but `passkey.ts`), fields, tables (tables, resultList, listLayout, and names), rules (pricing, ranking, and
+  enrollments), league (`src/league`), and refund (`crypto/refund.ts`, `vault/refund.ts`, and `iban.ts`).
+  `web/src/mutation.test.ts` fails when a file is in no group. The command runner of Stryker has no per-test coverage, so every mutant runs the whole test command.
   Each job runs `npm run mutation:<group>`, which mutates that group and runs only `test:mutation:<group>`, the tests
   that reach it, and each group meets the floor of the pinned node profile on its own. Stryker counts a timeout as
   killed, so read the `# timeout` column: on 2026-12-23 the hosted vault job at concurrency 4 timed out 128 of 137
@@ -107,9 +114,7 @@ Pinned reusable workflows: `commondevops` v6.33.0, `containerdevops` 6.27.0, `no
 
 ## Suggested next work
 
-- `SKW-020`: an optional nickname, and an address that a member shows by choice. It needs SKA-024 of skadi-api, and
-  both come before the first tester.
-- `SKW-012`: after the merge, read a Dependabot run, and close the epic when it cloned the submodules.
+- The move of the repository to MidgardApps, then 1.8.1 with the new links and image name.
 - `SKW-019-T2`: move to a newer TypeScript when `openapi-typescript` and `typescript-eslint` accept it. Then
   remove its entry under `ignore` in `.github/dependabot.yml` and the deviation SC-DEP-003 (review 2027-06-30).
 - Move to a newer LTS of Node in one step: the gates, `web/Dockerfile`, `docker-compose.e2e.yml`, the
@@ -123,4 +128,6 @@ Pinned reusable workflows: `commondevops` v6.33.0, `containerdevops` 6.27.0, `no
 - #49 (after 1.1.0) overrides minimatch under Stryker for two advisories; no release, dev-only.
 - 1.0.1 moves to Vite 8, ESLint 10, React Router 8, jsdom 31, and knip 6.
 
-*Last updated: 2026-12-28 — SKW-020 is next, after SKA-024 of skadi-api.*
+- Wave 11 (1.8.0 on 2026-12-28): SKW-020 to SKW-022, with skadi-api 1.8.0.
+
+*Last updated: 2026-12-28 — next is the move to MidgardApps.*

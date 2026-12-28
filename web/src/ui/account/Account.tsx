@@ -13,7 +13,7 @@ import { Failure, Loaded, Message } from "../parts/States.tsx";
 import { useMe } from "../session.tsx";
 import { useVault } from "../vault/VaultProvider.tsx";
 import { useLogout, useSignedOut } from "./signOut.ts";
-import { Alias, NewPassword } from "./SignUp.tsx";
+import { Alias, aliasOf, NewPassword } from "./SignUp.tsx";
 
 /**
  * Lock the vault and drop every answer that was read, which a sign-out and a deleted account both need.
@@ -68,12 +68,15 @@ export function Account() {
 
 function Profile() {
   const { api } = useServices();
-  const { alias } = useMe();
+  const { alias, alias_chosen } = useMe();
   const rename = useAction((form: FormData) =>
-    ask(api.PATCH("/api/v1/auth/me", { body: { alias: value(form, "alias") } })),
+    ask(api.PATCH("/api/v1/auth/me", { body: { alias: aliasOf(form) } })),
   );
   return (
-    <Section title="Nome">
+    <Section
+      title="Nome"
+      intro={alias_chosen ? undefined : `Não escolheste um nome. Os outros veem-te como ${alias}.`}
+    >
       <Form
         onSubmit={rename.act}
         submit="Guardar nome"
@@ -81,7 +84,7 @@ function Profile() {
         error={rename.error}
         look="quiet"
       >
-        <Alias initial={alias} />
+        <Alias initial={alias_chosen ? alias : ""} />
       </Form>
     </Section>
   );

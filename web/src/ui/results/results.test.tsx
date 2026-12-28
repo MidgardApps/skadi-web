@@ -26,6 +26,7 @@ const result: Schemas["ResultView"] = {
   category_rank: 1,
   category: "F35",
   finishers: 200,
+  link: null,
   confirmed: true,
 };
 const rui: Schemas["ResultView"] = {
@@ -101,7 +102,7 @@ test("an athlete writes down the own result", async () => {
   await press("Guardar resultado", box);
   fill({ "Como correu": "dnf" }, box);
   await press("Guardar resultado", box);
-  const sent = app.sent(save) as Schemas["Entry"][];
+  const sent = app.sent(save) as Schemas["OwnEntry"][];
   assert.deepEqual(sent[0], {
     distance_name: "Longo",
     distance_km: 30,
@@ -113,6 +114,7 @@ test("an athlete writes down the own result", async () => {
     category_rank: 1,
     category: "",
     finishers: null,
+    link: null,
   });
   assert.deepEqual(
     [sent[1]!.outcome, sent[1]!.seconds, sent[1]!.overall_rank],
@@ -133,7 +135,7 @@ test("a race without distances asks for the length", async () => {
   await see("Ainda não há resultados");
   fill({ "Distância (km)": "10.5", Tempo: "50:00" });
   await press("Guardar resultado");
-  const [sent] = app.sent(save) as [Schemas["Entry"]];
+  const [sent] = app.sent(save) as [Schemas["OwnEntry"]];
   assert.deepEqual([sent.distance_km, sent.elevation_gain_m, sent.seconds], [10.5, null, 3000]);
 });
 
@@ -234,4 +236,31 @@ test("a list without known titles asks with masked columns, and works without an
   fill({ "Ou cola aqui a tabela": list });
   await press("Ler tabela");
   await see("A lista tem 2 linhas com resultado.");
+});
+
+test("the athlete links the own result, and the team sees which site it opens", async () => {
+  const save = `PUT ${R}/me`;
+  const link = "https://resultados.example.org/prova/7?dorsal=11";
+  const bad = { ...rui, confirmed: true, link: "javascript:alert(1)" };
+  const app = await open(
+    PAGE,
+    routes({ "GET /auth/me": me(), [`GET ${R}`]: [{ ...result, link }, bad], [save]: result }),
+  );
+  const shown = await screen.findByRole("link", { name: /Resultado de Ana em/ });
+  assert.equal(shown.textContent, "resultados.example.org");
+  assert.deepEqual(
+    ["href", "target", "rel"].map((name) => shown.getAttribute(name)),
+    [link, "_blank", "noopener noreferrer"],
+  );
+  assert.equal(screen.queryByRole("link", { name: /Resultado de Rui em/ }), null);
+  const field = screen.getByLabelText<HTMLInputElement>("Ligação para o resultado (opcional)");
+  assert.deepEqual([field.value, field.type, field.pattern], [link, "url", "https://.+"]);
+  const box = section("Corrigir o meu resultado");
+  await press("Guardar resultado", box);
+  fill({ "Ligação para o resultado": "" }, box);
+  await press("Guardar resultado", box);
+  assert.deepEqual(
+    (app.sent(save) as Schemas["OwnEntry"][]).map((entry) => entry.link),
+    [link, null],
+  );
 });

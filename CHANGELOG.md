@@ -5,6 +5,27 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.8.0] - 2026-12-28
+
+### Added
+
+- The name is optional at sign-up, in an invitation, and in the account. Without one, others see a neutral label.
+- A member shows the e-mail to the admins of a team, or hides it again, next to the name and the photo.
+- An athlete can link the own result to a page. The team sees the name of the site before opening it.
+- Every page links the source code, also before the login.
+
+### Changed
+
+- The licence is AGPL-3.0-only. Published versions keep GPL-3.0-only.
+- It needs skadi-api 1.8.0.
+- Vite 8.4.5 and read-excel-file 9.3.31.
+
+### Fixed
+
+- Only known age groups that appear in two rows or more leave the browser when a list has no known titles, so a
+  bib or a club does not.
+- The server no longer tells the API that the visitor uses `http`.
+
 ## [1.7.0] - 2026-12-28
 
 ### Added

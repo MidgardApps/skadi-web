@@ -7,7 +7,7 @@ import { MemoryRouter, useLocation, useNavigate } from "react-router";
 import { createApi } from "../api/client.ts";
 import { App } from "../ui/App.tsx";
 import { newClient } from "../ui/context.tsx";
-import { consent, ids, me } from "./data.ts";
+import { address, consent, ids, me } from "./data.ts";
 
 interface Call {
   /** Method and path without the version, such as `GET /teams/1`. */
@@ -39,6 +39,7 @@ const DEFAULTS: Routes = {
   [`GET /teams/${ids.team}/sections`]: [],
   [`GET /teams/${ids.team}/profiles`]: [],
   [`GET /teams/${ids.team}/profiles/consent`]: consent,
+  [`GET /teams/${ids.team}/profiles/me/address`]: address,
 };
 
 /** Build a fetch function that answers from a table. */

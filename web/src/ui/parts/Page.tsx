@@ -25,7 +25,7 @@ export function Page({ title, intro, back, actions, width = "normal", children }
     <main
       id="content"
       tabIndex={-1}
-      className={`mx-auto w-full ${WIDTHS[width]} space-y-5 px-4 pt-5 pb-28 outline-none md:pb-12`}
+      className={`mx-auto w-full ${WIDTHS[width]} space-y-5 px-4 pt-5 pb-8 outline-none`}
     >
       {back ? (
         <Link to={back.to} className={buttonClass("link")}>

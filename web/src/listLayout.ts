@@ -26,7 +26,9 @@ const HEAD_ROWS = 30;
 const MOST = 0.8;
 // Sexes, age groups, and those who did not finish.
 const KNOWN_CODES = new Set("M F H D SEN JUN JUV VET DNF DNS DSQ DQ".split(" "));
-const CODE = /^[A-Z]{1,5}\d{2}$/;
+// A bib such as F12 and a club such as ACB21 look like an age group and are not one.
+const AGE_GROUP =
+  /^(?:[MFHDUV]|VM|VF|SM|SF|MV|FV|VET[MF]?|SEN|MAST|SUB)(?:1[4-9]|2[0-3]|[2-9][05])$/;
 
 function hidden(letter: string): string {
   if (/\p{L}/u.test(letter)) {
@@ -46,15 +48,26 @@ function titleOf(text: string): string {
   return /\d{4}/.test(text) ? "" : text.slice(0, WIDTH).trim();
 }
 
+/** Find the known codes that are in two rows or more. One row alone could be somebody. */
+function codesOf(values: readonly string[]): string[] {
+  const rows = new Map<string, number>();
+  for (const word of values.flatMap((value) => [...new Set(value.trim().split(/\s+/))])) {
+    rows.set(word, (rows.get(word) ?? 0) + 1);
+  }
+  return [...rows]
+    .filter(([word, count]) => count > 1 && (KNOWN_CODES.has(word) || AGE_GROUP.test(word)))
+    .map(([word]) => word)
+    .sort()
+    .slice(0, CODES);
+}
+
 function maskColumn(title: string, values: readonly string[]): MaskedColumn {
   const filled = values.filter((value) => value.trim());
-  const words = new Set(filled.flatMap((value) => value.split(/\s+/)));
-  const codes = [...words].filter((word) => KNOWN_CODES.has(word) || CODE.test(word));
   return {
     header: titleOf(title),
     hint: "",
     shapes: [...new Set(filled.map(shape))].slice(0, SHAPES),
-    codes: codes.sort().slice(0, CODES),
+    codes: codesOf(filled),
   };
 }
 
