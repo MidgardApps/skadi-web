@@ -18,6 +18,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - The licence is AGPL-3.0-only. Published versions keep GPL-3.0-only.
 - It needs skadi-api 1.8.0.
+- Vite 8.4.5 and read-excel-file 9.3.31.
 
 ### Fixed
 

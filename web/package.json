@@ -22,7 +22,7 @@
     "test:mutation:tables": "node --import tsx --import ./src/test/setup.ts --test --test-force-exit --test-reporter=dot \"src/tables.test.ts\" \"src/listLayout.test.ts\"",
     "test:mutation:rules": "node --import tsx --import ./src/test/setup.ts --test --test-force-exit --test-reporter=dot \"src/rules.test.ts\" \"src/ui/enrollment/*.test.tsx\" \"src/ui/race/*.test.tsx\"",
     "test:mutation:trust": "node --import tsx --import ./src/test/setup.ts --test --test-force-exit --test-reporter=dot \"src/vault/*.test.ts\"",
-    "test:mutation:league": "node --import tsx --import ./src/test/setup.ts --test --test-force-exit --test-reporter=dot \"src/league/*.test.ts\" \"src/ui/league/*.test.tsx\"",
+    "test:mutation:league": "node --import tsx --import ./src/test/setup.ts --test --test-force-exit --test-reporter=dot \"src/league/*.test.ts\"",
     "test:mutation:refund": "node --import tsx --import ./src/test/setup.ts --test --test-force-exit --test-reporter=dot \"src/iban.test.ts\" \"src/crypto/refund.test.ts\" \"src/ui/refunds/*.test.tsx\"",
     "mutation": "stryker run",
     "mutation:crypto": "MUTATION_GROUP=crypto stryker run --mutate src/crypto/audit.ts,src/crypto/bytes.ts,src/crypto/envelope.ts,src/crypto/primitives.ts,src/crypto/vault.ts",

@@ -115,7 +115,6 @@ Pinned reusable workflows: `commondevops` v6.33.0, `containerdevops` 6.27.0, `no
 ## Suggested next work
 
 - The move of the repository to MidgardApps, then 1.8.1 with the new links and image name.
-- `SKW-012`: after the merge, read a Dependabot run, and close the epic when it cloned the submodules.
 - `SKW-019-T2`: move to a newer TypeScript when `openapi-typescript` and `typescript-eslint` accept it. Then
   remove its entry under `ignore` in `.github/dependabot.yml` and the deviation SC-DEP-003 (review 2027-06-30).
 - Move to a newer LTS of Node in one step: the gates, `web/Dockerfile`, `docker-compose.e2e.yml`, the
