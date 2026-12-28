@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "skadi-api",
-    "version": "1.6.0"
+    "version": "1.7.0"
   },
   "paths": {
     "/api/v1/health": {
@@ -5295,6 +5295,569 @@
         }
       }
     },
+    "/api/v1/teams/{team_id}/circuits": {
+      "get": {
+        "tags": [
+          "circuits"
+        ],
+        "summary": "Circuits",
+        "description": "List the circuits with a race that the team chose or ran.",
+        "operationId": "circuits_api_v1_teams__team_id__circuits_get",
+        "parameters": [
+          {
+            "name": "team_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Team Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/CircuitView"
+                  },
+                  "title": "Response Circuits Api V1 Teams  Team Id  Circuits Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/teams/{team_id}/circuits/results": {
+      "get": {
+        "tags": [
+          "circuits"
+        ],
+        "summary": "Circuit Results",
+        "description": "Return the races of a circuit in a year, and how the athletes did.",
+        "operationId": "circuit_results_api_v1_teams__team_id__circuits_results_get",
+        "parameters": [
+          {
+            "name": "team_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Team Id"
+            }
+          },
+          {
+            "name": "name",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "maxLength": 120,
+              "title": "Name"
+            }
+          },
+          {
+            "name": "year",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "maximum": 2100,
+              "minimum": 2000,
+              "title": "Year"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CircuitSeason"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/teams/{team_id}/races/{race_id}/circuits": {
+      "get": {
+        "tags": [
+          "circuits"
+        ],
+        "summary": "Race Circuits",
+        "description": "Return the circuits of a race.",
+        "operationId": "race_circuits_api_v1_teams__team_id__races__race_id__circuits_get",
+        "parameters": [
+          {
+            "name": "race_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Race Id"
+            }
+          },
+          {
+            "name": "team_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Team Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RaceCircuits"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "circuits"
+        ],
+        "summary": "Set Race Circuits",
+        "description": "Say which circuits a race counts for. The ones of the calendar stay.",
+        "operationId": "set_race_circuits_api_v1_teams__team_id__races__race_id__circuits_put",
+        "parameters": [
+          {
+            "name": "race_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Race Id"
+            }
+          },
+          {
+            "name": "team_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Team Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CircuitNames"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RaceCircuits"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/me/refunds": {
+      "get": {
+        "tags": [
+          "refunds"
+        ],
+        "summary": "Own Refunds",
+        "description": "List the own requests in every team.",
+        "operationId": "own_refunds_api_v1_me_refunds_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/RefundView"
+                  },
+                  "type": "array",
+                  "title": "Response Own Refunds Api V1 Me Refunds Get"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "refunds"
+        ],
+        "summary": "Ask Refund",
+        "description": "Ask the team for money back. Only its admins can open the account number.",
+        "operationId": "ask_refund_api_v1_me_refunds_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RefundBody"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RefundView"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/me/refunds/{refund_id}/document": {
+      "put": {
+        "tags": [
+          "refunds"
+        ],
+        "summary": "Send Document",
+        "description": "Send the document again, such as after the key of the team changed.",
+        "operationId": "send_document_api_v1_me_refunds__refund_id__document_put",
+        "parameters": [
+          {
+            "name": "refund_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Refund Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DocumentBody"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RefundView"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/me/refunds/{refund_id}": {
+      "delete": {
+        "tags": [
+          "refunds"
+        ],
+        "summary": "Take Back",
+        "description": "Take an open request back, with its document.",
+        "operationId": "take_back_api_v1_me_refunds__refund_id__delete",
+        "parameters": [
+          {
+            "name": "refund_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Refund Id"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/teams/{team_id}/refunds": {
+      "get": {
+        "tags": [
+          "refunds"
+        ],
+        "summary": "Refunds",
+        "description": "List the open requests, and the ones that were closed in a year.",
+        "operationId": "refunds_api_v1_teams__team_id__refunds_get",
+        "parameters": [
+          {
+            "name": "team_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Team Id"
+            }
+          },
+          {
+            "name": "year",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "maximum": 2100,
+              "minimum": 2000,
+              "title": "Year"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/RefundView"
+                  },
+                  "title": "Response Refunds Api V1 Teams  Team Id  Refunds Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/teams/{team_id}/refunds/{refund_id}/open": {
+      "post": {
+        "tags": [
+          "refunds"
+        ],
+        "summary": "Open Document",
+        "description": "Send the sealed document to an admin. The log of the athlete says who got it.",
+        "operationId": "open_document_api_v1_teams__team_id__refunds__refund_id__open_post",
+        "parameters": [
+          {
+            "name": "refund_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Refund Id"
+            }
+          },
+          {
+            "name": "team_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Team Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OpenedDocument"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/teams/{team_id}/refunds/{refund_id}/state": {
+      "put": {
+        "tags": [
+          "refunds"
+        ],
+        "summary": "Decide Refund",
+        "description": "Approve, pay, or refuse a request, and tell the athlete.",
+        "operationId": "decide_refund_api_v1_teams__team_id__refunds__refund_id__state_put",
+        "parameters": [
+          {
+            "name": "refund_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Refund Id"
+            }
+          },
+          {
+            "name": "team_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Team Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Decision"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RefundView"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/me/vault": {
       "get": {
         "tags": [
@@ -6524,6 +7087,128 @@
         "title": "Chosen",
         "description": "Some enrollments."
       },
+      "CircuitAthlete": {
+        "properties": {
+          "user_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "User Id"
+          },
+          "alias": {
+            "type": "string",
+            "title": "Alias"
+          },
+          "results": {
+            "items": {
+              "$ref": "#/components/schemas/ResultView"
+            },
+            "type": "array",
+            "title": "Results"
+          }
+        },
+        "type": "object",
+        "required": [
+          "user_id",
+          "alias",
+          "results"
+        ],
+        "title": "CircuitAthlete",
+        "description": "The confirmed results of one athlete in the circuit."
+      },
+      "CircuitNames": {
+        "properties": {
+          "names": {
+            "items": {
+              "type": "string",
+              "maxLength": 120,
+              "pattern": "^[^\\s\\p{C}]([^\\p{C}]*[^\\s\\p{C}])?$"
+            },
+            "type": "array",
+            "maxItems": 6,
+            "title": "Names"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "names"
+        ],
+        "title": "CircuitNames",
+        "description": "Every circuit that the team gives a race, in place of the ones before."
+      },
+      "CircuitRace": {
+        "properties": {
+          "race_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Race Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "day": {
+            "type": "string",
+            "format": "date",
+            "title": "Day"
+          }
+        },
+        "type": "object",
+        "required": [
+          "race_id",
+          "name",
+          "day"
+        ],
+        "title": "CircuitRace",
+        "description": "A race that counts for the circuit."
+      },
+      "CircuitSeason": {
+        "properties": {
+          "races": {
+            "items": {
+              "$ref": "#/components/schemas/CircuitRace"
+            },
+            "type": "array",
+            "title": "Races"
+          },
+          "athletes": {
+            "items": {
+              "$ref": "#/components/schemas/CircuitAthlete"
+            },
+            "type": "array",
+            "title": "Athletes"
+          }
+        },
+        "type": "object",
+        "required": [
+          "races",
+          "athletes"
+        ],
+        "title": "CircuitSeason",
+        "description": "A circuit in one year. Whoever finished more races comes first. There are no points."
+      },
+      "CircuitView": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "years": {
+            "items": {
+              "type": "integer"
+            },
+            "type": "array",
+            "title": "Years"
+          }
+        },
+        "type": "object",
+        "required": [
+          "name",
+          "years"
+        ],
+        "title": "CircuitView",
+        "description": "A circuit with races of the team."
+      },
       "ColumnRoles": {
         "properties": {
           "name": {
@@ -7138,6 +7823,39 @@
         "title": "CustomRace",
         "description": "A race that the calendar does not have."
       },
+      "Decision": {
+        "properties": {
+          "state": {
+            "type": "string",
+            "enum": [
+              "approved",
+              "paid",
+              "refused"
+            ],
+            "title": "State"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 120,
+                "pattern": "^[^\\s\\p{C}]([^\\p{C}]*[^\\s\\p{C}])?$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "state"
+        ],
+        "title": "Decision",
+        "description": "The next state. A refusal needs a reason, which the athlete reads."
+      },
       "Derivation": {
         "properties": {
           "name": {
@@ -7386,6 +8104,41 @@
         ],
         "title": "Distance",
         "description": "One distance of a race."
+      },
+      "DocumentBody": {
+        "properties": {
+          "team_key_version": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "Team Key Version"
+          },
+          "fields": {
+            "items": {
+              "type": "string",
+              "enum": [
+                "holder",
+                "iban",
+                "receipt"
+              ]
+            },
+            "type": "array",
+            "maxItems": 3,
+            "minItems": 2,
+            "title": "Fields"
+          },
+          "sealed": {
+            "$ref": "#/components/schemas/SealedFile"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "team_key_version",
+          "fields",
+          "sealed"
+        ],
+        "title": "DocumentBody",
+        "description": "The sealed document. The encryption authenticates the names of the fields."
       },
       "Elevation": {
         "properties": {
@@ -7927,6 +8680,13 @@
             },
             "type": "array",
             "title": "Competitions"
+          },
+          "circuits": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Circuits"
           },
           "timing_provider": {
             "anyOf": [
@@ -8968,6 +9728,55 @@
         "title": "NoticeView",
         "description": "One notice in the language of the app."
       },
+      "OpenedDocument": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "team_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Team Id"
+          },
+          "team_key_version": {
+            "type": "integer",
+            "title": "Team Key Version"
+          },
+          "athlete_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Athlete Id"
+          },
+          "amount_cents": {
+            "type": "integer",
+            "title": "Amount Cents"
+          },
+          "fields": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Fields"
+          },
+          "sealed": {
+            "$ref": "#/components/schemas/SealedFile"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "team_id",
+          "team_key_version",
+          "athlete_id",
+          "amount_cents",
+          "fields",
+          "sealed"
+        ],
+        "title": "OpenedDocument",
+        "description": "The sealed document, with everything that its encryption authenticates."
+      },
       "PasswordChange": {
         "properties": {
           "current": {
@@ -9776,6 +10585,31 @@
         "title": "RaceCard",
         "description": "A race in a list. A client filters and sorts the whole list itself."
       },
+      "RaceCircuits": {
+        "properties": {
+          "calendar": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Calendar"
+          },
+          "team": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Team"
+          }
+        },
+        "type": "object",
+        "required": [
+          "calendar",
+          "team"
+        ],
+        "title": "RaceCircuits",
+        "description": "The circuits of a race, by who says so."
+      },
       "RaceRunBody": {
         "properties": {
           "day": {
@@ -10293,6 +11127,150 @@
         "title": "Refresh",
         "description": "The refresh token of a phone."
       },
+      "RefundBody": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "team_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Team Id"
+          },
+          "race_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Race Id"
+          },
+          "athlete_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Athlete Id"
+          },
+          "amount_cents": {
+            "type": "integer",
+            "maximum": 10000000.0,
+            "minimum": 1.0,
+            "title": "Amount Cents"
+          },
+          "document": {
+            "$ref": "#/components/schemas/DocumentBody"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "id",
+          "team_id",
+          "race_id",
+          "athlete_id",
+          "amount_cents",
+          "document"
+        ],
+        "title": "RefundBody",
+        "description": "A new request. The device creates the id, because the encryption authenticates it."
+      },
+      "RefundView": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "team_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Team Id"
+          },
+          "race_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Race Id"
+          },
+          "race_name": {
+            "type": "string",
+            "title": "Race Name"
+          },
+          "user_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "User Id"
+          },
+          "alias": {
+            "type": "string",
+            "title": "Alias"
+          },
+          "amount_cents": {
+            "type": "integer",
+            "title": "Amount Cents"
+          },
+          "state": {
+            "type": "string",
+            "title": "State",
+            "description": "requested, approved, paid, or refused. More can come."
+          },
+          "reason": {
+            "type": "string",
+            "title": "Reason"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          },
+          "closed_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Closed At"
+          },
+          "fields": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Fields"
+          },
+          "document_until": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Document Until"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "team_id",
+          "race_id",
+          "race_name",
+          "user_id",
+          "alias",
+          "amount_cents",
+          "state",
+          "reason",
+          "created_at",
+          "closed_at",
+          "fields",
+          "document_until"
+        ],
+        "title": "RefundView",
+        "description": "A request, without the account number, which only an admin can open."
+      },
       "Registration": {
         "properties": {
           "email": {
@@ -10774,6 +11752,45 @@
         ],
         "title": "Sealed",
         "description": "A message sealed to a public key."
+      },
+      "SealedFile": {
+        "properties": {
+          "version": {
+            "type": "integer",
+            "const": 1,
+            "title": "Version"
+          },
+          "ephemeral_key": {
+            "type": "string",
+            "maxLength": 87,
+            "minLength": 87,
+            "pattern": "^[A-Za-z0-9_-]+$",
+            "title": "Ephemeral Key"
+          },
+          "iv": {
+            "type": "string",
+            "maxLength": 16,
+            "minLength": 16,
+            "pattern": "^[A-Za-z0-9_-]+$",
+            "title": "Iv"
+          },
+          "ciphertext": {
+            "type": "string",
+            "maxLength": 2796224,
+            "pattern": "^[A-Za-z0-9_-]+$",
+            "title": "Ciphertext"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "version",
+          "ephemeral_key",
+          "iv",
+          "ciphertext"
+        ],
+        "title": "SealedFile",
+        "description": "A sealed message with room for a file."
       },
       "SeasonCard": {
         "properties": {

@@ -2,8 +2,9 @@ import assert from "node:assert/strict";
 import test, { afterEach } from "node:test";
 
 import type { Bytes } from "../../crypto/bytes.ts";
+import { plainJpeg, plainWebp } from "../../picture.ts";
 import { fakeCanvas, PICTURE, webp } from "../../test/canvas.ts";
-import { middle, plainJpeg, plainWebp, squarePhoto } from "./photo.ts";
+import { middle, squarePhoto } from "./photo.ts";
 
 let restore = () => undefined as void;
 afterEach(() => restore());

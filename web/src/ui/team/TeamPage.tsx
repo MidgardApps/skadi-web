@@ -52,6 +52,9 @@ function AdminLinks() {
       ) : null}
       {team.admin ? (
         <>
+          <Link to={`${here}/reembolsos`} className={buttonClass("quiet")}>
+            Reembolsos
+          </Link>
           <Link to={`${here}/historico`} className={buttonClass("quiet")}>
             Histórico
           </Link>

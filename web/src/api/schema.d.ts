@@ -1732,6 +1732,194 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/teams/{team_id}/circuits": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Circuits
+         * @description List the circuits with a race that the team chose or ran.
+         */
+        get: operations["circuits_api_v1_teams__team_id__circuits_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/teams/{team_id}/circuits/results": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Circuit Results
+         * @description Return the races of a circuit in a year, and how the athletes did.
+         */
+        get: operations["circuit_results_api_v1_teams__team_id__circuits_results_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/teams/{team_id}/races/{race_id}/circuits": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Race Circuits
+         * @description Return the circuits of a race.
+         */
+        get: operations["race_circuits_api_v1_teams__team_id__races__race_id__circuits_get"];
+        /**
+         * Set Race Circuits
+         * @description Say which circuits a race counts for. The ones of the calendar stay.
+         */
+        put: operations["set_race_circuits_api_v1_teams__team_id__races__race_id__circuits_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/me/refunds": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Own Refunds
+         * @description List the own requests in every team.
+         */
+        get: operations["own_refunds_api_v1_me_refunds_get"];
+        put?: never;
+        /**
+         * Ask Refund
+         * @description Ask the team for money back. Only its admins can open the account number.
+         */
+        post: operations["ask_refund_api_v1_me_refunds_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/me/refunds/{refund_id}/document": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Send Document
+         * @description Send the document again, such as after the key of the team changed.
+         */
+        put: operations["send_document_api_v1_me_refunds__refund_id__document_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/me/refunds/{refund_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /**
+         * Take Back
+         * @description Take an open request back, with its document.
+         */
+        delete: operations["take_back_api_v1_me_refunds__refund_id__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/teams/{team_id}/refunds": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Refunds
+         * @description List the open requests, and the ones that were closed in a year.
+         */
+        get: operations["refunds_api_v1_teams__team_id__refunds_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/teams/{team_id}/refunds/{refund_id}/open": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Open Document
+         * @description Send the sealed document to an admin. The log of the athlete says who got it.
+         */
+        post: operations["open_document_api_v1_teams__team_id__refunds__refund_id__open_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/teams/{team_id}/refunds/{refund_id}/state": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Decide Refund
+         * @description Approve, pay, or refuse a request, and tell the athlete.
+         */
+        put: operations["decide_refund_api_v1_teams__team_id__refunds__refund_id__state_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/me/vault": {
         parameters: {
             query?: never;
@@ -2270,6 +2458,67 @@ export interface components {
             enrollment_ids: string[];
         };
         /**
+         * CircuitAthlete
+         * @description The confirmed results of one athlete in the circuit.
+         */
+        CircuitAthlete: {
+            /**
+             * User Id
+             * Format: uuid
+             */
+            user_id: string;
+            /** Alias */
+            alias: string;
+            /** Results */
+            results: components["schemas"]["ResultView"][];
+        };
+        /**
+         * CircuitNames
+         * @description Every circuit that the team gives a race, in place of the ones before.
+         */
+        CircuitNames: {
+            /** Names */
+            names: string[];
+        };
+        /**
+         * CircuitRace
+         * @description A race that counts for the circuit.
+         */
+        CircuitRace: {
+            /**
+             * Race Id
+             * Format: uuid
+             */
+            race_id: string;
+            /** Name */
+            name: string;
+            /**
+             * Day
+             * Format: date
+             */
+            day: string;
+        };
+        /**
+         * CircuitSeason
+         * @description A circuit in one year. Whoever finished more races comes first. There are no points.
+         */
+        CircuitSeason: {
+            /** Races */
+            races: components["schemas"]["CircuitRace"][];
+            /** Athletes */
+            athletes: components["schemas"]["CircuitAthlete"][];
+        };
+        /**
+         * CircuitView
+         * @description A circuit with races of the team.
+         */
+        CircuitView: {
+            /** Name */
+            name: string;
+            /** Years */
+            years: number[];
+        };
+        /**
          * ColumnRoles
          * @description The number of the column that holds each thing, in the words of sports-scraper.
          */
@@ -2454,6 +2703,19 @@ export interface components {
             phases?: components["schemas"]["CustomPhase"][];
         };
         /**
+         * Decision
+         * @description The next state. A refusal needs a reason, which the athlete reads.
+         */
+        Decision: {
+            /**
+             * State
+             * @enum {string}
+             */
+            state: "approved" | "paid" | "refused";
+            /** Reason */
+            reason?: string | null;
+        };
+        /**
          * Derivation
          * @description How the passphrase becomes a key. Weak parameters are refused.
          */
@@ -2542,6 +2804,17 @@ export interface components {
             course_map_url?: string | null;
             /** Results Url */
             results_url?: string | null;
+        };
+        /**
+         * DocumentBody
+         * @description The sealed document. The encryption authenticates the names of the fields.
+         */
+        DocumentBody: {
+            /** Team Key Version */
+            team_key_version: number;
+            /** Fields */
+            fields: ("holder" | "iban" | "receipt")[];
+            sealed: components["schemas"]["SealedFile"];
         };
         /**
          * Elevation
@@ -2752,6 +3025,8 @@ export interface components {
             certifications?: string[];
             /** Competitions */
             competitions?: string[];
+            /** Circuits */
+            circuits?: string[];
             /** Timing Provider */
             timing_provider?: string | null;
             /** Has Chip Timing */
@@ -3228,6 +3503,34 @@ export interface components {
             read: boolean;
         };
         /**
+         * OpenedDocument
+         * @description The sealed document, with everything that its encryption authenticates.
+         */
+        OpenedDocument: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Team Id
+             * Format: uuid
+             */
+            team_id: string;
+            /** Team Key Version */
+            team_key_version: number;
+            /**
+             * Athlete Id
+             * Format: uuid
+             */
+            athlete_id: string;
+            /** Amount Cents */
+            amount_cents: number;
+            /** Fields */
+            fields: string[];
+            sealed: components["schemas"]["SealedFile"];
+        };
+        /**
          * PasswordChange
          * @description A new password, allowed by the current one.
          */
@@ -3588,6 +3891,16 @@ export interface components {
             price_from_eur: string | null;
         };
         /**
+         * RaceCircuits
+         * @description The circuits of a race, by who says so.
+         */
+        RaceCircuits: {
+            /** Calendar */
+            calendar: string[];
+            /** Team */
+            team: string[];
+        };
+        /**
          * RaceRunBody
          * @description A run in a race that the member signed up for, with its simplified course.
          */
@@ -3770,6 +4083,85 @@ export interface components {
         Refresh: {
             /** Refresh Token */
             refresh_token: string;
+        };
+        /**
+         * RefundBody
+         * @description A new request. The device creates the id, because the encryption authenticates it.
+         */
+        RefundBody: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Team Id
+             * Format: uuid
+             */
+            team_id: string;
+            /**
+             * Race Id
+             * Format: uuid
+             */
+            race_id: string;
+            /**
+             * Athlete Id
+             * Format: uuid
+             */
+            athlete_id: string;
+            /** Amount Cents */
+            amount_cents: number;
+            document: components["schemas"]["DocumentBody"];
+        };
+        /**
+         * RefundView
+         * @description A request, without the account number, which only an admin can open.
+         */
+        RefundView: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Team Id
+             * Format: uuid
+             */
+            team_id: string;
+            /**
+             * Race Id
+             * Format: uuid
+             */
+            race_id: string;
+            /** Race Name */
+            race_name: string;
+            /**
+             * User Id
+             * Format: uuid
+             */
+            user_id: string;
+            /** Alias */
+            alias: string;
+            /** Amount Cents */
+            amount_cents: number;
+            /**
+             * State
+             * @description requested, approved, paid, or refused. More can come.
+             */
+            state: string;
+            /** Reason */
+            reason: string;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Closed At */
+            closed_at: string | null;
+            /** Fields */
+            fields: string[];
+            /** Document Until */
+            document_until: string | null;
         };
         /**
          * Registration
@@ -3965,6 +4357,23 @@ export interface components {
          * @description A message sealed to a public key.
          */
         Sealed: {
+            /**
+             * Version
+             * @constant
+             */
+            version: 1;
+            /** Ephemeral Key */
+            ephemeral_key: string;
+            /** Iv */
+            iv: string;
+            /** Ciphertext */
+            ciphertext: string;
+        };
+        /**
+         * SealedFile
+         * @description A sealed message with room for a file.
+         */
+        SealedFile: {
             /**
              * Version
              * @constant
@@ -8014,6 +8423,357 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["RunView"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    circuits_api_v1_teams__team_id__circuits_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                team_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CircuitView"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    circuit_results_api_v1_teams__team_id__circuits_results_get: {
+        parameters: {
+            query: {
+                name: string;
+                year: number;
+            };
+            header?: never;
+            path: {
+                team_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CircuitSeason"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    race_circuits_api_v1_teams__team_id__races__race_id__circuits_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                race_id: string;
+                team_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RaceCircuits"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    set_race_circuits_api_v1_teams__team_id__races__race_id__circuits_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                race_id: string;
+                team_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CircuitNames"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RaceCircuits"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    own_refunds_api_v1_me_refunds_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RefundView"][];
+                };
+            };
+        };
+    };
+    ask_refund_api_v1_me_refunds_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RefundBody"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RefundView"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    send_document_api_v1_me_refunds__refund_id__document_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                refund_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DocumentBody"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RefundView"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    take_back_api_v1_me_refunds__refund_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                refund_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    refunds_api_v1_teams__team_id__refunds_get: {
+        parameters: {
+            query: {
+                year: number;
+            };
+            header?: never;
+            path: {
+                team_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RefundView"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    open_document_api_v1_teams__team_id__refunds__refund_id__open_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                refund_id: string;
+                team_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OpenedDocument"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    decide_refund_api_v1_teams__team_id__refunds__refund_id__state_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                refund_id: string;
+                team_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Decision"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RefundView"];
                 };
             };
             /** @description Validation Error */

@@ -5,7 +5,19 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [Unreleased]
+## [1.7.0] - 2026-12-28
+
+### Added
+
+- Refunds. An athlete asks the team for the price of a sign-up on the page of the race. The account holder, the
+  IBAN, and a receipt are sealed on the device, and a photo loses its place and camera first. The page
+  "Reembolsos" lets an admin open an account, approve, pay, or refuse with a reason.
+- Circuits. A page shows the races of a circuit in a year with the results of the athletes, and an admin can add
+  circuits of the team to a race.
+
+### Changed
+
+- It needs skadi-api 1.7.0.
 
 ## [1.6.0] - 2026-12-28
 

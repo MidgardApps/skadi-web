@@ -8,6 +8,7 @@ import { ForgotPassword, ResetPassword, Verify } from "./account/MailLinks.tsx";
 import { SignIn } from "./account/SignIn.tsx";
 import { SignUp } from "./account/SignUp.tsx";
 import { ServicesProvider } from "./context.tsx";
+import { CircuitsPage } from "./circuits/CircuitsPage.tsx";
 import { LiveRegions } from "./parts/Live.tsx";
 import { BudgetPage } from "./enrollment/BudgetPage.tsx";
 import { EnrollmentsPage } from "./enrollment/EnrollmentsPage.tsx";
@@ -19,6 +20,7 @@ import { NotFound } from "./layout/NotFound.tsx";
 import { NoticesPage } from "./notices/NoticesPage.tsx";
 import { EditRacePage, NewRacePage } from "./race/CustomRacePage.tsx";
 import { RacePage } from "./race/RacePage.tsx";
+import { RefundsPage } from "./refunds/RefundsPage.tsx";
 import { ResultsPage } from "./results/ResultsPage.tsx";
 import { DiscoverPage } from "./scoring/DiscoverPage.tsx";
 import { ScoringPage } from "./scoring/ScoringPage.tsx";
@@ -73,6 +75,7 @@ export function App({ api, client }: { api: Api; client: QueryClient }) {
                     <Route index element={<SeasonPage />} />
                     <Route path="descobrir" element={<DiscoverPage />} />
                     <Route path="liga" element={<LeaguePage />} />
+                    <Route path="circuitos" element={<CircuitsPage />} />
                     <Route path="estatisticas" element={<StatisticsPage />} />
                     <Route path="membros" element={<TeamPage />} />
                     <Route path="provas/:race" element={<RacePage />} />
@@ -80,6 +83,7 @@ export function App({ api, client }: { api: Api; client: QueryClient }) {
                   </Route>
                   <Route path="/equipas/:team" element={<InTeam admins />}>
                     <Route path="pontuacao" element={<ScoringPage />} />
+                    <Route path="reembolsos" element={<RefundsPage />} />
                     <Route path="historico" element={<HistoryPage />} />
                     <Route path="provas/:race/editar" element={<EditRacePage />} />
                   </Route>

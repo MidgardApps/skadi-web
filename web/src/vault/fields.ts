@@ -60,7 +60,13 @@ export const FIELDS: readonly Field[] = [
   { name: "meal_preference", label: "Refeição", type: "text", help: "Por exemplo, vegetariana." },
 ];
 
-const LABELS = new Map(FIELDS.map((field) => [field.name as string, field.label]));
+const LABELS = new Map([
+  ...FIELDS.map((field) => [field.name as string, field.label] as const),
+  // The document of a refund, which the access log also names.
+  ["holder", "Titular da conta"],
+  ["iban", "IBAN"],
+  ["receipt", "Recibo"],
+]);
 
 /** What a registration form usually asks for. */
 export const USUAL: readonly FieldName[] = [

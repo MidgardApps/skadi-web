@@ -1,0 +1,19 @@
+{
+  "refund": {
+    "id": "0b4d6c1e-7a52-4c3f-9a10-000000000007",
+    "amount_cents": 1850,
+    "fields": [
+      "holder",
+      "iban",
+      "receipt"
+    ],
+    "context": "skadi/refund/1\n0b4d6c1e-7a52-4c3f-9a10-000000000003\n2\n0b4d6c1e-7a52-4c3f-9a10-000000000001\n0b4d6c1e-7a52-4c3f-9a10-000000000007\n1850\nholder,iban,receipt",
+    "plaintext": "{\"fields\":{\"holder\":\"Inês D'Ávila Gonçalves\",\"iban\":\"PT50000201231234567890154\",\"receipt\":\"image/webp,UklGRg\"}}                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              ",
+    "ephemeral_private_key": "MIGHAgEAMBMGByqGSM49AgEGCCqGSM49AwEHBG0wawIBAQQgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAF7tAAWhRANCAAQCsowYdl4N1g8ZYtsSv47cXX3_yt69viVWMdtPVKPkS5xg9ayCSw1qpLVHXq8CtQAL-B1wahPH1g7y11LT8ek7",
+    "sealed": {
+      "version": 1,
+      "iv": "sLGys7S1tre4ubq7",
+      "ciphertext": "kQKpHtYQgdbAztQpkpNoqS5WX9pkVM3GoU33kbnNMuGXL11aEKWly7c6E9YM7UaqAIjnHSWHS6H2DFq46thZ2FJI2eGA4Ahh8dKyRqjRSTHCT168jX6GolWKVGeCHDQw-nuOtArfenZV7I9BreH6Datb7SQdh8Kj_WjfbJlpkgq8c_Z0Gx9W045zgVsrL0SMpXhZKBq04KJoA15HGoGGN4fC-U-MuaPl09iUYT4Ec1vqPWB5Mf2oOj2eERHwETuUqCIoPTpM3tvzeDhgYf7A7WzmNVx0nfjcc0Ss8y2M0lZwHikgLSQhcIUTiTrAcYwrj0_-ugj81T2DjZWBiknbo-qxpGV1YbPJPsLG_xzb3FxhXIpWWJpXNW0ni_1RswOkVABk8m7a7Hvv2-y9qzP_JQGTAndIFh7sSc9e9M3_aeELMZI1D-zdHWYW_tJvc7qNaNnDaoxGB_hjoqZi1i0gtQdUzVNCt2rrc163c3ABajpwBNasaEXsU8DJaWsM4gz3BuJfZvvTQBPvRRlUqPgv1If_0Et1BkxZY8LkB3I5RIxUw1lX8id2PJ51KKplcMJZ--XcuRmsbM-OOiNCJtibVwwAWl8SJIA5bNlH2a2sBKYt_Ne97MPW8MWtvlr0kYAQ4qJ8VmX18UhsIs5gfgOxZT_7u3hBP-I0sV8zUPpmiTNSUnX2uxbxSZHYORcv_nr3BSfdB9tw-NxJt1eeS5Y5oH-w8jIBfVZSvR05kvxiouufhNrFSf4WWJX7qqegqeU5zAePhKU5wKymLGms4mrotayGqnKtOcZUYvC54O4MvWqUAfsqCEt6XrE4yMic4rnCgXCvykpG2Dl0lN9M5VyUSbbdDUrjo7t_937BLHCRsHYKGeqexWf_x4SOWL1gNxbFATvuXzMYA9_FS4ddyxN6xkLrunutuXtwZm5LGD-sM1O6M8cWb2UKIyotLuQvc4BVRhYvgIrr-kkBvDSEhY_DZCbWPb7i_BCrIe1F_NJvDKWf91Od-Lnl_CjhvvciC2edR4xiZJgw5yJ1Amfm5M_W71dsdazopVVa4h9I8XVZ1O1GAf9WBvJiN6Lvtc4DpP-qOBw9SCeYOPdSHsZr8421evP9GrC2-9_52-c8zLrUmE1X-FcEU-6jEB88kmX3n8ccGoOYymEHtIqxmsKcng1oVwsRNp2dyvMp2G0-etzuhwjE69xFVjcF5M_myOtql57VN3SMMXbK1a5Q7eUbfZ7XVweOUzJrbJ1k56U2SrWCUwjUVZaXopFwmhspcKDWYZJ7QAxkjRhJtd63YC1g_2_Jz8A0ZmEjEw69xtQsOZwwF8WZvP8kGnTixUL1ARBtPIxQ_IgVribzNso7mkie0F6OEhBvch7ZYsk8eH3_w_ZzbDg"
+    }
+  }
+}

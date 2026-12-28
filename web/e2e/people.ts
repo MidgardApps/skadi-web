@@ -24,6 +24,7 @@ export const MARKED = {
   emergency: "Hermenegilda 918273645",
   license: "FPA-MARCA-77123",
   meal: "marcador sem lactose",
+  iban: "PT61999902312345678909999",
 } as const;
 
 interface Found {
