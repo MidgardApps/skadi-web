@@ -10,7 +10,29 @@ cd "$ROOT"
 IMAGE=skadi-web:local
 IMAGE_MB="$(python3 scripts/read-threshold.py docs/guardrails/docker/profile.thresholds.yml image_max_size_mb)"
 MAX_BYTES=$((IMAGE_MB * 1024 * 1024))
+REPORTS="$ROOT/.cache/reports"
 NODE_IMAGE=node:24-bookworm-slim@sha256:115c0283a4266dd3efe6c0cd3841738842d8fd66fb8b4fd2eebbaee2ff7d27b8
+
+# Parts that share no file, port, or database run together. Each writes its own log, and
+# finish_parts prints every log in order and fails when one part failed.
+PARTS=""
+start_part() {
+	"$1" >"$REPORTS/$1.log" 2>&1 &
+	PARTS="${PARTS} $1:$!"
+}
+finish_parts() {
+	broken=""
+	for part in $PARTS; do
+		wait "${part##*:}" || broken="${broken} ${part%%:*}"
+		echo "==> ${part%%:*}"
+		cat "$REPORTS/${part%%:*}.log"
+	done
+	PARTS=""
+	if [ -n "$broken" ]; then
+		echo "failed:${broken}" >&2
+		exit 1
+	fi
+}
 
 # The comparisons with the base branch need the current one.
 git fetch --quiet origin main
@@ -36,32 +58,42 @@ sh scripts/check-scaffold-local.sh
 # After the step above, which creates the virtual environment.
 PATH="$ROOT/.cache/scaffold-venv/bin:$PATH" sh .github/scaffold/scripts/check-ci-jobs.sh .
 
-echo "==> ops.yml: docs, policy, pins, scaffold, threshold drift, suppressions"
-# The jobs of the hosted workflow, from the pinned commondevops. The guardrails token is not needed here.
-sh scripts/run-ops-local.sh .github/workflows/ops.yml
-
 echo "==> contract (client-contract: lock and release)"
 python3 .github/scaffold/scripts/contract_lock.py --root . --lock web/api.lock check --release
 
-echo "==> web gates (node-quality)"
-docker run --rm -u "$(id -u):$(id -g)" -e HOME=/tmp -v "$ROOT/web:/src" -w /src "$NODE_IMAGE" sh -ec '
-	npm ci --no-audit --no-fund
-	npm audit --audit-level=high
-	npm run generate:api
-	npm run format:check
-	npm run typecheck
-	npm run lint
-	npm run test:coverage'
-# client-contract: the committed client is the generated one.
-git diff --exit-code -- web/src/api
-echo "skipped: node-quality coverage floors from the pinned profile (the test command enforces 95 itself, and check-threshold-drift compares it), strict_tsconfigs (tsc runs with strict)"
+# docs, policy, pins, scaffold, threshold drift, and suppressions of the hosted workflow, from the pinned
+# commondevops. The guardrails token is not needed here.
+ops_jobs() {
+	sh scripts/run-ops-local.sh .github/workflows/ops.yml
+}
+# node-quality, and client-contract: the committed client is the generated one.
+web_gates() {
+	docker run --rm -u "$(id -u):$(id -g)" -e HOME=/tmp -v "$ROOT/web:/src" -w /src "$NODE_IMAGE" sh -ec '
+		npm ci --no-audit --no-fund
+		npm audit --audit-level=high
+		npm run generate:api
+		npm run format:check
+		npm run typecheck
+		npm run lint
+		npm run test:coverage'
+	git diff --exit-code -- web/src/api
+}
+# web-build, web-scan
+image_gates() {
+	# The id and not the tag, which a gate in another checkout may move.
+	built="$(docker build -q -t "$IMAGE" web)"
+	size="$(docker image inspect "$built" --format '{{.Size}}')"
+	echo "$IMAGE $size bytes (limit $MAX_BYTES)"
+	test "$size" -le "$MAX_BYTES"
+}
 
-echo "==> image (web-build, web-scan)"
-# The id and not the tag, which a gate in another checkout may move.
-built="$(docker build -q -t "$IMAGE" web)"
-size="$(docker image inspect "$built" --format '{{.Size}}')"
-echo "$IMAGE $size bytes (limit $MAX_BYTES)"
-test "$size" -le "$MAX_BYTES"
+echo "==> ops, web, and the image, at the same time"
+mkdir -p "$REPORTS"
+start_part ops_jobs
+start_part web_gates
+start_part image_gates
+finish_parts
+echo "skipped: node-quality coverage floors from the pinned profile (the test command enforces 95 itself, and check-threshold-drift compares it), strict_tsconfigs (tsc runs with strict)"
 echo "skipped: web-lint, web-scan, compose-smoke headers (the hosted containerdevops jobs have no local runner)"
 
 echo "==> browser tests, axe, and the installable app (browser, secret-leak)"
