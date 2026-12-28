@@ -100,3 +100,31 @@ jobs:
       timeout_minutes: 90
     secrets:
       guardrails_token: ${{ secrets.GUARDRAILS_READ_TOKEN }}
+
+  mutation-league:
+    permissions:
+      contents: read
+    uses: pirlruc/nodedevops/.github/workflows/node-mutation.yml@1a9ec968f5df5572ad839592a792e703b1f1d4de # 1.11.0
+    with:
+      devops_ref: 1a9ec968f5df5572ad839592a792e703b1f1d4de
+      working_directory: web
+      node_version: "24"
+      mutation_command: npm run mutation:league
+      concurrency_suffix: league
+      timeout_minutes: 90
+    secrets:
+      guardrails_token: ${{ secrets.GUARDRAILS_READ_TOKEN }}
+
+  mutation-refund:
+    permissions:
+      contents: read
+    uses: pirlruc/nodedevops/.github/workflows/node-mutation.yml@1a9ec968f5df5572ad839592a792e703b1f1d4de # 1.11.0
+    with:
+      devops_ref: 1a9ec968f5df5572ad839592a792e703b1f1d4de
+      working_directory: web
+      node_version: "24"
+      mutation_command: npm run mutation:refund
+      concurrency_suffix: refund
+      timeout_minutes: 90
+    secrets:
+      guardrails_token: ${{ secrets.GUARDRAILS_READ_TOKEN }}

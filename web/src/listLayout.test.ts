@@ -12,6 +12,7 @@ interface Cases {
   likeness: [string, string, number][];
   times: [string, number | null][];
   shapes: [string, string][];
+  codes: { cells: string[]; codes: string[] }[];
   certain: {
     names: string[];
     bib: string;
@@ -72,6 +73,17 @@ test("only the shape of a cell is sent", async () => {
   }
 });
 
+test("only known codes in two rows or more are sent", async () => {
+  for (const { cells, codes } of CASES.codes) {
+    const { ask, asked } = model(null);
+    await readList(
+      cells.map((cell) => [cell, "x"]),
+      ask,
+    );
+    assert.deepEqual(asked[0]?.[0]?.codes, codes, cells.join());
+  }
+});
+
 const PRIVATE = [
   ["1", "Rita Lobo", "40:10", "3-M40", "Clube Lobo"],
   ["2", "Bruno Melo", "41:10", "F35", "Clube Melo"],
@@ -95,8 +107,8 @@ test("a list without titles is read with the answer, and no name leaves", async 
     [
       { header: "", hint: "", shapes: ["9"], codes: [] },
       { header: "", hint: "", shapes: ["Aaaa Aaaa", "Aaaaa Aaaa", "Aaa Aaaaa"], codes: [] },
-      { header: "", hint: "", shapes: ["99:99", "AAA"], codes: ["DNF"] },
-      { header: "", hint: "", shapes: ["9-A99", "A99", "AAA"], codes: ["F35", "SEN"] },
+      { header: "", hint: "", shapes: ["99:99", "AAA"], codes: [] },
+      { header: "", hint: "", shapes: ["9-A99", "A99", "AAA"], codes: [] },
       { header: "", hint: "", shapes: ["Aaaaa Aaaa", "Aaaaa Aaaaa"], codes: [] },
     ],
   ]);

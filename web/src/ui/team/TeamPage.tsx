@@ -12,6 +12,7 @@ import { buttonClass } from "../parts/styles.ts";
 import { useLeads, useMe, useTeam } from "../session.tsx";
 import { Members } from "./Members.tsx";
 import { OwnerPanel } from "./OwnerPanel.tsx";
+import { OwnAddress } from "./OwnAddress.tsx";
 import { OwnProfile } from "./OwnProfile.tsx";
 import { Sections } from "./Sections.tsx";
 import { TeamKeyPanel } from "./TeamKeyPanel.tsx";
@@ -26,6 +27,7 @@ export function TeamPage() {
       <Members owner={owner} />
       <Sections />
       <OwnProfile />
+      <OwnAddress />
       {team.admin ? (
         <>
           <Invitations />

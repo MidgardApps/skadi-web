@@ -30,6 +30,7 @@ const result = (
   category_rank: null,
   category: "",
   finishers: null,
+  link: null,
   confirmed: true,
   ...change,
 });

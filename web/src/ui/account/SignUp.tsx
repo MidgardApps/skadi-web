@@ -26,15 +26,19 @@ export function NewPassword() {
 export function Alias({ initial }: { initial?: string }) {
   return (
     <Input
-      label="Nome na equipa"
+      label="Nome na equipa (opcional)"
       name="alias"
       maxLength={60}
-      required
       defaultValue={initial}
       autoComplete="nickname"
-      help="É o que os outros veem. Pode ser uma alcunha."
+      help="É o que os outros veem, e pode ser uma alcunha. Se deixares vazio, veem “Atleta” e um número."
     />
   );
+}
+
+/** Read the name of a form. Without one the server gives a neutral label. */
+export function aliasOf(form: FormData): string | null {
+  return value(form, "alias") || null;
 }
 
 /** Create an account. The answer is the same for a known address. */
@@ -45,7 +49,7 @@ export function SignUp() {
       api.POST("/api/v1/auth/register", {
         body: {
           email: value(form, "email"),
-          alias: value(form, "alias"),
+          alias: aliasOf(form),
           password: String(form.get("password")),
         },
       }),

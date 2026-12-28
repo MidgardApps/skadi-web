@@ -696,7 +696,7 @@ milestones:
               - sh scripts/check-ci-local.sh
 
       - id: SKW-020
-        status: open
+        status: done
         title: Let a person join without a name, and choose who sees the address
         overview:
           problem: >-
@@ -716,14 +716,84 @@ milestones:
         guardrail_refs: [NODE-TEST-005, WEB-TEST-002]
         tasks:
           - id: SKW-020-T1
-            status: open
+            status: done
             title: Ask for an optional nickname at sign-up, in the invitation, and in the account
             instructions:
               files: [web/src/ui/account/SignUp.tsx, web/src/ui/account/Account.tsx, web/api.lock]
             verification: [sh scripts/check-ci-local.sh, SKA-024-T1 is released]
           - id: SKW-020-T2
-            status: open
+            status: done
             title: Let a member show or hide the address for a team
             instructions:
-              files: [web/src/ui/team/OwnProfile.tsx, web/src/ui/team/Members.tsx, web/e2e]
+              files: [web/src/ui/team/OwnAddress.tsx, web/src/ui/team/Members.tsx, web/e2e]
             verification: [sh scripts/check-ci-local.sh, SKA-024-T2 is released]
+
+      - id: SKW-021
+        status: done
+        title: Send only known codes, and measure every module
+        overview:
+          problem: >-
+            Any capitals with two digits counted as an age group, so a bib or a club could leave the browser. The
+            league and the refunds were in no mutation group, and nothing said so. The local gate skipped the
+            image checks although their script runs here.
+          goal: What the documents promise about names holds, and a check that is missing says so.
+        decision: >-
+          In the context of lists that name runners, facing codes that only look harmless, we decided to use the
+          fixed list of the API and to ask for two rows, and to compare the mutation groups with the
+          configuration in a test, to achieve promises that a test keeps, accepting that an unusual age group is
+          not shown to the model.
+        acceptance_criteria:
+          - The browser and the API pass the same cases of list-cases.json
+          - A test fails when a file that Stryker changes is in no group, or in two
+          - The local gate lints and scans the image
+        guardrail_refs: [NODE-TEST-005, CI-008]
+        tasks:
+          - id: SKW-021-T1
+            status: done
+            title: Use the fixed list of codes
+            instructions:
+              files: [web/src/listLayout.ts, web/contract/list-cases.json]
+            verification: [web/src/listLayout.test.ts passes]
+          - id: SKW-021-T2
+            status: done
+            title: Add the groups league and refund, and check the list
+            instructions:
+              files: [web/package.json, web/stryker.config.json, .github/workflows/mutation-node.yml, web/src/mutation.test.ts]
+            verification: [npm run mutation:league and npm run mutation:refund meet the floor]
+          - id: SKW-021-T3
+            status: done
+            title: Lint and scan the image in the local gate
+            instructions:
+              files: [scripts/check-ci-local.sh]
+            verification: [sh scripts/check-ci-local.sh]
+
+      - id: SKW-022
+        status: done
+        title: Publish the app under AGPL-3.0-only, and let an athlete link the own result
+        overview:
+          problem: >-
+            Under GPL-3.0-only somebody can run a changed version for other people and keep the changes. A result
+            has no way to its proof.
+          goal: Whoever uses the app can get its source, and a team can open the page of a result.
+        decision: >-
+          In the context of an app that people use over a network, facing changed versions whose source nobody
+          sees, we decided AGPL-3.0-only from 1.8.0 on with a source link on every page, to achieve that
+          improvements stay public, accepting that a company with a policy against the AGPL cannot use it.
+        acceptance_criteria:
+          - LICENSE is the text of the Free Software Foundation, byte for byte, and reuse lint passes
+          - The source link shows before and after the login
+          - A link of a result opens only with https, shows its site, and gives it no way back to the app
+        guardrail_refs: [SC-LIC-001, SC-LIC-003, SC-LIC-004, SC-LIC-005]
+        tasks:
+          - id: SKW-022-T1
+            status: done
+            title: Change the licence in every place, and link the source code
+            instructions:
+              files: [LICENSE, REUSE.toml, web/package.json, web/Dockerfile, web/src/source.ts, web/src/ui/layout/Footer.tsx, scripts/check-licenses.sh]
+            verification: [sh scripts/check-licenses.sh]
+          - id: SKW-022-T2
+            status: done
+            title: Add the link of the own result
+            instructions:
+              files: [web/src/ui/results/EntryForm.tsx, web/src/ui/results/ResultsPage.tsx]
+            verification: [web/src/ui/results/results.test.tsx passes]

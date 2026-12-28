@@ -60,7 +60,7 @@ function readCourse(form: FormData, distances: Distances): Course {
       };
 }
 
-function readEntry(form: FormData, distances: Distances): Schemas["Entry"] {
+function readEntry(form: FormData, distances: Distances): Schemas["OwnEntry"] {
   const outcome = value(form, "outcome") as "finished";
   return {
     ...readCourse(form, distances),
@@ -71,6 +71,7 @@ function readEntry(form: FormData, distances: Distances): Schemas["Entry"] {
     category_rank: numeric(form, "category_rank"),
     category: value(form, "category"),
     finishers: numeric(form, "finishers"),
+    link: value(form, "link") || null,
   };
 }
 
@@ -114,6 +115,16 @@ export function EntryForm({ race, own }: { race: Race; own?: Result }) {
             options={options(OUTCOMES)}
           />
           {outcome === "finished" ? <FinishFields own={own} /> : null}
+          <Input
+            label="Ligação para o resultado (opcional)"
+            name="link"
+            type="url"
+            pattern="https://.+"
+            maxLength={500}
+            placeholder="https://"
+            defaultValue={own?.link ?? ""}
+            help="Uma página que começa por https://, como a do organizador. A equipa pode abri-la."
+          />
         </div>
       </Form>
     </Section>

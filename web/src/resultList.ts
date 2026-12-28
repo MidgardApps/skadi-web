@@ -6,7 +6,7 @@ import { fold, likeness } from "./names.ts";
 import type { Table } from "./tables.ts";
 
 type Wanted = Schemas["Wanted"];
-type Outcome = Schemas["Entry"]["outcome"];
+type Outcome = Schemas["MatchedEntry"]["outcome"];
 type Roles = Schemas["ColumnRoles"];
 
 /** One line of a result list. */

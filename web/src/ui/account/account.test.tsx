@@ -6,6 +6,7 @@ import { fill, open, press, Reply, section, see, until } from "../../test/app.ts
 import { ids, inDays, me, teamPath } from "../../test/data.ts";
 
 const signedOut = new Reply(401, "unauthenticated");
+const invitation = { team: "Lebres", email: "rui@example.org", role: "athlete" };
 
 test("somebody who is signed out signs in and gets back to the page", async () => {
   let account: unknown = signedOut;
@@ -47,6 +48,40 @@ test("a new account gets a mail", async () => {
   ]);
 });
 
+test("the name is optional in a new account, an invitation, and the account page", async () => {
+  const none = { ...me(), alias: "Atleta 48213", alias_chosen: false };
+  let app = await open("/criar-conta", { "POST /auth/register": undefined });
+  assert.equal(
+    screen.getByLabelText<HTMLInputElement>("Nome na equipa (opcional)").required,
+    false,
+  );
+  fill({ "E-mail": "ana@example.org", "Palavra-passe": "três palavras soltas" });
+  await press("Criar conta");
+  assert.deepEqual(app.sent("POST /auth/register"), [
+    { email: "ana@example.org", alias: null, password: "três palavras soltas" },
+  ]);
+
+  app = await open("/convite#abc", {
+    "GET /auth/me": signedOut,
+    "POST /invitations/preview": invitation,
+    "POST /invitations/register": undefined,
+  });
+  await see("Criar conta e aceitar");
+  fill({ "Palavra-passe": "três palavras soltas" });
+  await press("Criar conta e aceitar");
+  assert.deepEqual(app.sent("POST /invitations/register"), [
+    { token: "abc", alias: null, password: "três palavras soltas" },
+  ]);
+
+  app = await open("/conta", { "GET /auth/me": none, "PATCH /auth/me": none });
+  await see("Não escolheste um nome. Os outros veem-te como Atleta 48213.");
+  assert.equal(screen.getByLabelText<HTMLInputElement>("Nome na equipa (opcional)").value, "");
+  await press("Guardar nome");
+  assert.deepEqual(app.sent("PATCH /auth/me"), [{ alias: null }]);
+  await open("/", { "GET /auth/me": { ...none, teams: [] } });
+  assert.ok(screen.getByRole("heading", { level: 1, name: "Olá" }));
+});
+
 test("a link to confirm sends nothing before the person chooses the password", async () => {
   const app = await open("/confirmar#abc", { "POST /auth/verify": undefined });
   assert.deepEqual(app.sent("POST /auth/verify"), []);
@@ -77,8 +112,6 @@ test("a forgotten password", async () => {
     { token: "abc", password: "três palavras soltas" },
   ]);
 });
-
-const invitation = { team: "Lebres", email: "rui@example.org", role: "athlete" };
 
 test("an invitation for somebody without an account", async () => {
   const app = await open("/convite#abc", {

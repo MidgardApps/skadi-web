@@ -104,7 +104,7 @@ test("a section has its own admin, and a member shows a photo and takes it back"
       mimeType: "image/png",
       buffer: picture(1200, 900, "camera-e-local"),
     });
-    await box.getByLabel("Li e aceito").check();
+    await box.getByLabel("Li e aceito", { exact: true }).check();
     await press(box, "Mostrar à equipa");
     await expect(box.getByText("Rui Fictício")).toBeVisible();
     await expect.poll(() => drawn(box)).toBe(512);

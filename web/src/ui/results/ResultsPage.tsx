@@ -1,8 +1,10 @@
 import { useQuery } from "@tanstack/react-query";
+import { ExternalLink } from "lucide-react";
 
 import { ask, type Schemas } from "../../api/client.ts";
 import { formatKm, formatPace, formatTime, today } from "../../format.ts";
 import { OUTCOMES } from "../../labels.ts";
+import { safeHref } from "../../urls.ts";
 import { useAction, useServices } from "../context.tsx";
 import { Courses } from "../league/Courses.tsx";
 import { Action } from "../parts/Form.tsx";
@@ -122,6 +124,7 @@ function ResultRow({ row, decides }: { row: Result; decides: boolean }) {
         <p className="text-soft">
           {[row.distance_name, formatKm(row.distance_km), ranks(row)].filter(Boolean).join(" · ")}
         </p>
+        <Proof row={row} />
       </div>
       {row.seconds ? (
         <p className="text-right font-semibold text-ink tabular-nums">
@@ -134,6 +137,23 @@ function ResultRow({ row, decides }: { row: Result; decides: boolean }) {
       {mine || decides ? <ResultActions row={row} /> : null}
     </li>
   );
+}
+
+/** The page that the athlete gave. The name of the site says where it leads. */
+function Proof({ row }: { row: Result }) {
+  const href = safeHref(row.link);
+  return href ? (
+    <a
+      href={href}
+      target="_blank"
+      rel="noopener noreferrer"
+      aria-label={`Resultado de ${row.alias} em ${new URL(href).host}, noutra janela`}
+      className="inline-flex min-h-6 items-center gap-1 break-all text-link underline"
+    >
+      <ExternalLink aria-hidden="true" className="size-3.5 shrink-0" />
+      {new URL(href).host}
+    </a>
+  ) : null;
 }
 
 function ResultActions({ row }: { row: Result }) {

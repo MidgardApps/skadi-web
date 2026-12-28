@@ -21,6 +21,7 @@ import { useRouteFocus } from "../parts/Live.tsx";
 import { useMaybeTeam, useMe } from "../session.tsx";
 import { useVault } from "../vault/VaultProvider.tsx";
 import { Crash } from "./Crash.tsx";
+import { Footer } from "./Footer.tsx";
 import { ThemeToggle } from "./ThemeToggle.tsx";
 
 const ICON =
@@ -155,6 +156,7 @@ export function Frame() {
       <Crash address={pathname}>
         <Outlet />
       </Crash>
+      <Footer />
     </>
   );
 }
@@ -174,6 +176,7 @@ export function OpenFrame() {
       <Crash address={pathname}>
         <Outlet />
       </Crash>
+      <Footer />
     </>
   );
 }

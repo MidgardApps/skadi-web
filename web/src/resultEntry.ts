@@ -4,7 +4,7 @@ import type { Schemas } from "./api/client.ts";
 import { parseTime } from "./format.ts";
 import type { Line, Match } from "./resultList.ts";
 
-type Entry = Schemas["Entry"];
+type Entry = Omit<Schemas["OwnEntry"], "link">;
 type Distance = NonNullable<Schemas["RaceView"]["facts"]["distances"]>[number];
 
 /** The distance of a result. */

@@ -223,7 +223,7 @@ export interface paths {
         head?: never;
         /**
          * Change Me
-         * @description Change the alias.
+         * @description Change the alias, or take it back and get a label.
          */
         patch: operations["change_me_api_v1_auth_me_patch"];
         trace?: never;
@@ -691,6 +691,34 @@ export interface paths {
         put?: never;
         post?: never;
         delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/teams/{team_id}/profiles/me/address": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Address
+         * @description Tell whether the admins see the own address. It starts hidden.
+         */
+        get: operations["address_api_v1_teams__team_id__profiles_me_address_get"];
+        /**
+         * Show Address
+         * @description Show the own address to the admins of the team.
+         */
+        put: operations["show_address_api_v1_teams__team_id__profiles_me_address_put"];
+        post?: never;
+        /**
+         * Hide Address
+         * @description Hide the own address again, at once.
+         */
+        delete: operations["hide_address_api_v1_teams__team_id__profiles_me_address_delete"];
         options?: never;
         head?: never;
         patch?: never;
@@ -1361,7 +1389,7 @@ export interface paths {
         };
         /**
          * Ranking
-         * @description Score the races from today on, or of a period, a page at a time.
+         * @description Return the races from today on, or of a period, best first, a page at a time.
          */
         get: operations["ranking_api_v1_teams__team_id__ranking_get"];
         put?: never;
@@ -1383,7 +1411,7 @@ export interface paths {
         put?: never;
         /**
          * Preview
-         * @description Score the coming races with settings that are not saved, a page at a time.
+         * @description Score the next 500 races with settings that are not saved, a page at a time.
          */
         post: operations["preview_api_v1_teams__team_id__ranking_preview_post"];
         delete?: never;
@@ -1426,7 +1454,7 @@ export interface paths {
         get?: never;
         /**
          * Enter Own
-         * @description Enter the own result by hand.
+         * @description Enter the own result by hand, with a page about it if the athlete wants.
          */
         put: operations["enter_own_api_v1_teams__team_id__races__race_id__results_me_put"];
         post?: never;
@@ -1468,7 +1496,7 @@ export interface paths {
         post?: never;
         /**
          * Delete Result
-         * @description Delete a result, or say that a match is wrong.
+         * @description Delete a result, or say that a match is wrong. The lists do not bring it back.
          */
         delete: operations["delete_result_api_v1_teams__team_id__results__result_id__delete"];
         options?: never;
@@ -2162,11 +2190,19 @@ export interface components {
     schemas: {
         /**
          * AccountChange
-         * @description What people may change about themselves.
+         * @description What people may change about themselves. Null takes the alias back.
          */
         AccountChange: {
             /** Alias */
-            alias: string;
+            alias: string | null;
+        };
+        /**
+         * AddressBody
+         * @description The text that the member accepted.
+         */
+        AddressBody: {
+            /** Consent Version */
+            consent_version: number;
         };
         /**
          * AddressOnly
@@ -2175,6 +2211,15 @@ export interface components {
         AddressOnly: {
             /** Email */
             email: string;
+        };
+        /**
+         * AddressView
+         * @description Whether the admins see the address of the caller, and the text to accept before.
+         */
+        AddressView: {
+            /** Shown */
+            shown: boolean;
+            consent: components["schemas"]["Consent"];
         };
         /**
          * AdminKey
@@ -2889,42 +2934,6 @@ export interface components {
             data_until: string | null;
         };
         /**
-         * Entry
-         * @description One result.
-         */
-        Entry: {
-            /**
-             * Distance Name
-             * @default
-             */
-            distance_name?: string;
-            /** Distance Km */
-            distance_km: number;
-            /** Elevation Gain M */
-            elevation_gain_m?: number | null;
-            /**
-             * Outcome
-             * @default finished
-             * @enum {string}
-             */
-            outcome?: "finished" | "dnf" | "dns";
-            /** Seconds */
-            seconds?: number | null;
-            /** Overall Rank */
-            overall_rank?: number | null;
-            /** Gender Rank */
-            gender_rank?: number | null;
-            /** Category Rank */
-            category_rank?: number | null;
-            /**
-             * Category
-             * @default
-             */
-            category?: string;
-            /** Finishers */
-            finishers?: number | null;
-        };
-        /**
          * EnvelopeBody
          * @description An envelope. Everything except `sealed` is authenticated by the encryption.
          */
@@ -3181,13 +3190,13 @@ export interface components {
         };
         /**
          * InvitedAccount
-         * @description An account for an invited address that has none.
+         * @description An account for an invited address that has none. The alias is optional.
          */
         InvitedAccount: {
             /** Token */
             token: string;
             /** Alias */
-            alias: string;
+            alias?: string | null;
             /** Password */
             password: string;
         };
@@ -3402,6 +3411,8 @@ export interface components {
             email: string;
             /** Alias */
             alias: string;
+            /** Alias Chosen */
+            alias_chosen: boolean;
             /** Teams */
             teams: components["schemas"]["TeamSummary"][];
             /** Csrf Token */
@@ -3409,7 +3420,7 @@ export interface components {
         };
         /**
          * MemberView
-         * @description A member, by alias. Only admins see addresses.
+         * @description A member, by alias. Admins see the address of a member who agreed to it.
          */
         MemberView: {
             /**
@@ -3529,6 +3540,44 @@ export interface components {
             /** Fields */
             fields: string[];
             sealed: components["schemas"]["SealedFile"];
+        };
+        /**
+         * OwnEntry
+         * @description The own result, with an optional page about it. Leaving the page out removes it.
+         */
+        OwnEntry: {
+            /**
+             * Distance Name
+             * @default
+             */
+            distance_name?: string;
+            /** Distance Km */
+            distance_km: number;
+            /** Elevation Gain M */
+            elevation_gain_m?: number | null;
+            /**
+             * Outcome
+             * @default finished
+             * @enum {string}
+             */
+            outcome?: "finished" | "dnf" | "dns";
+            /** Seconds */
+            seconds?: number | null;
+            /** Overall Rank */
+            overall_rank?: number | null;
+            /** Gender Rank */
+            gender_rank?: number | null;
+            /** Category Rank */
+            category_rank?: number | null;
+            /**
+             * Category
+             * @default
+             */
+            category?: string;
+            /** Finishers */
+            finishers?: number | null;
+            /** Link */
+            link?: string | null;
         };
         /**
          * PasswordChange
@@ -4165,13 +4214,13 @@ export interface components {
         };
         /**
          * Registration
-         * @description A new account.
+         * @description A new account. Without an alias it gets a neutral label, such as "Atleta 48213".
          */
         Registration: {
             /** Email */
             email: string;
             /** Alias */
-            alias: string;
+            alias?: string | null;
             /** Password */
             password: string;
         };
@@ -4235,6 +4284,8 @@ export interface components {
             category: string;
             /** Finishers */
             finishers: number | null;
+            /** Link */
+            link: string | null;
             /** Confirmed */
             confirmed: boolean;
         };
@@ -6313,6 +6364,99 @@ export interface operations {
             };
         };
     };
+    address_api_v1_teams__team_id__profiles_me_address_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                team_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AddressView"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    show_address_api_v1_teams__team_id__profiles_me_address_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                team_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AddressBody"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    hide_address_api_v1_teams__team_id__profiles_me_address_delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                team_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     list_races_api_v1_teams__team_id__races_get: {
         parameters: {
             query?: {
@@ -7841,7 +7985,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["Entry"];
+                "application/json": components["schemas"]["OwnEntry"];
             };
         };
         responses: {

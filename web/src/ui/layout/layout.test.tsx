@@ -3,6 +3,7 @@ import test from "node:test";
 import { cleanup, render, screen } from "@testing-library/react";
 
 import { open, press, Reply, until } from "../../test/app.tsx";
+import { SOURCE_URL } from "../../source.ts";
 import { Crash } from "./Crash.tsx";
 
 function Broken(): never {
@@ -47,4 +48,16 @@ test("an error is said in a region that was there before it", async () => {
   const regions = [...document.querySelectorAll('[aria-live="assertive"]')];
   assert.equal(regions[0]?.textContent, "O servidor falhou.");
   assert.equal(document.querySelector('[role="alert"]'), null);
+});
+
+test("every page links the source code, also before the login", async () => {
+  for (const [path, account] of [
+    ["/entrar", new Reply(401, "unauthenticated")],
+    ["/conta", undefined],
+  ] as const) {
+    await open(path, account ? { "GET /auth/me": account } : {});
+    const link = screen.getByRole("link", { name: "Código-fonte (AGPL-3.0)" });
+    assert.equal(link.getAttribute("href"), SOURCE_URL);
+    assert.equal(link.getAttribute("rel"), "noopener noreferrer");
+  }
 });
