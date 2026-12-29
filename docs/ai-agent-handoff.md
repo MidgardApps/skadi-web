@@ -31,6 +31,7 @@ Living snapshot for the next agent. The backlog is [issues.yml](issues.yml). Gua
 | `SKW-023` Move to MidgardApps | Done in 1.8.1. The image is a private package of the organisation, and skadi-api 1.8.2 starts it |
 | `SKW-024` Second factor | Done in 1.9.0. `web/src/ui/account/Factor.tsx`, `SignIn.tsx`, `Proof.tsx` (password and code before what cannot be undone), `FactorNeeded.tsx`, `web/e2e/factor.spec.ts` |
 | `SKW-025` Slow connections | Done in 1.9.0. `web/nginx.conf`, found by the attack test |
+| `SKW-026` Who creates a team, state of invitations | Done in 1.10.0. `web/src/ui/Home.tsx`, `mailState` in `web/src/ui/team/TeamPage.tsx`, `web/e2e/invitations.spec.ts` |
 
 ## Commands / CI
 
@@ -143,5 +144,6 @@ Pinned reusable workflows: `commondevops` v6.33.0, `containerdevops` 6.27.0, `no
 - Wave 11 (1.8.0 on 2026-12-28): SKW-020 to SKW-022, with skadi-api 1.8.0.
 - Move to MidgardApps (1.8.1 on 2026-12-28): links, image name, and the access to the CI images (SKW-023).
 - Second factor (1.9.0 on 2026-12-29): SKW-024, with skadi-api 1.10.0.
+- Teams by permission and the state of invitations (1.10.0 on 2026-12-29): SKW-026, with skadi-api 1.12.0.
 
-*Last updated: 2026-12-29 — 1.9.0 has the screens of the second factor. skadi-api 1.11.0 starts this image and asks admins for a second factor. The contract names 1.11.0, which changed only the version.*
+*Last updated: 2026-12-29 — 1.10.0 shows who may create a team and what happened to an invitation. It needs skadi-api 1.12.0, which the contract names. skadi-api 1.12.1 starts this image.*

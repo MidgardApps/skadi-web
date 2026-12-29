@@ -23,6 +23,7 @@ export function me(role: "admin" | "athlete" = "athlete"): Schemas["Me"] {
     email: "ana@example.org",
     alias: "Ana",
     alias_chosen: true,
+    may_create_teams: true,
     csrf_token: "token",
     teams: [{ id: ids.team, name: "Lebres", role }],
   };

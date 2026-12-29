@@ -419,7 +419,7 @@ export interface paths {
         put?: never;
         /**
          * Create Team
-         * @description Create a team with the caller as its admin.
+         * @description Create a team with the caller as its admin. The operator of the server says who may.
          */
         post: operations["create_team_api_v1_teams_post"];
         delete?: never;
@@ -505,7 +505,7 @@ export interface paths {
         };
         /**
          * List Invitations
-         * @description List the open invitations.
+         * @description List the invitations that nobody has accepted, also the expired ones of the last 30 days.
          */
         get: operations["list_invitations_api_v1_teams__team_id__invitations_get"];
         put?: never;
@@ -3328,7 +3328,7 @@ export interface components {
         };
         /**
          * InvitationView
-         * @description An open invitation.
+         * @description An invitation that nobody has accepted yet.
          */
         InvitationView: {
             /**
@@ -3345,6 +3345,8 @@ export interface components {
              * Format: date-time
              */
             expires_at: string;
+            /** State */
+            state: string;
         };
         /**
          * InvitedAccount
@@ -3583,6 +3585,8 @@ export interface components {
             alias_chosen: boolean;
             /** Teams */
             teams: components["schemas"]["TeamSummary"][];
+            /** May Create Teams */
+            may_create_teams: boolean;
             /** Csrf Token */
             csrf_token: string;
         };

@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "skadi-api",
-    "version": "1.11.0"
+    "version": "1.12.0"
   },
   "paths": {
     "/api/v1/health": {
@@ -728,7 +728,7 @@
           "teams"
         ],
         "summary": "Create Team",
-        "description": "Create a team with the caller as its admin.",
+        "description": "Create a team with the caller as its admin. The operator of the server says who may.",
         "operationId": "create_team_api_v1_teams_post",
         "requestBody": {
           "content": {
@@ -1068,7 +1068,7 @@
           "teams"
         ],
         "summary": "List Invitations",
-        "description": "List the open invitations.",
+        "description": "List the invitations that nobody has accepted, also the expired ones of the last 30 days.",
         "operationId": "list_invitations_api_v1_teams__team_id__invitations_get",
         "parameters": [
           {
@@ -9412,6 +9412,10 @@
             "type": "string",
             "format": "date-time",
             "title": "Expires At"
+          },
+          "state": {
+            "type": "string",
+            "title": "State"
           }
         },
         "type": "object",
@@ -9419,10 +9423,11 @@
           "id",
           "email",
           "role",
-          "expires_at"
+          "expires_at",
+          "state"
         ],
         "title": "InvitationView",
-        "description": "An open invitation."
+        "description": "An invitation that nobody has accepted yet."
       },
       "InvitedAccount": {
         "properties": {
@@ -9924,6 +9929,10 @@
             "type": "array",
             "title": "Teams"
           },
+          "may_create_teams": {
+            "type": "boolean",
+            "title": "May Create Teams"
+          },
           "csrf_token": {
             "type": "string",
             "title": "Csrf Token"
@@ -9936,6 +9945,7 @@
           "alias",
           "alias_chosen",
           "teams",
+          "may_create_teams",
           "csrf_token"
         ],
         "title": "Me",

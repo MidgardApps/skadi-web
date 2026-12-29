@@ -43,6 +43,12 @@ const people = [
     owner: false,
   },
 ];
+const invited = {
+  id: ids.other,
+  email: "eva@example.org",
+  role: "admin",
+  expires_at: inDays(5),
+};
 const none: Schemas["KeyView"] = {
   version: 0,
   public_key: null,
@@ -54,12 +60,35 @@ const none: Schemas["KeyView"] = {
 const routes = (change: Routes = {}): Routes => ({
   "GET /auth/me": me("admin"),
   [`GET ${T}/members`]: people,
-  [`GET ${T}/invitations`]: [
-    { id: ids.other, email: "eva@example.org", role: "admin", expires_at: inDays(5) },
-  ],
+  [`GET ${T}/invitations`]: [{ ...invited, state: "sent" }],
   [`GET ${T}/key`]: none,
   [`GET ${T}`]: team,
   ...change,
+});
+
+const mailed = (state: string) => routes({ [`GET ${T}/invitations`]: [{ ...invited, state }] });
+
+test("an admin sees what happened to an invitation, and sends it again", async () => {
+  for (const [state, text] of [
+    ["sending", /O e-mail ainda não saiu/],
+    ["sent", /E-mail enviado, válido até/],
+    ["expired", /Expirou a/],
+    ["something new", /Válido até/],
+  ] as const) {
+    await open(`${teamPath}/membros`, mailed(state));
+    await see(text);
+    const again = screen.queryByLabelText("Enviar de novo o convite de eva@example.org");
+    assert.equal(again === null, state === "sending");
+  }
+  const app = await open(`${teamPath}/membros`, {
+    ...mailed("failed"),
+    [`POST ${T}/invitations`]: {},
+  });
+  await see(/O e-mail falhou/);
+  await press("Enviar de novo o convite de eva@example.org");
+  assert.deepEqual(app.sent(`POST ${T}/invitations`), [
+    { email: "eva@example.org", role: "admin" },
+  ]);
 });
 
 test("an admin manages people, invitations, and the settings", async () => {

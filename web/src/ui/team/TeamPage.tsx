@@ -76,14 +76,16 @@ function Invitations() {
   const team = useTeam();
   const path = { team_id: team.id };
   const query = useQuery(read.invitations(team.id));
-  const invite = useAction((form: FormData) =>
+  const send = (email: string, role: string) =>
     ask(
       api.POST("/api/v1/teams/{team_id}/invitations", {
         params: { path },
-        body: { email: value(form, "email"), role: value(form, "role") as Schemas["Role"] },
+        body: { email, role: role as Schemas["Role"] },
       }),
-    ),
-  );
+    );
+  const invite = useAction((form: FormData) => send(value(form, "email"), value(form, "role")));
+  // A new invitation takes the place of the old one, and the old link stops working.
+  const again = useAction((row: Schemas["InvitationView"]) => send(row.email, row.role));
   const cancel = useAction((id: string) =>
     ask(
       api.DELETE("/api/v1/teams/{team_id}/invitations/{invitation_id}", {
@@ -109,6 +111,7 @@ function Invitations() {
         </div>
       </Form>
       <Failure text={cancel.error} />
+      <Failure text={again.error} />
       <Loaded query={query}>
         {(rows) => (
           <ul className="divide-y divide-line text-sm">
@@ -117,16 +120,27 @@ function Invitations() {
                 <span className="break-all text-ink">
                   {row.email}
                   <span className="block text-xs text-soft">
-                    {ROLES[row.role]}, válido até {formatDay(row.expires_at)}
+                    {ROLES[row.role]}. {mailState(row)}
                   </span>
                 </span>
-                <Action
-                  busy={cancel.busy}
-                  onClick={() => cancel.act(row.id)}
-                  label={`Cancelar convite de ${row.email}`}
-                >
-                  Cancelar
-                </Action>
+                <span className="flex flex-wrap gap-2">
+                  {row.state === "sending" ? null : (
+                    <Action
+                      busy={again.busy}
+                      onClick={() => again.act(row)}
+                      label={`Enviar de novo o convite de ${row.email}`}
+                    >
+                      Enviar de novo
+                    </Action>
+                  )}
+                  <Action
+                    busy={cancel.busy}
+                    onClick={() => cancel.act(row.id)}
+                    label={`Cancelar convite de ${row.email}`}
+                  >
+                    {row.state === "expired" ? "Apagar" : "Cancelar"}
+                  </Action>
+                </span>
               </li>
             ))}
           </ul>
@@ -134,6 +148,18 @@ function Invitations() {
       </Loaded>
     </Section>
   );
+}
+
+/** What happened to the mail of an invitation. A state that this version does not know says the least. */
+function mailState({ state, expires_at }: Schemas["InvitationView"]): string {
+  const day = formatDay(expires_at);
+  const texts: Record<string, string> = {
+    sending: "O e-mail ainda não saiu.",
+    sent: `E-mail enviado, válido até ${day}.`,
+    failed: "O e-mail falhou. Confirma o endereço e envia de novo.",
+    expired: `Expirou a ${day}.`,
+  };
+  return texts[state] ?? `Válido até ${day}.`;
 }
 
 function Settings() {
