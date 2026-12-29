@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- The contract and the browser tests use skadi-api 1.11.0. Only its version number changed.
+
 ## [1.9.0] - 2026-12-29
 
 ### Added

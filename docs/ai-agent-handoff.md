@@ -144,4 +144,4 @@ Pinned reusable workflows: `commondevops` v6.33.0, `containerdevops` 6.27.0, `no
 - Move to MidgardApps (1.8.1 on 2026-12-28): links, image name, and the access to the CI images (SKW-023).
 - Second factor (1.9.0 on 2026-12-29): SKW-024, with skadi-api 1.10.0.
 
-*Last updated: 2026-12-29 — 1.9.0 has the screens of the second factor and needs skadi-api 1.10.0. Next: skadi-api 1.11.0 starts this image and asks admins for a second factor.*
+*Last updated: 2026-12-29 — 1.9.0 has the screens of the second factor. skadi-api 1.11.0 starts this image and asks admins for a second factor. The contract names 1.11.0, which changed only the version.*
