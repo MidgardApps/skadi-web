@@ -75,6 +75,8 @@ Pinned reusable workflows: `commondevops` v6.33.0, `containerdevops` 6.27.0, `no
 
 ## Known pitfalls
 
+- skadi-api 1.9.0 and later allow 1800 requests in a minute for each address. A page needs 8 on average, and the
+  browser tests send up to 1600 in a minute, so `docker-compose.e2e.yml` sets `REQUESTS_PER_MINUTE` to 0.
 - The repository moved to `MidgardApps`; the shared workflows stay with `pirlruc`. Their CI images are private packages, so
   the calls of `common-secrets-sast` and `common-supply-chain` pass `container_username` and the secret
   `GHCR_READ_TOKEN`, which exists for Actions and for Dependabot.
@@ -138,4 +140,4 @@ Pinned reusable workflows: `commondevops` v6.33.0, `containerdevops` 6.27.0, `no
 - Wave 11 (1.8.0 on 2026-12-28): SKW-020 to SKW-022, with skadi-api 1.8.0.
 - Move to MidgardApps (1.8.1 on 2026-12-28): links, image name, and the access to the CI images (SKW-023).
 
-*Last updated: 2026-12-28 — skadi-api 1.8.2 runs the image of 1.8.1 on the test VM, with the tunnel off.*
+*Last updated: 2026-12-29 — the contract is that of skadi-api 1.9.0, which the test VM runs with the web app 1.8.1 and the tunnel off. Next: the screens of the second factor.*

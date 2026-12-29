@@ -1,6 +1,6 @@
 # The real API behind the web app, with a calendar of made-up races. For the browser tests only.
 x-api: &api
-  image: ${SKADI_API_IMAGE:-ghcr.io/midgardapps/skadi-api:1.8.2@sha256:9476202ba9956c5bf5e0968392fd6678252c876352a492bc06d98a9c84a4c654}
+  image: ${SKADI_API_IMAGE:-ghcr.io/midgardapps/skadi-api:1.9.0@sha256:772097603c2ffb60aa3acbc458d2cc2d62c35177257874aead1c4022ea238a42}
   environment:
     DATABASE_URL: postgresql+psycopg://skadi:e2e-only@postgres:5432/skadi
     SESSION_SECRET: e2e-only-0123456789-0123456789-01234
@@ -13,6 +13,8 @@ x-api: &api
     SMTP_TLS: "false"
     # The web app has an address of the default pools of Docker, which only this test stack trusts whole.
     TRUSTED_PROXY_NETWORKS: 172.16.0.0/12,192.168.0.0/16
+    # The browsers of all tests share one address and work faster than people do.
+    REQUESTS_PER_MINUTE: "0"
   read_only: true
   tmpfs: [/tmp]
   cap_drop: [ALL]
