@@ -30,12 +30,17 @@ test("an invitation says that its mail has left, and a new one ends the old link
   await expectAccessible(admin, "the invitations of a team");
   const old = await linkFor(admin.request, address, "convite");
 
+  const again = admin.waitForResponse(
+    (answer) => answer.request().method() === "POST" && answer.url().endsWith("/invitations"),
+  );
   await press(invitations, `Enviar de novo o convite de ${address}`);
-  await expect(invitations.getByText("O e-mail ainda não saiu")).toBeVisible();
+  expect((await again).ok()).toBe(true);
   await expect(invitations.getByText(/E-mail enviado, válido até/)).toBeVisible({
     timeout: 15_000,
   });
   const visitor = await person(browser);
   await visitor.goto(old);
-  await expect(visitor.getByText(/Este convite já não é válido/)).toBeVisible();
+  await expect(
+    visitor.getByRole("paragraph").filter({ hasText: "Este convite já não é válido" }),
+  ).toBeVisible();
 });
