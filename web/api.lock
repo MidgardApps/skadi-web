@@ -1,11 +1,11 @@
 {
   "repository": "MidgardApps/skadi-api",
-  "tag": "v1.11.0",
+  "tag": "v1.12.0",
   "files": [
     {
       "source": "api/openapi.json",
       "path": "web/contract/openapi.json",
-      "sha256": "291adcc47bded60a1c39455241a7d3e753f1797daeaf28682611507fca6edd86"
+      "sha256": "1f6b79c2f0fe1ba8b6c292940f4623c6778b3015d9d57bb7900051aee333ebc6"
     },
     {
       "source": "protocol/vectors/v1.json",
