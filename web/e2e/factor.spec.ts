@@ -33,7 +33,8 @@ test("somebody signs in with the phone, and with a recovery code without it", as
   await expect(box.getByRole("img", { name: "Imagem para a aplicação de códigos" })).toBeVisible();
   await expectAccessible(page, "second factor, set up");
   const key = await box.locator("code").innerText();
-  await box.getByLabel("Código da aplicação").fill(codeOf(key));
+  const used = codeOf(key);
+  await box.getByLabel("Código da aplicação").fill(used);
   await press(box, "Confirmar");
   const shown = box.getByRole("list", { name: "Códigos de recuperação" }).getByRole("listitem");
   await expect(shown).toHaveCount(10);
@@ -56,7 +57,7 @@ test("somebody signs in with the phone, and with a recovery code without it", as
   await passwordStep();
   await expect(page.getByLabel("Código da aplicação")).toBeFocused();
   await expectAccessible(page, "second factor, sign-in");
-  await page.getByLabel("Código da aplicação").fill(codeOf(key));
+  await page.getByLabel("Código da aplicação").fill(used);
   await press(page, "Entrar");
   // The code that turned the factor on does not work again.
   await expect(page.getByText(/O código não está certo/).first()).toBeVisible();
