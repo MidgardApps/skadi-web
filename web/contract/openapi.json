@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "skadi-api",
-    "version": "1.9.0"
+    "version": "1.10.0"
   },
   "paths": {
     "/api/v1/health": {
@@ -132,13 +132,55 @@
           "auth"
         ],
         "summary": "Login",
-        "description": "Sign in.",
+        "description": "Sign in. An account with a second factor gets a challenge and no session.",
         "operationId": "login_api_v1_auth_login_post",
         "requestBody": {
           "content": {
             "application/json": {
               "schema": {
                 "$ref": "#/components/schemas/Login"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SignedIn"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/auth/login/code": {
+      "post": {
+        "tags": [
+          "auth"
+        ],
+        "summary": "Login Code",
+        "description": "Finish a sign-in with a code of the second factor.",
+        "operationId": "login_code_api_v1_auth_login_code_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LoginCode"
               }
             }
           },
@@ -411,7 +453,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/PasswordOnly"
+                "$ref": "#/components/schemas/Identity"
               }
             }
           },
@@ -480,6 +522,189 @@
             }
           }
         ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/auth/factor": {
+      "get": {
+        "tags": [
+          "auth"
+        ],
+        "summary": "Factor State",
+        "description": "Tell whether the second factor is on, and how many recovery codes are left.",
+        "operationId": "factor_state_api_v1_auth_factor_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FactorView"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/auth/factor/setup": {
+      "post": {
+        "tags": [
+          "auth"
+        ],
+        "summary": "Set Up",
+        "description": "Return a new key for an authenticator app. It counts only after its first code.",
+        "operationId": "set_up_api_v1_auth_factor_setup_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PasswordOnly"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FactorSetup"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/auth/factor/confirm": {
+      "post": {
+        "tags": [
+          "auth"
+        ],
+        "summary": "Confirm",
+        "description": "Turn the second factor on with the first code. The other sessions end.",
+        "operationId": "confirm_api_v1_auth_factor_confirm_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CodeOnly"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RecoveryCodes"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/auth/factor/recovery-codes": {
+      "post": {
+        "tags": [
+          "auth"
+        ],
+        "summary": "Renew Codes",
+        "description": "Replace the recovery codes.",
+        "operationId": "renew_codes_api_v1_auth_factor_recovery_codes_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Identity"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RecoveryCodes"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/auth/factor/off": {
+      "post": {
+        "tags": [
+          "auth"
+        ],
+        "summary": "Turn Off",
+        "description": "Turn the second factor off.",
+        "operationId": "turn_off_api_v1_auth_factor_off_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Identity"
+              }
+            }
+          },
+          "required": true
+        },
         "responses": {
           "204": {
             "description": "Successful Response"
@@ -1123,7 +1348,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/PasswordOnly"
+                "$ref": "#/components/schemas/Identity"
               }
             }
           }
@@ -6627,7 +6852,7 @@
           "email": {
             "type": "string",
             "maxLength": 254,
-            "pattern": "^[^@\\s<>,;]+@[^@\\s<>,;]+\\.[^@\\s<>,;]+$",
+            "pattern": "^[^@\\s\\p{C}<>,;]+@[^@\\s\\p{C}<>,;]+\\.[^@\\s\\p{C}<>,;]+$",
             "title": "Email"
           }
         },
@@ -7372,6 +7597,23 @@
         ],
         "title": "CircuitView",
         "description": "A circuit with races of the team."
+      },
+      "CodeOnly": {
+        "properties": {
+          "code": {
+            "type": "string",
+            "maxLength": 40,
+            "minLength": 6,
+            "title": "Code"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "code"
+        ],
+        "title": "CodeOnly",
+        "description": "The first code of an authenticator app."
       },
       "ColumnRoles": {
         "properties": {
@@ -8610,6 +8852,44 @@
         "title": "EnvelopeBody",
         "description": "An envelope. Everything except `sealed` is authenticated by the encryption."
       },
+      "FactorSetup": {
+        "properties": {
+          "key": {
+            "type": "string",
+            "title": "Key"
+          },
+          "address": {
+            "type": "string",
+            "title": "Address"
+          }
+        },
+        "type": "object",
+        "required": [
+          "key",
+          "address"
+        ],
+        "title": "FactorSetup",
+        "description": "A new key for an authenticator app: as text, and as the address of the picture."
+      },
+      "FactorView": {
+        "properties": {
+          "on": {
+            "type": "boolean",
+            "title": "On"
+          },
+          "recovery_codes_left": {
+            "type": "integer",
+            "title": "Recovery Codes Left"
+          }
+        },
+        "type": "object",
+        "required": [
+          "on",
+          "recovery_codes_left"
+        ],
+        "title": "FactorView",
+        "description": "The second factor of the signed-in account."
+      },
       "Facts": {
         "properties": {
           "name": {
@@ -8930,6 +9210,36 @@
         "title": "HideBody",
         "description": "Why a run does not count. The athlete reads it."
       },
+      "Identity": {
+        "properties": {
+          "password": {
+            "type": "string",
+            "maxLength": 256,
+            "minLength": 1,
+            "title": "Password"
+          },
+          "code": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 40,
+                "minLength": 6
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Code"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "password"
+        ],
+        "title": "Identity",
+        "description": "The current password, and a code when the account has a second factor."
+      },
       "Import": {
         "properties": {
           "rows": {
@@ -9026,7 +9336,7 @@
           "email": {
             "type": "string",
             "maxLength": 254,
-            "pattern": "^[^@\\s<>,;]+@[^@\\s<>,;]+\\.[^@\\s<>,;]+$",
+            "pattern": "^[^@\\s\\p{C}<>,;]+@[^@\\s\\p{C}<>,;]+\\.[^@\\s\\p{C}<>,;]+$",
             "title": "Email"
           },
           "role": {
@@ -9307,7 +9617,7 @@
           "email": {
             "type": "string",
             "maxLength": 254,
-            "pattern": "^[^@\\s<>,;]+@[^@\\s<>,;]+\\.[^@\\s<>,;]+$",
+            "pattern": "^[^@\\s\\p{C}<>,;]+@[^@\\s\\p{C}<>,;]+\\.[^@\\s\\p{C}<>,;]+$",
             "title": "Email"
           },
           "password": {
@@ -9341,6 +9651,30 @@
         ],
         "title": "Login",
         "description": "Credentials. A phone asks for tokens, a browser gets a cookie."
+      },
+      "LoginCode": {
+        "properties": {
+          "challenge": {
+            "type": "string",
+            "maxLength": 256,
+            "minLength": 1,
+            "title": "Challenge"
+          },
+          "code": {
+            "type": "string",
+            "maxLength": 40,
+            "minLength": 6,
+            "title": "Code"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "challenge",
+          "code"
+        ],
+        "title": "LoginCode",
+        "description": "The second step of a sign-in: the challenge of the first step, and a code."
       },
       "Logistics": {
         "properties": {
@@ -9682,6 +10016,32 @@
             "type": "string",
             "format": "uuid",
             "title": "User Id"
+          },
+          "password": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 256,
+                "minLength": 1
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Password"
+          },
+          "code": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 40,
+                "minLength": 6
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Code"
           }
         },
         "additionalProperties": false,
@@ -9690,7 +10050,7 @@
           "user_id"
         ],
         "title": "NewOwner",
-        "description": "The admin who gets the team."
+        "description": "The admin who gets the team. An owner with a second factor adds the password and a code."
       },
       "NewPassword": {
         "properties": {
@@ -11298,6 +11658,23 @@
         "title": "ReadUntil",
         "description": "Everything up to this moment was read."
       },
+      "RecoveryCodes": {
+        "properties": {
+          "codes": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Codes"
+          }
+        },
+        "type": "object",
+        "required": [
+          "codes"
+        ],
+        "title": "RecoveryCodes",
+        "description": "Codes for somebody without the phone. Each works once, and they are shown only here."
+      },
       "Refresh": {
         "properties": {
           "refresh_token": {
@@ -11464,7 +11841,7 @@
           "email": {
             "type": "string",
             "maxLength": 254,
-            "pattern": "^[^@\\s<>,;]+@[^@\\s<>,;]+\\.[^@\\s<>,;]+$",
+            "pattern": "^[^@\\s\\p{C}<>,;]+@[^@\\s\\p{C}<>,;]+\\.[^@\\s\\p{C}<>,;]+$",
             "title": "Email"
           },
           "alias": {
@@ -12288,6 +12665,17 @@
                 "type": "null"
               }
             ]
+          },
+          "challenge": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Challenge"
           }
         },
         "type": "object",
@@ -12533,6 +12921,10 @@
             },
             "type": "array",
             "title": "Leads"
+          },
+          "second_factor_needed": {
+            "type": "boolean",
+            "title": "Second Factor Needed"
           }
         },
         "type": "object",
@@ -12544,7 +12936,8 @@
           "home_lon",
           "role",
           "owner",
-          "leads"
+          "leads",
+          "second_factor_needed"
         ],
         "title": "TeamView",
         "description": "A team as its members see it."

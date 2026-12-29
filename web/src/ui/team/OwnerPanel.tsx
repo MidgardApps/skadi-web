@@ -2,7 +2,8 @@ import { useNavigate } from "react-router";
 
 import { ask } from "../../api/client.ts";
 import { useAction, useServices } from "../context.tsx";
-import { Form, Input } from "../parts/Form.tsx";
+import { Proof, proofOf } from "../account/Proof.tsx";
+import { Form } from "../parts/Form.tsx";
 import { Section } from "../parts/Page.tsx";
 import { useTeam } from "../session.tsx";
 
@@ -16,7 +17,7 @@ export function OwnerPanel() {
       ask(
         api.POST("/api/v1/teams/{team_id}/delete", {
           params: { path: { team_id: team.id } },
-          body: { password: String(form.get("password")) },
+          body: proofOf(form),
         }),
       ),
     () => void navigate("/"),
@@ -38,13 +39,7 @@ export function OwnerPanel() {
         error={remove.error}
         look="danger"
       >
-        <Input
-          label="A tua palavra-passe"
-          name="password"
-          type="password"
-          autoComplete="current-password"
-          required
-        />
+        <Proof />
       </Form>
     </Section>
   );

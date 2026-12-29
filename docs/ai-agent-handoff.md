@@ -29,6 +29,8 @@ Living snapshot for the next agent. The backlog is [issues.yml](issues.yml). Gua
 | `SKW-021` Fixes of the wave 10 review | Done in 1.8.0. `web/src/listLayout.ts` (`codesOf`), the mutation groups `league` and `refund`, and image checks in the local gate |
 | `SKW-022` AGPL, source link, and result link | Done in 1.8.0. `web/src/source.ts`, `web/src/ui/layout/Footer.tsx`, `Proof` in `web/src/ui/results/ResultsPage.tsx` |
 | `SKW-023` Move to MidgardApps | Done in 1.8.1. The image is a private package of the organisation, and skadi-api 1.8.2 starts it |
+| `SKW-024` Second factor | Done in 1.9.0. `web/src/ui/account/Factor.tsx`, `SignIn.tsx`, `Proof.tsx` (password and code before what cannot be undone), `FactorNeeded.tsx`, `web/e2e/factor.spec.ts` |
+| `SKW-025` Slow connections | Done in 1.9.0. `web/nginx.conf`, found by the attack test |
 
 ## Commands / CI
 
@@ -71,6 +73,7 @@ Pinned reusable workflows: `commondevops` v6.33.0, `containerdevops` 6.27.0, `no
   Sign-out and account deletion lock the vault, clear the query and mutation caches, and end push.
 - `SignedIn` gives the pages the account id as their key, and the query of the account drops every other
   answer when the id changes. So nothing of one account reaches another in the same tab.
+- An admin without a second factor counts as an athlete for the server when it asks for one. `second_factor_needed` of the team says so, and `WithoutRights` in `web/src/ui/session.tsx` then explains it.
 - Browser tests import `test` from `web/e2e/fixtures.ts`. Pages from `person()` are watched too.
 
 ## Known pitfalls
@@ -139,5 +142,6 @@ Pinned reusable workflows: `commondevops` v6.33.0, `containerdevops` 6.27.0, `no
 
 - Wave 11 (1.8.0 on 2026-12-28): SKW-020 to SKW-022, with skadi-api 1.8.0.
 - Move to MidgardApps (1.8.1 on 2026-12-28): links, image name, and the access to the CI images (SKW-023).
+- Second factor (1.9.0 on 2026-12-29): SKW-024, with skadi-api 1.10.0.
 
-*Last updated: 2026-12-29 — the contract is that of skadi-api 1.9.0, which the test VM runs with the web app 1.8.1 and the tunnel off. Next: the screens of the second factor.*
+*Last updated: 2026-12-29 — 1.9.0 has the screens of the second factor and needs skadi-api 1.10.0. Next: skadi-api 1.11.0 starts this image and asks admins for a second factor.*

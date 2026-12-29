@@ -823,3 +823,52 @@ milestones:
             instructions:
               files: [.github/workflows/ops.yml, .github/workflows/images.yml, .github/workflows/release.yml, .github/workflows/rescan.yml, web/src/source.ts, web/api.lock, docker-compose.e2e.yml, scripts/check-api-image.sh]
             verification: [sh scripts/check-ci-local.sh, gh attestation verify]
+
+      - id: SKW-024
+        status: done
+        title: Add the screens of the second factor
+        overview:
+          problem: >-
+            A password alone opens an account, and with it the names, addresses, and money of a whole team when
+            the account runs it. skadi-api can ask for a second factor, but nobody can turn it on without a screen.
+          goal: Somebody without technical knowledge protects the account in two minutes, and gets in without the phone.
+        decision: >-
+          In the context of accounts that run a team, facing passwords that people use on several sites, we decided
+          codes of an authenticator app with recovery codes, to achieve a second factor that works offline and on
+          every phone, accepting that a false page can still ask for a code, which only passkeys prevent.
+        acceptance_criteria:
+          - The key and the challenge of the sign-in stay in the memory of one page, never in an address or a cache
+          - The QR code is drawn in the browser, and its library loads only on that screen
+          - Somebody without the phone signs in with a recovery code, and sees how many are left
+          - An admin without a second factor reads what is missing on every page that the server refuses
+        guardrail_refs: [APP-AUTH-003, NODE-TEST-004, WEB-A11Y-001, SC-LIC-005]
+        tasks:
+          - id: SKW-024-T1
+            status: done
+            title: Set up the second factor, sign in with it, and prove it before what cannot be undone
+            instructions:
+              files: [web/src/ui/account/Factor.tsx, web/src/ui/account/QrCode.tsx, web/src/ui/account/Proof.tsx, web/src/ui/account/FactorNeeded.tsx, web/src/ui/account/SignIn.tsx, web/src/ui/session.tsx, web/src/ui/team/Members.tsx, web/src/ui/team/OwnerPanel.tsx, web/e2e/factor.spec.ts]
+            verification: [web/src/ui/account/factor.test.tsx passes, sh scripts/e2e.sh factor]
+
+      - id: SKW-025
+        status: done
+        title: Keep the web server open while many connections are slow
+        overview:
+          problem: >-
+            The attack test opened 400 connections that never finished their request. The web server takes 128,
+            so nobody else got an answer for a minute, and 60 requests at the same time already lost some.
+          goal: Slow or many connections of one client keep nobody else out.
+        decision: >-
+          In the context of a web server behind a tunnel, facing connections that somebody keeps open on purpose,
+          we decided on 2048 connections and a wait of 10 to 15 seconds for a client that sends nothing, to achieve
+          that the app stays open, accepting that a connection that stalls longer has to try again.
+        acceptance_criteria:
+          - A normal request is answered while 400 connections are open and send nothing
+        guardrail_refs: [WEB-SEC-001, NODE-TEST-004]
+        tasks:
+          - id: SKW-025-T1
+            status: done
+            title: Take more connections, and end the ones that stall
+            instructions:
+              files: [web/nginx.conf, web/e2e/headers.spec.ts]
+            verification: [sh scripts/e2e.sh headers]

@@ -1,5 +1,8 @@
 import { defineConfig, devices } from "@playwright/test";
 
+/** The address of a visitor, as the tunnel would report it. Each project gets one, because the API counts sign-ins. */
+const visitor = (address: string) => ({ extraHTTPHeaders: { "X-Forwarded-For": address } });
+
 /** The browser tests. `scripts/e2e.sh` starts the stack that they need. */
 export default defineConfig({
   testDir: "e2e",
@@ -15,8 +18,12 @@ export default defineConfig({
     trace: "retain-on-failure",
   },
   projects: [
-    { name: "desktop", use: { ...devices["Desktop Chrome"] } },
+    { name: "desktop", use: { ...devices["Desktop Chrome"], ...visitor("203.0.113.1") } },
     // The test of the pages sets its own widths.
-    { name: "mobile", testIgnore: /pages\.spec\.ts/, use: { ...devices["Pixel 7"] } },
+    {
+      name: "mobile",
+      testIgnore: /pages\.spec\.ts/,
+      use: { ...devices["Pixel 7"], ...visitor("203.0.113.2") },
+    },
   ],
 });

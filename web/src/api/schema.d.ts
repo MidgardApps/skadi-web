@@ -95,9 +95,29 @@ export interface paths {
         put?: never;
         /**
          * Login
-         * @description Sign in.
+         * @description Sign in. An account with a second factor gets a challenge and no session.
          */
         post: operations["login_api_v1_auth_login_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/auth/login/code": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Login Code
+         * @description Finish a sign-in with a code of the second factor.
+         */
+        post: operations["login_code_api_v1_auth_login_code_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -283,6 +303,106 @@ export interface paths {
          * @description End one session of this account.
          */
         delete: operations["close_session_api_v1_auth_sessions__session_id__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/auth/factor": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Factor State
+         * @description Tell whether the second factor is on, and how many recovery codes are left.
+         */
+        get: operations["factor_state_api_v1_auth_factor_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/auth/factor/setup": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Set Up
+         * @description Return a new key for an authenticator app. It counts only after its first code.
+         */
+        post: operations["set_up_api_v1_auth_factor_setup_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/auth/factor/confirm": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Confirm
+         * @description Turn the second factor on with the first code. The other sessions end.
+         */
+        post: operations["confirm_api_v1_auth_factor_confirm_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/auth/factor/recovery-codes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Renew Codes
+         * @description Replace the recovery codes.
+         */
+        post: operations["renew_codes_api_v1_auth_factor_recovery_codes_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/auth/factor/off": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Turn Off
+         * @description Turn the second factor off.
+         */
+        post: operations["turn_off_api_v1_auth_factor_off_post"];
+        delete?: never;
         options?: never;
         head?: never;
         patch?: never;
@@ -2564,6 +2684,14 @@ export interface components {
             years: number[];
         };
         /**
+         * CodeOnly
+         * @description The first code of an authenticator app.
+         */
+        CodeOnly: {
+            /** Code */
+            code: string;
+        };
+        /**
          * ColumnRoles
          * @description The number of the column that holds each thing, in the words of sports-scraper.
          */
@@ -2975,6 +3103,26 @@ export interface components {
             sealed: components["schemas"]["Sealed"];
         };
         /**
+         * FactorSetup
+         * @description A new key for an authenticator app: as text, and as the address of the picture.
+         */
+        FactorSetup: {
+            /** Key */
+            key: string;
+            /** Address */
+            address: string;
+        };
+        /**
+         * FactorView
+         * @description The second factor of the signed-in account.
+         */
+        FactorView: {
+            /** On */
+            on: boolean;
+            /** Recovery Codes Left */
+            recovery_codes_left: number;
+        };
+        /**
          * Facts
          * @description Everything about a race that does not depend on the team or the time of day.
          */
@@ -3087,6 +3235,16 @@ export interface components {
         HideBody: {
             /** Reason */
             reason: string;
+        };
+        /**
+         * Identity
+         * @description The current password, and a code when the account has a second factor.
+         */
+        Identity: {
+            /** Password */
+            password: string;
+            /** Code */
+            code?: string | null;
         };
         /**
          * Import
@@ -3278,6 +3436,16 @@ export interface components {
             device?: string;
         };
         /**
+         * LoginCode
+         * @description The second step of a sign-in: the challenge of the first step, and a code.
+         */
+        LoginCode: {
+            /** Challenge */
+            challenge: string;
+            /** Code */
+            code: string;
+        };
+        /**
          * Logistics
          * @description What the organizer offers on the day.
          */
@@ -3452,7 +3620,7 @@ export interface components {
         };
         /**
          * NewOwner
-         * @description The admin who gets the team.
+         * @description The admin who gets the team. An owner with a second factor adds the password and a code.
          */
         NewOwner: {
             /**
@@ -3460,6 +3628,10 @@ export interface components {
              * Format: uuid
              */
             user_id: string;
+            /** Password */
+            password?: string | null;
+            /** Code */
+            code?: string | null;
         };
         /**
          * NewPassword
@@ -4126,6 +4298,14 @@ export interface components {
             until: string;
         };
         /**
+         * RecoveryCodes
+         * @description Codes for somebody without the phone. Each works once, and they are shown only here.
+         */
+        RecoveryCodes: {
+            /** Codes */
+            codes: string[];
+        };
+        /**
          * Refresh
          * @description The refresh token of a phone.
          */
@@ -4588,6 +4768,8 @@ export interface components {
          */
         SignedIn: {
             tokens: components["schemas"]["Tokens"] | null;
+            /** Challenge */
+            challenge?: string | null;
         };
         /**
          * Signup
@@ -4701,6 +4883,8 @@ export interface components {
             owner: boolean;
             /** Leads */
             leads: string[];
+            /** Second Factor Needed */
+            second_factor_needed: boolean;
         };
         /**
          * Terms
@@ -5245,6 +5429,39 @@ export interface operations {
             };
         };
     };
+    login_code_api_v1_auth_login_code_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LoginCode"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SignedIn"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     refresh_api_v1_auth_refresh_post: {
         parameters: {
             query?: never;
@@ -5453,7 +5670,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["PasswordOnly"];
+                "application/json": components["schemas"]["Identity"];
             };
         };
         responses: {
@@ -5505,6 +5722,156 @@ export interface operations {
             cookie?: never;
         };
         requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    factor_state_api_v1_auth_factor_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FactorView"];
+                };
+            };
+        };
+    };
+    set_up_api_v1_auth_factor_setup_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PasswordOnly"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FactorSetup"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    confirm_api_v1_auth_factor_confirm_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CodeOnly"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RecoveryCodes"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    renew_codes_api_v1_auth_factor_recovery_codes_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Identity"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RecoveryCodes"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    turn_off_api_v1_auth_factor_off_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Identity"];
+            };
+        };
         responses: {
             /** @description Successful Response */
             204: {
@@ -5955,7 +6322,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["PasswordOnly"];
+                "application/json": components["schemas"]["Identity"];
             };
         };
         responses: {

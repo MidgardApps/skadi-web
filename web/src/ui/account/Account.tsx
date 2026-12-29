@@ -12,6 +12,8 @@ import { Badge, Page, Section } from "../parts/Page.tsx";
 import { Failure, Loaded, Message } from "../parts/States.tsx";
 import { useMe } from "../session.tsx";
 import { useVault } from "../vault/VaultProvider.tsx";
+import { Factor } from "./Factor.tsx";
+import { Proof, proofOf } from "./Proof.tsx";
 import { useLogout, useSignedOut } from "./signOut.ts";
 import { Alias, aliasOf, NewPassword } from "./SignUp.tsx";
 
@@ -59,6 +61,7 @@ export function Account() {
       <Profile />
       <ResultNames />
       <Password />
+      <Factor />
       <Devices />
       <NewTeam />
       <Farewell />
@@ -212,9 +215,7 @@ function Farewell() {
   const [sure, setSure] = useState(false);
   const remove = useAction(
     async (form: FormData) => {
-      await ask(
-        api.POST("/api/v1/auth/me/delete", { body: { password: String(form.get("password")) } }),
-      );
+      await ask(api.POST("/api/v1/auth/me/delete", { body: proofOf(form) }));
       await forgetVault(id);
       // The account is gone from the server, and only this browser still has its subscription.
       await stopPush(async () => undefined).catch(() => undefined);
@@ -235,13 +236,7 @@ function Farewell() {
           error={remove.error}
           look="danger"
         >
-          <Input
-            label="Palavra-passe"
-            name="password"
-            type="password"
-            autoComplete="current-password"
-            required
-          />
+          <Proof />
         </Form>
       ) : (
         <Action look="danger" onClick={() => setSure(true)}>

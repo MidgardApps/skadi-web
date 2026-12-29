@@ -4,6 +4,7 @@ import { Link, useNavigate } from "react-router";
 import { ask, type Schemas } from "../../api/client.ts";
 import { formatDay } from "../../format.ts";
 import { ROLES } from "../../labels.ts";
+import { FactorAlert } from "../account/FactorNeeded.tsx";
 import { useAction, useServices } from "../context.tsx";
 import { Action, Form, Input, numeric, Select, value } from "../parts/Form.tsx";
 import { Page, Section } from "../parts/Page.tsx";
@@ -24,6 +25,7 @@ export function TeamPage() {
   const owner = useQuery(read.team(team.id)).data?.owner ?? false;
   return (
     <Page title={team.name} actions={<AdminLinks />}>
+      <FactorAlert team={team.id} />
       <Members owner={owner} />
       <Sections />
       <OwnProfile />

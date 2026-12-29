@@ -1,9 +1,11 @@
 import { useQuery } from "@tanstack/react-query";
+import { useState } from "react";
 
 import { ask, type Schemas } from "../../api/client.ts";
 import { ROLES } from "../../labels.ts";
 import { useAction, useServices } from "../context.tsx";
-import { Action } from "../parts/Form.tsx";
+import { Proof, proofOf, useFactorOn } from "../account/Proof.tsx";
+import { Action, Form } from "../parts/Form.tsx";
 import { Badge, Section } from "../parts/Page.tsx";
 import { Failure, Loaded } from "../parts/States.tsx";
 import { useMe, useTeam } from "../session.tsx";
@@ -129,21 +131,42 @@ function MemberActions({ member }: { member: Member }) {
 function PassOn({ member }: { member: Member }) {
   const { api } = useServices();
   const { id } = useTeam();
-  const pass = useAction(() =>
+  const guarded = useFactorOn();
+  const [asking, setAsking] = useState(false);
+  const pass = useAction((proof: { password?: string; code?: string }) =>
     ask(
       api.PUT("/api/v1/teams/{team_id}/owner", {
         params: { path: { team_id: id } },
-        body: { user_id: member.user_id },
+        body: { user_id: member.user_id, ...proof },
       }),
     ),
   );
+  const label = `Passar a equipa a ${member.alias}`;
+  const warning = "Deixas de ser o dono, e continuas na administração.";
+  if (asking) {
+    return (
+      <div className="w-full">
+        <Form
+          onSubmit={(form) => pass.act(proofOf(form))}
+          submit={label}
+          busy={pass.busy}
+          error={pass.error}
+          look="danger"
+          extra={<Action onClick={() => setAsking(false)}>Cancelar</Action>}
+        >
+          <p className="text-soft">{warning}</p>
+          <Proof />
+        </Form>
+      </div>
+    );
+  }
   return (
     <>
       <Action
         busy={pass.busy}
-        confirm={`Passar a equipa a ${member.alias}? Deixas de ser o dono, e continuas na administração.`}
-        onClick={() => pass.act()}
-        label={`Passar a equipa a ${member.alias}`}
+        confirm={guarded ? undefined : `${label}? ${warning}`}
+        onClick={() => (guarded ? setAsking(true) : pass.act({}))}
+        label={label}
       >
         Passar a equipa
       </Action>

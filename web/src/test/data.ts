@@ -203,6 +203,7 @@ export const team: Schemas["TeamView"] = {
   role: "admin",
   owner: false,
   leads: [],
+  second_factor_needed: false,
 };
 
 /** Two sections. The account is an admin of the first one, unless a test says otherwise. */

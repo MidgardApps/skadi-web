@@ -6,6 +6,7 @@ import { Navigate, Outlet, useLocation, useParams } from "react-router";
 
 import type { Schemas } from "../api/client.ts";
 import { useServices } from "./context.tsx";
+import { FactorNeeded } from "./account/FactorNeeded.tsx";
 import { NotFound } from "./layout/NotFound.tsx";
 import { Loaded } from "./parts/States.tsx";
 
@@ -93,19 +94,30 @@ export function useDecides(sectionId: string | null): boolean {
 /** Show the pages below only to members, or only to admins. */
 export function InTeam({ admins = false }: { admins?: boolean }) {
   const team = useMaybeTeam();
-  return team && (team.admin || !admins) ? <Outlet /> : <NotFound />;
+  if (!team) {
+    return <NotFound />;
+  }
+  return team.admin || !admins ? <Outlet /> : <WithoutRights id={team.id} />;
 }
 
 /** Show the pages below only to somebody who runs the team or one of its sections. */
 export function Leading() {
   const team = useMaybeTeam();
-  return team ? team.admin ? <Outlet /> : <LeadingSection id={team.id} /> : <NotFound />;
+  return team ? team.admin ? <Outlet /> : <WithoutRights id={team.id} leads /> : <NotFound />;
 }
 
-function LeadingSection({ id }: { id: string }) {
+/** Somebody who does not run the team. An admin without a second factor reads what is missing. */
+function WithoutRights({ id, leads = false }: { id: string; leads?: boolean }) {
   const { read } = useServices();
   const query = useQuery(read.team(id));
   return (
-    <Loaded query={query}>{({ leads }) => (leads.length > 0 ? <Outlet /> : <NotFound />)}</Loaded>
+    <Loaded query={query}>
+      {(team) => {
+        if (leads && team.leads.length > 0) {
+          return <Outlet />;
+        }
+        return team.second_factor_needed ? <FactorNeeded /> : <NotFound />;
+      }}
+    </Loaded>
   );
 }

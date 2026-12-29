@@ -61,6 +61,11 @@ export function reads(api: Api) {
         queryKey: ["sessions"],
         queryFn: () => ask(api.GET("/api/v1/auth/sessions")),
       }),
+    factor: () =>
+      queryOptions({
+        queryKey: ["factor"],
+        queryFn: () => ask(api.GET("/api/v1/auth/factor")),
+      }),
     team: (id: string) =>
       queryOptions({
         queryKey: ["team", id],
