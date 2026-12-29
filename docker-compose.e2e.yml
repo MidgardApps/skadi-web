@@ -1,6 +1,6 @@
 # The real API behind the web app, with a calendar of made-up races. For the browser tests only.
 x-api: &api
-  image: ${SKADI_API_IMAGE:-ghcr.io/midgardapps/skadi-api:1.8.1@sha256:7d2f6d2227a512b69db96c7253310b8deba528c84d9e278a8c5d692617f34eed}
+  image: ${SKADI_API_IMAGE:-ghcr.io/midgardapps/skadi-api:1.8.2@sha256:9476202ba9956c5bf5e0968392fd6678252c876352a492bc06d98a9c84a4c654}
   environment:
     DATABASE_URL: postgresql+psycopg://skadi:e2e-only@postgres:5432/skadi
     SESSION_SECRET: e2e-only-0123456789-0123456789-01234

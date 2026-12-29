@@ -72,6 +72,14 @@ grep -q "container-lint.yml@${CONTAINER_PIN}" .github/workflows/images.yml
 
 echo "==> contract (client-contract: lock and release)"
 python3 .github/scaffold/scripts/contract_lock.py --root . --lock web/api.lock check --release
+# The hosted job runs with fail_on_outdated: the lock has to name the newest release.
+api_repo=$(jq -r .repository web/api.lock)
+api_locked=$(jq -r .tag web/api.lock)
+api_newest=$(gh api "repos/${api_repo}/releases/latest" --jq .tag_name)
+if [ "$api_locked" != "$api_newest" ]; then
+	echo "web/api.lock has ${api_repo} ${api_locked}, and the newest release is ${api_newest}" >&2
+	exit 1
+fi
 
 # docs, policy, pins, scaffold, threshold drift, and suppressions of the hosted workflow, from the pinned
 # commondevops. The guardrails token is not needed here.

@@ -28,7 +28,7 @@ Living snapshot for the next agent. The backlog is [issues.yml](issues.yml). Gua
 | `SKW-020` Optional name, address by choice | Done in 1.8.0. `aliasOf` in `web/src/ui/account/SignUp.tsx`, `web/src/ui/team/OwnAddress.tsx`, `web/e2e/address.spec.ts` |
 | `SKW-021` Fixes of the wave 10 review | Done in 1.8.0. `web/src/listLayout.ts` (`codesOf`), the mutation groups `league` and `refund`, and image checks in the local gate |
 | `SKW-022` AGPL, source link, and result link | Done in 1.8.0. `web/src/source.ts`, `web/src/ui/layout/Footer.tsx`, `Proof` in `web/src/ui/results/ResultsPage.tsx` |
-| `SKW-023` Move to MidgardApps | 1.8.1, after skadi-api 1.8.1. It takes the contract and the image of that release |
+| `SKW-023` Move to MidgardApps | Done in 1.8.1. The image is a private package of the organisation, and skadi-api 1.8.2 starts it |
 
 ## Commands / CI
 
@@ -117,10 +117,11 @@ Pinned reusable workflows: `commondevops` v6.33.0, `containerdevops` 6.27.0, `no
 - `@stryker-mutator/core` pins `minimatch ~10.2`, which has two advisories. `web/package.json` overrides it to 11.x under Stryker only (#49). Drop the override when Stryker moves to minimatch 11.
 - The machine default `node` may be 22; the web tests need Node 24. The gate runs them in containers, but a direct `npm test` or Stryker run needs Node 24 first on `PATH`.
 - The local gate moves `.cache` away while it checks ignore dates, because `commondevops` has its own.
+- Do not start the browser tests in the last minutes before midnight UTC. The race of today in `web/e2e/calendar.mjs` is then a race of yesterday, and `league.spec.ts` waits for it until its time limit.
+- A release of `skadi-api` makes the contract of every later pull request here old, because `client-contract` wants the newest release. Run `npm run contract -- update <tag>` and change the digest in `docker-compose.e2e.yml` first.
 
 ## Suggested next work
 
-- After 1.8.1: make the image public, and release skadi-api 1.8.2, whose production stack starts it.
 - `SKW-019-T2`: move to a newer TypeScript when `openapi-typescript` and `typescript-eslint` accept it. Then
   remove its entry under `ignore` in `.github/dependabot.yml` and the deviation SC-DEP-003 (review 2027-06-30).
 - Move to a newer LTS of Node in one step: the gates, `web/Dockerfile`, `docker-compose.e2e.yml`, the
@@ -137,4 +138,4 @@ Pinned reusable workflows: `commondevops` v6.33.0, `containerdevops` 6.27.0, `no
 - Wave 11 (1.8.0 on 2026-12-28): SKW-020 to SKW-022, with skadi-api 1.8.0.
 - Move to MidgardApps (1.8.1 on 2026-12-28): links, image name, and the access to the CI images (SKW-023).
 
-*Last updated: 2026-12-28 — next is skadi-api 1.8.2 with the image of 1.8.1.*
+*Last updated: 2026-12-28 — skadi-api 1.8.2 runs the image of 1.8.1 on the test VM, with the tunnel off.*
