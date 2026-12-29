@@ -9,7 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
-- The contract and the browser tests use skadi-api 1.8.2. Only its version number changed.
+- The contract and the browser tests use skadi-api 1.9.0. Only its version number changed. The browser tests turn off its new limit on requests, because all of them share one address.
 
 ## [1.8.1] - 2026-12-28
 
