@@ -30,6 +30,7 @@ Living snapshot for the next agent. The backlog is [issues.yml](issues.yml). Gua
 | `SKW-022` AGPL, source link, and result link | Done in 1.8.0. `web/src/source.ts`, `web/src/ui/layout/Footer.tsx`, `Proof` in `web/src/ui/results/ResultsPage.tsx` |
 | `SKW-023` Move to MidgardApps | Done in 1.8.1. The image is a private package of the organisation, and skadi-api 1.8.2 starts it |
 | `SKW-024` Second factor | Done in 1.9.0. `web/src/ui/account/Factor.tsx`, `SignIn.tsx`, `Proof.tsx` (password and code before what cannot be undone), `FactorNeeded.tsx`, `web/e2e/factor.spec.ts` |
+| `SKW-025` Slow connections | Done in 1.9.0. `web/nginx.conf`, found by the attack test |
 
 ## Commands / CI
 

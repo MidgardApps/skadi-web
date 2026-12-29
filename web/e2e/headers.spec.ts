@@ -1,3 +1,5 @@
+import { connect, type Socket } from "node:net";
+
 import type { APIResponse } from "@playwright/test";
 
 import { expect, test } from "./fixtures.ts";
@@ -67,5 +69,30 @@ test("a missing asset is a 404 that names no version", async ({ request }) => {
     expect(missing.status()).toBe(404);
     expectHardened(missing, path);
     expect(await missing.text()).not.toMatch(/nginx\/\d/);
+  }
+});
+
+test("400 clients that never finish their request keep nobody else out", async ({
+  request,
+  baseURL,
+}) => {
+  const { hostname, port } = new URL(baseURL ?? "");
+  const slow = await Promise.all(
+    Array.from(
+      { length: 400 },
+      () =>
+        new Promise<Socket>((resolve, reject) => {
+          const socket = connect(Number(port), hostname, () => {
+            socket.write("GET / HTTP/1.1\r\nHost: x\r\nX-Slow: ");
+            resolve(socket);
+          });
+          socket.on("error", reject);
+        }),
+    ),
+  );
+  try {
+    expect((await request.get("/api/v1/health")).status()).toBe(200);
+  } finally {
+    slow.forEach((socket) => socket.destroy());
   }
 });

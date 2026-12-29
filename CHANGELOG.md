@@ -23,6 +23,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   second factor.
 - The browser tests turn off the limit on requests of skadi-api, because all of them share one address.
 
+### Fixed
+
+- Many slow connections no longer block the web server for a minute. It takes 2048 connections in place of 128,
+  and ends one that sends nothing for 10 to 15 seconds.
+
 ## [1.8.1] - 2026-12-28
 
 ### Changed
