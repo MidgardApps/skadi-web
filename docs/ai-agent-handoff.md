@@ -117,6 +117,7 @@ Pinned reusable workflows: `commondevops` v6.33.0, `containerdevops` 6.27.0, `no
 - `@stryker-mutator/core` pins `minimatch ~10.2`, which has two advisories. `web/package.json` overrides it to 11.x under Stryker only (#49). Drop the override when Stryker moves to minimatch 11.
 - The machine default `node` may be 22; the web tests need Node 24. The gate runs them in containers, but a direct `npm test` or Stryker run needs Node 24 first on `PATH`.
 - The local gate moves `.cache` away while it checks ignore dates, because `commondevops` has its own.
+- Do not start the browser tests in the last minutes before midnight UTC. The race of today in `web/e2e/calendar.mjs` is then a race of yesterday, and `league.spec.ts` waits for it until its time limit.
 - A release of `skadi-api` makes the contract of every later pull request here old, because `client-contract` wants the newest release. Run `npm run contract -- update <tag>` and change the digest in `docker-compose.e2e.yml` first.
 
 ## Suggested next work
