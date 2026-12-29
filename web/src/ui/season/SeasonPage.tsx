@@ -7,6 +7,7 @@ import { formatMoment, formatMonth, today } from "../../format.ts";
 import { groupBy } from "../../group.ts";
 import { enrollmentStatus, stageName, statusTone } from "../../labels.ts";
 import { useServices } from "../context.tsx";
+import { FactorAlert } from "../account/FactorNeeded.tsx";
 import { ExpiryAlert, QuestionAlert } from "../Home.tsx";
 import { Badge, Page } from "../parts/Page.tsx";
 import { Empty, Loaded } from "../parts/States.tsx";
@@ -39,13 +40,15 @@ export function SeasonPage() {
   const { read } = useServices();
   const [param, setParam] = useParam("vista");
   const [chosen, setChosen] = useParam("seccao");
-  const sections = useQuery(read.sections(useTeam().id)).data ?? [];
+  const team = useTeam();
+  const sections = useQuery(read.sections(team.id)).data ?? [];
   // An address can name a section that is gone. It then shows every race, as the list says.
   const section = sections.some((row) => row.id === chosen) ? chosen : "";
   const view = VIEWS.find(([key]) => key === param)?.[0] ?? "next";
   const setView = (next: View) => setParam(next === "next" ? "" : next);
   return (
     <Page title="Época" actions={view === "past" ? <YearSwitch /> : null}>
+      <FactorAlert team={team.id} />
       <ExpiryAlert />
       <QuestionAlert />
       <div role="group" aria-label="Provas a mostrar" className="flex flex-wrap gap-2">

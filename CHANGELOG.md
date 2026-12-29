@@ -7,9 +7,21 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.9.0] - 2026-12-29
+
+### Added
+
+- An account can have a second factor: "Conta" shows a QR code and a key for an authenticator app, then ten
+  recovery codes to copy or to save. The same section makes new codes and turns the second factor off.
+- The sign-in asks for a code of the app, or for a recovery code, when the account has a second factor.
+- An admin whose server asks for a second factor reads what is missing, instead of "Página não encontrada".
+
 ### Changed
 
-- The contract and the browser tests use skadi-api 1.9.0. Only its version number changed. The browser tests turn off its new limit on requests, because all of them share one address.
+- It needs skadi-api 1.10.0.
+- Deleting the account or a team, and giving a team to another admin, asks for a code too when the account has a
+  second factor.
+- The browser tests turn off the limit on requests of skadi-api, because all of them share one address.
 
 ## [1.8.1] - 2026-12-28
 

@@ -7,7 +7,7 @@ import { MemoryRouter, useLocation, useNavigate } from "react-router";
 import { createApi } from "../api/client.ts";
 import { App } from "../ui/App.tsx";
 import { newClient } from "../ui/context.tsx";
-import { address, consent, ids, me } from "./data.ts";
+import { address, consent, ids, me, team } from "./data.ts";
 
 interface Call {
   /** Method and path without the version, such as `GET /teams/1`. */
@@ -36,6 +36,8 @@ const DEFAULTS: Routes = {
   "GET /me/envelopes": [],
   "GET /me/result-names": { names: [] },
   "GET /auth/sessions": [],
+  "GET /auth/factor": { on: false, recovery_codes_left: 0 },
+  [`GET /teams/${ids.team}`]: { ...team, role: "athlete" },
   [`GET /teams/${ids.team}/sections`]: [],
   [`GET /teams/${ids.team}/profiles`]: [],
   [`GET /teams/${ids.team}/profiles/consent`]: consent,

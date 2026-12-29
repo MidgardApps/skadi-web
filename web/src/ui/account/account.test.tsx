@@ -210,7 +210,7 @@ test("leaving and deleting the account", async () => {
   account = me();
   const again = await open("/conta", routes);
   await press("Apagar a conta");
-  fill({ "Palavra-passe": "três palavras soltas" }, section("Apagar a conta"));
+  fill({ "A tua palavra-passe": "três palavras soltas" }, section("Apagar a conta"));
   await press("Apagar para sempre");
   await until(() => assert.ok(again.place().startsWith("/entrar")));
 });

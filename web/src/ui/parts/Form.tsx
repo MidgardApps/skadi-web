@@ -2,8 +2,8 @@
 
 import {
   useId,
+  type ComponentProps,
   type FormEvent,
-  type InputHTMLAttributes,
   type ReactNode,
   type SelectHTMLAttributes,
   type TextareaHTMLAttributes,
@@ -59,12 +59,7 @@ function Frame({
 }
 
 /** A text, date, or number input. */
-export function Input({
-  label,
-  help,
-  problem,
-  ...rest
-}: Labelled & InputHTMLAttributes<HTMLInputElement>) {
+export function Input({ label, help, problem, ...rest }: Labelled & ComponentProps<"input">) {
   return (
     <Frame label={label} help={help} problem={problem}>
       {(frame) => <input {...rest} {...frame} className={CONTROL} />}
@@ -116,7 +111,7 @@ export function Check({
   label,
   help,
   ...rest
-}: { label: ReactNode; help?: string } & InputHTMLAttributes<HTMLInputElement>) {
+}: { label: ReactNode; help?: string } & ComponentProps<"input">) {
   return (
     <label className="flex min-h-11 items-start gap-3 py-2 text-sm text-ink">
       <input type="checkbox" {...rest} className="mt-0.5 size-5 shrink-0 accent-(--accent)" />
