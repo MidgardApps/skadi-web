@@ -57,7 +57,7 @@ export function QuestionAlert() {
 
 /** The first page: the only team, a list of teams, or a form to create one. */
 export function Home() {
-  const { teams, alias, alias_chosen } = useMe();
+  const { teams, alias, alias_chosen, may_create_teams } = useMe();
   // Only on arrival: who creates a first team here goes to its members instead.
   const [only] = useState(() => (teams.length === 1 ? teams[0] : undefined));
   if (only) {
@@ -84,10 +84,17 @@ export function Home() {
         </ul>
       ) : (
         <p className="text-sm text-soft">
-          Ainda não estás em nenhuma equipa. Pede um convite a quem a administra, ou cria uma.
+          Ainda não estás em nenhuma equipa. Pede um convite a quem administra a tua equipa
+          {may_create_teams ? ", ou cria uma" : ""}.
         </p>
       )}
-      <NewTeam />
+      {may_create_teams ? (
+        <NewTeam />
+      ) : (
+        <p className="text-sm text-soft">
+          Só quem gere a Skadi pode autorizar alguém a criar equipas.
+        </p>
+      )}
     </Page>
   );
 }

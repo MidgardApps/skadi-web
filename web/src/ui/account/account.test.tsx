@@ -228,6 +228,13 @@ test("the first page without a team creates one", async () => {
   assert.equal(app.place(), `${teamPath}/membros`);
 });
 
+test("the first page says who may create a team", async () => {
+  await open("/", { "GET /auth/me": { ...me(), teams: [], may_create_teams: false } });
+  await see(/Pede um convite a quem administra a tua equipa/);
+  await see(/Só quem gere a Skadi pode autorizar/);
+  assert.equal(screen.queryByLabelText("Nome da equipa"), null);
+});
+
 test("the first page lists several teams, and opens the only one", async () => {
   const [team] = me().teams;
   await open("/", {

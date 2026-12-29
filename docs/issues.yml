@@ -872,3 +872,30 @@ milestones:
             instructions:
               files: [web/nginx.conf, web/e2e/headers.spec.ts]
             verification: [sh scripts/e2e.sh headers]
+
+      - id: SKW-026
+        status: done
+        title: Say who may create a team, and show the state of an invitation
+        overview:
+          problem: >-
+            The first page offered a new team to everybody without one, so an invited runner could found a team by
+            accident. An admin could not see that an invitation had expired or that its mail never left.
+          goal: Nobody meets a form that the server refuses, and an admin knows which invitation needs a new mail.
+        decision: >-
+          In the context of people who arrive without a team, facing a server that now decides who may create one,
+          we decided to show the form only to them and one sentence to everybody else, and to read the state of an
+          invitation again while its mail waits, to achieve a page that needs no reload, accepting one small
+          request every five seconds until the mail has left.
+        acceptance_criteria:
+          - An account without the permission sees no form, and reads whom to ask
+          - Each invitation says whether its mail waits, left, or failed, and whether it expired
+          - An expired or failed invitation can be sent again with one click
+          - A state that a later server adds breaks nothing
+        guardrail_refs: [APP-HTTP-005, NODE-TEST-004, WEB-A11Y-001]
+        tasks:
+          - id: SKW-026-T1
+            status: done
+            title: Show the permission on the first page, and the state in the list of invitations
+            instructions:
+              files: [web/src/ui/Home.tsx, web/src/ui/team/TeamPage.tsx, web/src/api/queries.ts, web/e2e/invitations.spec.ts]
+            verification: [web/src/ui/team/team.test.tsx and web/src/ui/account/account.test.tsx pass, sh scripts/e2e.sh invitations]

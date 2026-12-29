@@ -110,6 +110,9 @@ export function reads(api: Api) {
       queryOptions({
         queryKey: ["invitations", id],
         queryFn: () => ask(api.GET("/api/v1/teams/{team_id}/invitations", team(id))),
+        // The mail leaves some seconds after the invitation, so its state changes by itself.
+        refetchInterval: (query) =>
+          query.state.data?.some((row) => row.state === "sending") ? 5_000 : false,
       }),
     teamKey: (id: string) =>
       queryOptions({

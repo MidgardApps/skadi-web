@@ -7,9 +7,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.10.0] - 2026-12-29
+
+### Added
+
+- The team page says for each invitation whether the mail waits, left, or failed, and whether the invitation
+  expired. "Enviar de novo" sends a new one, and the old link stops working.
+
 ### Changed
 
-- The contract and the browser tests use skadi-api 1.11.0. Only its version number changed.
+- The first page offers "Criar equipa" only to an account that may create a team, and tells everybody else to ask
+  for an invitation.
+- It needs skadi-api 1.12.0.
 
 ## [1.9.0] - 2026-12-29
 
