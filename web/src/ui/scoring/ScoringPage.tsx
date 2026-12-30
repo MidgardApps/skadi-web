@@ -14,10 +14,9 @@ import { NumberInput, RuleEditor } from "./RuleEditor.tsx";
 import { useSaveScoring } from "./saveScoring.ts";
 
 const PRESETS: Readonly<Record<string, string>> = {
-  trail: "Trail",
   road: "Estrada",
-  mixed: "Estrada e trail",
-  youth: "Jovens e atletismo",
+  trail: "Trail",
+  youth: "Jovens",
   own: "Próprias",
 };
 
@@ -60,7 +59,15 @@ function newRule(taken: readonly Criterion[]): Criterion {
 
 function Editor({ saved, presets, scope }: { saved: Scoring; presets: Scoring[]; scope: Scope }) {
   const [draft, setDraft] = useState(saved);
-  const edit = (change: Partial<Scoring>) => setDraft({ ...draft, preset: "own", ...change });
+  // The own numbers come back when somebody only looked at a preset.
+  const [own, setOwn] = useState(saved.preset === "own" ? saved : null);
+  const edit = (change: Partial<Scoring>) => {
+    const next: Scoring = { ...draft, preset: "own", ...change };
+    setDraft(next);
+    setOwn(next);
+  };
+  const start = (name: string) =>
+    setDraft(presets.find(({ preset }) => preset === name) ?? own ?? { ...draft, preset: "own" });
   const save = useSaveScoring(scope.id);
   const { criteria } = draft;
   const whole = criteria.reduce((sum, rule) => sum + rule.weight, 0);
@@ -76,16 +83,13 @@ function Editor({ saved, presets, scope }: { saved: Scoring; presets: Scoring[];
       <Section
         title="Ponto de partida"
         icon={ICONS.races}
-        intro={`${scope.id ? "" : "Uma secção nova começa com estes critérios. "}Agora: ${PRESETS[draft.preset] ?? draft.preset}. Escolher outro substitui todas as regras.`}
+        intro={`${scope.id ? "" : "Uma secção nova começa com estes critérios. "}Escolher outro substitui todas as regras. “Próprias” são os teus números.`}
       >
         <Choices
           label="Ponto de partida"
-          options={presets.map(({ preset }) => ({
-            value: preset,
-            label: PRESETS[preset] ?? preset,
-          }))}
+          options={Object.entries(PRESETS).map(([value, label]) => ({ value, label }))}
           value={draft.preset}
-          onChange={(name) => setDraft(presets.find(({ preset }) => preset === name) ?? draft)}
+          onChange={start}
         />
       </Section>
       <Section
@@ -126,7 +130,7 @@ function General({ draft, edit }: { draft: Scoring; edit: (change: Partial<Scori
         checked={draft.normalize !== false}
         onChange={(event) => edit({ normalize: event.target.checked })}
       />
-      <div className="grid gap-3 sm:grid-cols-3">
+      <div className="grid items-end gap-3 sm:grid-cols-3">
         <NumberInput
           label="Dias entre provas"
           value={draft.clash_days ?? 6}

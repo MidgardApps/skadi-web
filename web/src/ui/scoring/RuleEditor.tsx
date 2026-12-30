@@ -61,7 +61,6 @@ const NUMBERS: Readonly<
   interest: [
     ["votes", "Votos", "percent", 0.5],
     ["spacing", "Data livre", "percent", 0.25],
-    ["priority", "Prioridade", "percent", 0.25],
     ["price", "Preço", "percent", 0],
     ["expensive_eur", "Preço que vale zero (€)", "plain", 40],
   ],
