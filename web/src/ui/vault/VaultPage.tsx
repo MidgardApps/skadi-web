@@ -1,57 +1,52 @@
-import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
-import { NavLink, Outlet } from "react-router";
+import { Outlet } from "react-router";
 
-import { userFingerprint } from "../../crypto/envelope.ts";
 import { formatDay, today } from "../../format.ts";
 import type { FieldName, Profile } from "../../crypto/vault.ts";
+import { withContent, type Consent, type OpenVault } from "../../vault/content.ts";
 import {
-  withContent,
-  withPasskey,
-  withPassphrase,
-  type Consent,
-  type OpenVault,
-} from "../../vault/content.ts";
-import { expiring, FIELDS, filled, problems, tidy } from "../../vault/fields.ts";
-import { vaultFile } from "../../vault/file.ts";
-import { createPasskey, passkeyOf, passkeysExist } from "../../vault/passkey.ts";
+  expiring,
+  FIELDS,
+  filled,
+  newProblems,
+  problems,
+  tidy,
+  type FieldGroup,
+} from "../../vault/fields.ts";
 import { useAction } from "../context.tsx";
-import { Action, Check, Form, Input, Select, value } from "../parts/Form.tsx";
-import { download } from "../parts/download.ts";
+import { yearsFrom } from "../../dateParts.ts";
+import { DateField } from "../parts/DateField.tsx";
+import { Action, Form, Input, Select, value } from "../parts/Form.tsx";
+import { ICONS } from "../parts/icons.ts";
 import { Page, Section } from "../parts/Page.tsx";
 import { Failure, Message } from "../parts/States.tsx";
-import { useMe } from "../session.tsx";
-import { NewPassphrase, readPassphrase, VaultGate } from "./Gate.tsx";
-import { Limits } from "./Limits.tsx";
+import { Tabs, type Tab } from "../parts/Tabs.tsx";
+import { VaultGate } from "./Gate.tsx";
 import { useVault } from "./VaultProvider.tsx";
 
-const TABS = [
-  ["/cofre", "Dados"],
-  ["/cofre/partilhas", "Partilhas"],
-  ["/cofre/registo", "Registo de acessos"],
-] as const;
+const TABS: readonly Tab[] = [
+  { to: "/cofre", label: "Dados", icon: ICONS.data },
+  { to: "/cofre/partilhas", label: "Partilhas", icon: ICONS.shares },
+  { to: "/cofre/registo", label: "Acessos", icon: ICONS.accesses },
+  { to: "/cofre/seguranca", label: "Segurança e cópias", icon: ICONS.safety },
+];
 
-/** The frame of the three vault pages. */
+/** The frame of the vault pages. */
 export function VaultFrame() {
   const { status, stored, lock, rollback } = useVault();
   return (
     <Page
       title="Cofre"
       intro="Os teus dados pessoais, cifrados."
-      actions={status === "open" ? <Action onClick={lock}>Fechar o cofre</Action> : null}
+      actions={
+        status === "open" ? (
+          <Action icon={ICONS.lock} onClick={lock}>
+            Fechar o cofre
+          </Action>
+        ) : null
+      }
     >
-      <nav aria-label="Cofre" className="flex gap-1 overflow-x-auto border-b border-line">
-        {TABS.map(([path, label]) => (
-          <NavLink
-            key={path}
-            to={path}
-            end
-            className="min-h-11 border-b-2 border-transparent px-3 py-2.5 text-sm font-medium whitespace-nowrap text-soft hover:text-ink aria-[current=page]:border-accent aria-[current=page]:text-accent"
-          >
-            {label}
-          </NavLink>
-        ))}
-      </nav>
+      <Tabs label="Cofre" tabs={TABS} exact="/cofre" />
       {rollback ? (
         <Message tone="warn">
           {stored
@@ -65,40 +60,18 @@ export function VaultFrame() {
   );
 }
 
-/** The data of the vault, and how to keep it. */
+/** The data of the vault, and what the teams may ask of it. */
 export function VaultPage() {
   return (
-    <>
-      <VaultGate>
-        {(open) => (
-          <>
-            <Completeness profile={open.content.profile} />
-            <Data open={open} />
-            <ConsentChoice open={open} />
-            <Copies open={open} />
-            <Keys open={open} />
-            <Identity open={open} />
-          </>
-        )}
-      </VaultGate>
-      <Limits />
-    </>
-  );
-}
-
-/** The fingerprint of the own key, which another admin compares before giving access. */
-function Identity({ open }: { open: OpenVault }) {
-  const print = useQuery({
-    queryKey: ["own-print", open.document.user_id, open.content.public_key],
-    queryFn: () => userFingerprint(open.document.user_id, open.content.public_key),
-  });
-  return (
-    <Section
-      title="A tua impressão"
-      intro="Se és administrador, outro administrador pede-te este código antes de te dar a chave da equipa. Dita-o ao telefone ou em pessoa."
-    >
-      <p className="font-mono text-lg font-semibold tracking-wide text-ink">{print.data ?? "…"}</p>
-    </Section>
+    <VaultGate>
+      {(open) => (
+        <>
+          <Completeness profile={open.content.profile} />
+          <Data open={open} />
+          <ConsentChoice open={open} />
+        </>
+      )}
+    </VaultGate>
   );
 }
 
@@ -138,44 +111,93 @@ function readProfile(form: FormData): Profile {
   return tidy(Object.fromEntries(FIELDS.map(({ name }) => [name, value(form, name)])));
 }
 
+const GROUPS: readonly [FieldGroup, string][] = [
+  ["person", "Pessoa"],
+  ["contact", "Contactos"],
+  ["sport", "Desporto"],
+];
+
 function Data({ open }: { open: OpenVault }) {
   const { change } = useVault();
-  const [wrong, setWrong] = useState<Partial<Record<FieldName, string>>>({});
+  const stored = open.content.profile;
+  // A value from before the checks shows what is wrong with it, and does not stop the others.
+  const [wrong, setWrong] = useState(() => problems(stored));
+  const [saves, setSaves] = useState(0);
   const store = useAction(async (form: FormData) => {
     const profile = readProfile(form);
-    const found = problems(profile);
-    setWrong(found);
-    if (Object.keys(found).length > 0) {
+    setWrong(problems(profile));
+    if (Object.keys(newProblems(profile, stored)).length > 0) {
       throw new Error("Há valores por corrigir.");
     }
     await change((now) => withContent(now, { profile }));
+    // The fields start again with what is stored, such as a number without its spaces.
+    setSaves((before) => before + 1);
   });
   return (
     <Section
       title="Dados de inscrição"
+      icon={ICONS.data}
       intro="Preenche só o que quiseres. Sem um campo, a equipa pode ter de to pedir."
     >
       {store.done ? <Message tone="good">Dados guardados.</Message> : null}
-      <Form onSubmit={store.act} submit="Guardar" busy={store.busy} error={store.error}>
-        <div className="grid gap-4 sm:grid-cols-2">
-          {FIELDS.map(({ name, options, ...field }) => {
-            const common = {
-              name,
-              problem: wrong[name],
-              defaultValue: open.content.profile[name] ?? "",
-              label: field.label,
-              help: field.help,
-              autoComplete: field.autoComplete ?? "off",
-            };
-            return options ? (
-              <Select key={name} {...common} options={[["", "—"], ...options]} />
-            ) : (
-              <Input key={name} {...common} type={field.type} maxLength={200} />
-            );
-          })}
-        </div>
+      <Form
+        onSubmit={store.act}
+        submit="Guardar"
+        icon={ICONS.save}
+        busy={store.busy}
+        error={store.error}
+      >
+        {GROUPS.map(([group, title]) => (
+          <fieldset key={`${group}${saves}`} className="space-y-3">
+            <legend className="text-sm font-semibold text-soft">{title}</legend>
+            <div className="grid gap-4 sm:grid-cols-2">
+              {FIELDS.filter((field) => field.group === group).map((field) => (
+                <DataField
+                  key={field.name}
+                  field={field}
+                  initial={stored[field.name] ?? ""}
+                  problem={wrong[field.name]}
+                />
+              ))}
+            </div>
+          </fieldset>
+        ))}
       </Form>
     </Section>
+  );
+}
+
+/** The years that make sense for a date: of birth, or of a document that ends. */
+function yearsOf(name: FieldName): string[] {
+  const now = Number(today().slice(0, 4));
+  return name === "birth_date" ? yearsFrom(now - 5, now - 100) : yearsFrom(now - 1, now + 10);
+}
+
+function DataField({
+  field: { name, label, type, options, help, autoComplete = "off", digits },
+  initial,
+  problem,
+}: {
+  field: (typeof FIELDS)[number];
+  initial: string;
+  problem: string | undefined;
+}) {
+  if (type === "date") {
+    return (
+      <DateField
+        label={label}
+        name={name}
+        years={yearsOf(name)}
+        defaultValue={initial}
+        problem={problem}
+      />
+    );
+  }
+  const common = { name, label, help, problem, defaultValue: initial, autoComplete };
+  return options ? (
+    <Select {...common} options={[["", "—"], ...options]} />
+  ) : (
+    <Input {...common} type={type} inputMode={digits ? "numeric" : undefined} maxLength={200} />
   );
 }
 
@@ -196,7 +218,7 @@ function ConsentChoice({ open }: { open: OpenVault }) {
   const { change } = useVault();
   const choose = useAction((consent: Consent) => change((now) => withContent(now, { consent })));
   return (
-    <Section title="Como partilhar">
+    <Section title="Como partilhar" icon={ICONS.shares}>
       <Failure text={choose.error} />
       <fieldset disabled={choose.busy} className="space-y-1">
         <legend className="sr-only">Como partilhar</legend>
@@ -216,73 +238,6 @@ function ConsentChoice({ open }: { open: OpenVault }) {
           </label>
         ))}
       </fieldset>
-    </Section>
-  );
-}
-
-function Copies({ open }: { open: OpenVault }) {
-  const { change, stored } = useVault();
-  const move = useAction((backup: boolean) => change((now) => withContent(now, {}), backup));
-  return (
-    <Section
-      title="Cópias"
-      intro="A cópia é tão segura como a tua frase-passe, porque está cifrada com ela."
-    >
-      <Failure text={move.error} />
-      <Check
-        label="Guardar uma cópia cifrada no servidor"
-        checked={stored?.backup ?? false}
-        disabled={move.busy}
-        onChange={(event) => move.act(event.target.checked)}
-      />
-      <Action onClick={() => download(vaultFile(open.document), "skadi.vault")}>
-        Exportar ficheiro .vault
-      </Action>
-    </Section>
-  );
-}
-
-function Keys({ open }: { open: OpenVault }) {
-  const me = useMe();
-  const { change } = useVault();
-  const passphrase = useAction(async (form: FormData) => {
-    const next = readPassphrase(form);
-    await change((now) => withPassphrase(now, next));
-  });
-  const passkey = useAction(async () => {
-    const secret = await createPasskey(me);
-    await change((now) => withPasskey(now, secret.credentialId, secret.prf));
-  });
-  return (
-    <Section title="Formas de abrir">
-      {passkeysExist() ? (
-        <div className="space-y-2">
-          <p className="text-sm text-soft">
-            {passkeyOf(open.document)
-              ? "Este cofre abre com uma chave de acesso e com a frase-passe."
-              : "Uma chave de acesso abre o cofre com a impressão digital, o rosto ou o PIN do dispositivo."}
-          </p>
-          <Failure text={passkey.error} />
-          <Action busy={passkey.busy} onClick={() => passkey.act()}>
-            {passkeyOf(open.document) ? "Trocar a chave de acesso" : "Criar chave de acesso"}
-          </Action>
-        </div>
-      ) : null}
-      <details className="rounded-lg border border-line p-3">
-        <summary className="text-sm font-medium text-ink">Mudar a frase-passe</summary>
-        <div className="space-y-4 pt-4">
-          {passphrase.done ? <Message tone="good">A frase-passe mudou.</Message> : null}
-          <Form
-            onSubmit={passphrase.act}
-            submit="Mudar frase-passe"
-            busy={passphrase.busy}
-            error={passphrase.error}
-            look="quiet"
-          >
-            <NewPassphrase />
-          </Form>
-        </div>
-      </details>
     </Section>
   );
 }

@@ -5,6 +5,7 @@ import { Link } from "react-router";
 import { ask, type Schemas } from "../../api/client.ts";
 import { useAction, useServices } from "../context.tsx";
 import { Action, Form, TextArea, value } from "../parts/Form.tsx";
+import { ICONS } from "../parts/icons.ts";
 import { Section } from "../parts/Page.tsx";
 import { buttonClass } from "../parts/styles.ts";
 import { sectionOf, useDecides, useTeam } from "../session.tsx";
@@ -32,7 +33,7 @@ export function RaceCircuits({
     return null;
   }
   return (
-    <Section title="Circuitos">
+    <Section icon={ICONS.distance} title="Circuitos">
       {names.length > 0 ? (
         <ul className="flex flex-wrap gap-2">
           {names.map((name) => (
@@ -53,7 +54,9 @@ export function RaceCircuits({
         <Editor raceId={raceId} names={found.team} onDone={() => setEditing(false)} />
       ) : null}
       {decides && !editing ? (
-        <Action onClick={() => setEditing(true)}>Mudar os circuitos da equipa</Action>
+        <Action icon={ICONS.edit} onClick={() => setEditing(true)}>
+          Mudar os circuitos da equipa
+        </Action>
       ) : null}
     </Section>
   );
@@ -93,6 +96,7 @@ function Editor({
   );
   return (
     <Form
+      icon={ICONS.save}
       onSubmit={save.act}
       submit="Guardar"
       busy={save.busy}

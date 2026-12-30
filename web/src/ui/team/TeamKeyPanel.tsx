@@ -15,6 +15,7 @@ import {
 import { checkAdmin, printOfAdmin, trustAdmin, type AdminTrust } from "../../vault/trust.ts";
 import { useAction, useServices } from "../context.tsx";
 import { Action } from "../parts/Form.tsx";
+import { ICONS } from "../parts/icons.ts";
 import { Badge, Section } from "../parts/Page.tsx";
 import { Failure, Loaded, Message } from "../parts/States.tsx";
 import { useTeam } from "../session.tsx";
@@ -30,6 +31,7 @@ export function TeamKeyPanel() {
   const query = useQuery(read.teamKey(useTeam().id));
   return (
     <Section
+      icon={ICONS.password}
       title="Chave da equipa"
       intro="Os atletas cifram os dados para esta chave. Só os administradores com uma cópia os conseguem abrir."
     >
@@ -88,7 +90,7 @@ function Changed({ print }: { print: string }) {
         acesso.
       </p>
       <Failure text={confirm.error} />
-      <Action busy={confirm.busy} onClick={() => confirm.act()}>
+      <Action icon={ICONS.check} busy={confirm.busy} onClick={() => confirm.act()}>
         Confirmar a chave nova
       </Action>
     </Message>
@@ -154,7 +156,7 @@ function TeamKey({ view, open }: { view: KeyView; open: OpenVault }) {
         </Message>
         <Failure text={create.error} />
         <Skipped admins={skipped} />
-        <Action look="main" busy={create.busy} onClick={() => create.act()}>
+        <Action icon={ICONS.add} look="main" busy={create.busy} onClick={() => create.act()}>
           Criar chave da equipa
         </Action>
       </div>
@@ -171,6 +173,7 @@ function TeamKey({ view, open }: { view: KeyView; open: OpenVault }) {
         ))}
       </ul>
       <Action
+        icon={ICONS.again}
         busy={create.busy}
         confirm="Criar uma chave nova? As partilhas abertas são apagadas, e os atletas têm de partilhar outra vez."
         onClick={() => create.act()}
@@ -284,6 +287,7 @@ function Granting({
     <div className="space-y-1 text-right">
       <Failure text={grant.error} />
       <Action
+        icon={ICONS.check}
         busy={grant.busy}
         onClick={() => grant.act({ confirm: false, grant: true })}
         label={`Dar acesso a ${admin.alias}`}
@@ -314,7 +318,11 @@ function Compare({
   });
   if (!shown) {
     return (
-      <Action onClick={() => setShown(true)} label={`Comparar a impressão de ${admin.alias}`}>
+      <Action
+        icon={ICONS.finger}
+        onClick={() => setShown(true)}
+        label={`Comparar a impressão de ${admin.alias}`}
+      >
         Comparar impressão
       </Action>
     );
@@ -331,6 +339,7 @@ function Compare({
       <div className="flex flex-wrap gap-2">
         {canGrant ? (
           <Action
+            icon={ICONS.check}
             look="main"
             busy={grant.busy || !print.data}
             onClick={() => grant.act({ confirm: true, grant: true })}
@@ -340,6 +349,7 @@ function Compare({
           </Action>
         ) : (
           <Action
+            icon={ICONS.check}
             busy={grant.busy || !print.data}
             onClick={() => grant.act({ confirm: true, grant: false })}
             label={`Confirmar a impressão de ${admin.alias}`}

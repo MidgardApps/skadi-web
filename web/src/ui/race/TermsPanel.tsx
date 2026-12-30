@@ -2,10 +2,13 @@ import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 
 import { ask, type Schemas } from "../../api/client.ts";
-import { fromLocalInput, toLocalInput } from "../../format.ts";
+import { raceYears } from "../../dateParts.ts";
+import { fromLocalInput, toLocalInput, today } from "../../format.ts";
 import { options, STAGES } from "../../labels.ts";
 import { useAction, useServices } from "../context.tsx";
+import { DateField } from "../parts/DateField.tsx";
 import { Action, Check, Form, Input, numeric, Select, TextArea, value } from "../parts/Form.tsx";
+import { ICONS } from "../parts/icons.ts";
 import { Section } from "../parts/Page.tsx";
 import { Failure } from "../parts/States.tsx";
 import { sectionOf, useDecides, useLeads, useTeam } from "../session.tsx";
@@ -58,7 +61,7 @@ function Decision({ race, terms }: { race: Race; terms: Terms | null }) {
 
 function Notes({ text }: { text: string }) {
   return text ? (
-    <Section title="Notas da equipa">
+    <Section icon={ICONS.accesses} title="Notas da equipa">
       <p className="text-sm break-words whitespace-pre-line text-ink">{text}</p>
     </Section>
   ) : null;
@@ -120,6 +123,7 @@ function TermsForm({
   return (
     <Section
       title="Decisão da equipa"
+      icon={ICONS.manage}
       intro={
         terms
           ? undefined
@@ -129,6 +133,7 @@ function TermsForm({
       <Form
         onSubmit={save.act}
         submit={terms ? "Guardar" : "Juntar à época"}
+        icon={terms ? ICONS.save : ICONS.add}
         busy={save.busy}
         error={save.error}
         extra={terms ? <Remove path={path} /> : null}
@@ -141,10 +146,11 @@ function TermsForm({
             defaultValue={known.stage}
             options={options(STAGES)}
           />
-          <Input
+          <DateField
             label="Prazo da equipa"
             name="deadline"
-            type="datetime-local"
+            years={raceYears(Number(today().slice(0, 4)))}
+            withTime
             defaultValue={known.deadline ? toLocalInput(known.deadline) : ""}
           />
           <Subsidy terms={known} />
@@ -206,6 +212,7 @@ function Remove({ path }: { path: { team_id: string; race_id: string } }) {
     <>
       <Action
         look="danger"
+        icon={ICONS.remove}
         busy={remove.busy}
         confirm="Tirar esta prova da época?"
         onClick={() => remove.act()}

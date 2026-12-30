@@ -25,6 +25,59 @@ test("the same run gives the same numbers from GPX, TCX, and FIT", async () => {
   }
 });
 
+test("a watch that repeats its distance for some seconds did not stop", async () => {
+  // Most watches count the way every second and write it down only now and then.
+  const run = line({ seconds: 1800, speed: 2.6, climb: 0.02 }).map((point, at, all) => ({
+    ...point,
+    metres: all[at - (at % 4)]!.metres,
+  }));
+  const { points } = await readActivity(fitFile(run));
+  const found = measure(points);
+  assert.deepEqual([found.moving, found.elapsed], [1800, 1800]);
+  near(found.climb_m, 94, 2);
+  assert.equal(found.descent_m, 0);
+});
+
+test("a step too slow to be a run is a stop, also between two points", () => {
+  const run = line({ seconds: 600, speed: 3 });
+  const waits = run.map((point, at) => ({
+    ...point,
+    metres: Math.min(point.metres!, 900) + Math.max(0, at - 400) * 3,
+  }));
+  // From second 300 to second 400 nothing moves.
+  near(measure(waits).moving, 500, 9);
+  assert.equal(measure(waits).elapsed, 600);
+});
+
+test("the totals of the watch count, unless its points say something else", async () => {
+  const run = line({ seconds: 1000, speed: 3, climb: 0.03 });
+  const own = { seconds: 1003.4, metres: 3010, climb: 96, descent: 4 };
+  const read = async (...totals: (typeof own)[]) => {
+    const activity = await readActivity(fitFile(run, { totals }));
+    const { elapsed, distance_m, climb_m, descent_m } = measure(activity.points, activity.totals);
+    return [elapsed, distance_m, climb_m, descent_m];
+  };
+  const points = await read();
+  assert.deepEqual(points.slice(0, 2), [1000, 3000]);
+  assert.deepEqual(await read(own), [1003, 3010, 96, 4]);
+  assert.deepEqual(await read({ ...own, seconds: 5000, metres: 9000 }), [1000, 3000, 96, 4]);
+  assert.deepEqual(await read({ ...own, climb: 1600, descent: 1600 }), [
+    1003,
+    3010,
+    ...points.slice(2),
+  ]);
+  // 0xffff is how a watch says that it does not know.
+  assert.deepEqual(await read({ ...own, climb: 0xffff }), [1003, 3010, points[2], 4]);
+  // Two sports in one file have no total of the run.
+  assert.deepEqual(await read(own, own), points);
+});
+
+test("each whole kilometre has its seconds", () => {
+  const run = line({ seconds: 1200, speed: 4 }).filter((_, at) => at % 7 === 0);
+  assert.deepEqual(measure(run).splits, [250, 250, 250, 250]);
+  assert.deepEqual(measure(line({ seconds: 100, speed: 3 })).splits, []);
+});
+
 test("a packed file is read, and a broken or huge one is refused", async () => {
   const run = gpxFile(line({ seconds: 60, speed: 3 }));
   const packed = gzipSync(new Uint8Array(await run.arrayBuffer()));
@@ -119,6 +172,7 @@ test("noise of the sensor is no climb, and hills are", () => {
     altitude: 100 + 50 * (1 - Math.cos((at / 1200) * 2 * Math.PI)) + noise(at),
   }));
   near(measure(hills).climb_m, 300, 12);
+  near(measure(hills).descent_m, 300, 12);
   const gap = hills.map((point, at) => (at % 3 ? { ...point, altitude: null } : point));
   near(measure(gap).climb_m, 300, 12);
 });

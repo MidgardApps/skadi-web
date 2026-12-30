@@ -22,7 +22,7 @@ const routes = (change: Routes = {}): Routes => ({
 const titles = () => screen.getAllByRole("heading", { level: 3 }).map((item) => item.textContent);
 
 test("other weights change the order at once, and can be saved", async () => {
-  const app = await open(`${teamPath}/descobrir`, routes());
+  const app = await open(`${teamPath}/gerir/provas`, routes());
   assert.deepEqual(titles(), ["Trail da Serra Fictícia", "Corrida do Rio Inventado"]);
   assert.ok(screen.getByText(/Perto de outra prova/));
   assert.ok(screen.getByText("(sem dados)"));
@@ -41,19 +41,19 @@ test("other weights change the order at once, and can be saved", async () => {
 });
 
 test("filters and the order are in the address, and an address restores them", async () => {
-  const app = await open(`${teamPath}/descobrir`, routes());
+  const app = await open(`${teamPath}/gerir/provas`, routes());
   fill({ Procurar: "rio", "Ordenar por": "near" });
   await settle();
   assert.match(app.place(), /q=rio/);
   assert.match(app.place(), /ordem=near/);
-  await open(`${teamPath}/descobrir?q=rio&mes=lixo&perto=-5`, routes());
+  await open(`${teamPath}/gerir/provas?q=rio&mes=lixo&perto=-5`, routes());
   assert.equal(control("Procurar").value, "rio");
 
   assert.deepEqual(titles(), ["Corrida do Rio Inventado"]);
 });
 
 test("filters narrow the list", async () => {
-  await open(`${teamPath}/descobrir`, routes());
+  await open(`${teamPath}/gerir/provas`, routes());
   const month = inDays(75).slice(0, 7);
   for (const change of [
     { Procurar: "rio  inventado PORTO" },
@@ -76,16 +76,15 @@ test("filters narrow the list", async () => {
   await see("Nenhuma prova com estes filtros");
 });
 
-test("a long list opens in parts, by date for athletes", async () => {
+test("a long list opens in parts", async () => {
   const many = Array.from({ length: 25 }, (_, index) => ({
     ...cards[0]!,
     id: `00000000-0000-4000-8000-0000000001${String(index).padStart(2, "0")}`,
     name: `Prova ${index}`,
   }));
   await open(
-    `${teamPath}/descobrir`,
+    `${teamPath}/gerir/provas`,
     routes({
-      "GET /auth/me": me(),
       [`GET ${T}/races`]: many,
       [`GET ${T}/ranking`]: { ...ranking, items: [] },
     }),
@@ -93,13 +92,12 @@ test("a long list opens in parts, by date for athletes", async () => {
   assert.equal(titles().length, 20);
   await press("Mostrar mais");
   assert.equal(titles().length, 25);
-  assert.equal(screen.queryByText("E se…?"), null);
 });
 
 const card = (name: RegExp) => screen.getByText(name, { selector: "summary" }).closest("details")!;
 
 test("every rule can be changed", async () => {
-  const app = await open(`${teamPath}/pontuacao`, routes());
+  const app = await open(`${teamPath}/gerir/criterios`, routes());
   const near = card(/^Proximidade/);
   fireEvent.change(within(near).getAllByLabelText("Até (km)")[0]!, { target: { value: "40" } });
   fireEvent.change(within(near).getAllByLabelText("Pontuação (%)")[1]!, {
@@ -130,8 +128,8 @@ test("every rule can be changed", async () => {
     "Pontos a tirar se forem mais próximas": "5",
     "Nota quando faltam dados": "20",
   });
-  await press("Guardar pontuação");
-  await see("Pontuação guardada.");
+  await press("Guardar critérios");
+  await see("Critérios guardados.");
   const [sent] = app.sent(`PUT ${T}/scoring`) as [Schemas["Scoring"]];
   assert.deepEqual(sent, {
     preset: "own",
@@ -165,10 +163,10 @@ test("every rule can be changed", async () => {
 });
 
 test("a preset replaces the rules, and distance can count smoothly", async () => {
-  await open(`${teamPath}/pontuacao`, routes());
+  await open(`${teamPath}/gerir/criterios`, routes());
   fill({ "Como contar": "decay" });
   assert.equal(screen.queryByText("Acrescentar escalão"), null);
   await press("Estrada");
-  await see("Agora: Estrada. Escolher outro substitui todas as regras.");
+  await see(/Agora: Estrada. Escolher outro substitui todas as regras./);
   await see("Os pesos somam 40.");
 });

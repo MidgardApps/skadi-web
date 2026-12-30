@@ -26,7 +26,7 @@ test("somebody signs in with the phone, and with a recovery code without it", as
   const email = `fator-${project.name}-${Date.now()}@example.org`;
   const page = await person(browser);
   await signUp(page, email, "Ana");
-  await page.goto("/conta");
+  await page.goto("/perfil/segundo-fator");
   const box = section(page, "Segundo fator");
   await box.getByLabel("A tua palavra-passe").fill(PASSWORD);
   await press(box, "Ligar o segundo fator");
@@ -44,7 +44,7 @@ test("somebody signs in with the phone, and with a recovery code without it", as
   await expect(box.getByText("Restam 10 códigos de recuperação.")).toBeVisible();
 
   const passwordStep = async () => {
-    await page.goto("/conta");
+    await page.goto("/perfil");
     await press(page, "Sair");
     await page.getByLabel("E-mail").fill(email);
     await page.getByLabel("Palavra-passe").fill(PASSWORD);
@@ -52,7 +52,7 @@ test("somebody signs in with the phone, and with a recovery code without it", as
     await expect(page.getByRole("heading", { level: 1, name: "Segundo fator" })).toBeVisible();
   };
   const signedIn = () =>
-    expect(page.getByRole("link", { name: "Conta", exact: true })).toBeVisible();
+    expect(page.getByRole("link", { name: "Perfil", exact: true })).toBeVisible();
 
   await passwordStep();
   await expect(page.getByLabel("Código da aplicação")).toBeFocused();
@@ -70,6 +70,6 @@ test("somebody signs in with the phone, and with a recovery code without it", as
   await page.getByLabel("Código de recuperação").fill(codes[0] ?? "");
   await press(page, "Entrar");
   await signedIn();
-  await page.goto("/conta");
+  await page.goto("/perfil/segundo-fator");
   await expect(box.getByText("Restam 9 códigos de recuperação.")).toBeVisible();
 });

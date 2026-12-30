@@ -2,11 +2,14 @@ import { QueryClientProvider, type QueryClient } from "@tanstack/react-query";
 import { Outlet, Route, Routes } from "react-router";
 
 import type { Api } from "../api/client.ts";
-import { Account } from "./account/Account.tsx";
+import { Devices } from "./account/Devices.tsx";
+import { Factor } from "./account/Factor.tsx";
 import { Invitation } from "./account/Invitation.tsx";
 import { ForgotPassword, ResetPassword, Verify } from "./account/MailLinks.tsx";
+import { NamePage, PasswordPage, ProfileFrame } from "./account/ProfilePage.tsx";
 import { SignIn } from "./account/SignIn.tsx";
 import { SignUp } from "./account/SignUp.tsx";
+import { VisibilityPage } from "./account/VisibilityPage.tsx";
 import { ServicesProvider } from "./context.tsx";
 import { CircuitsPage } from "./circuits/CircuitsPage.tsx";
 import { LiveRegions } from "./parts/Live.tsx";
@@ -16,19 +19,27 @@ import { HistoryPage } from "./history/HistoryPage.tsx";
 import { Home } from "./Home.tsx";
 import { Frame, OpenFrame } from "./layout/Header.tsx";
 import { LeaguePage } from "./league/LeaguePage.tsx";
+import { Moved, OldDiscover } from "./layout/Moved.tsx";
 import { NotFound } from "./layout/NotFound.tsx";
+import { InvitationsPage } from "./manage/InvitationsPage.tsx";
+import { ManageFrame } from "./manage/ManageFrame.tsx";
+import { PeoplePage } from "./manage/PeoplePage.tsx";
+import { SectionPage, SectionsPage } from "./manage/SectionPages.tsx";
+import { SettingsPage } from "./manage/SettingsPage.tsx";
 import { NoticesPage } from "./notices/NoticesPage.tsx";
 import { EditRacePage, NewRacePage } from "./race/CustomRacePage.tsx";
 import { RacePage } from "./race/RacePage.tsx";
 import { RefundsPage } from "./refunds/RefundsPage.tsx";
 import { ResultsPage } from "./results/ResultsPage.tsx";
 import { DiscoverPage } from "./scoring/DiscoverPage.tsx";
+import { ReviewsPage } from "./scoring/ReviewsPage.tsx";
 import { ScoringPage } from "./scoring/ScoringPage.tsx";
 import { SeasonPage } from "./season/SeasonPage.tsx";
 import { InTeam, Leading, SignedIn } from "./session.tsx";
 import { StatisticsPage } from "./statistics/StatisticsPage.tsx";
 import { TeamPage } from "./team/TeamPage.tsx";
 import { AccessLog } from "./vault/AccessLog.tsx";
+import { SafetyPage } from "./vault/SafetyPage.tsx";
 import { Shares } from "./vault/Shares.tsx";
 import { VaultFrame, VaultPage } from "./vault/VaultPage.tsx";
 import { VaultProvider } from "./vault/VaultProvider.tsx";
@@ -64,33 +75,57 @@ export function App({ api, client }: { api: Api; client: QueryClient }) {
               >
                 <Route element={<Frame />}>
                   <Route path="/" element={<Home />} />
-                  <Route path="/conta" element={<Account />} />
+                  <Route path="/conta" element={<Moved to="/perfil" />} />
+                  <Route path="/perfil" element={<ProfileFrame />}>
+                    <Route index element={<NamePage />} />
+                    <Route path="visibilidade" element={<VisibilityPage />} />
+                    <Route path="palavra-passe" element={<PasswordPage />} />
+                    <Route path="segundo-fator" element={<Factor />} />
+                    <Route path="dispositivos" element={<Devices />} />
+                  </Route>
                   <Route path="/cofre" element={<VaultFrame />}>
                     <Route index element={<VaultPage />} />
                     <Route path="partilhas" element={<Shares />} />
                     <Route path="registo" element={<AccessLog />} />
+                    <Route path="seguranca" element={<SafetyPage />} />
                   </Route>
                   <Route path="/avisos" element={<NoticesPage />} />
                   <Route path="/equipas/:team" element={<InTeam />}>
                     <Route index element={<SeasonPage />} />
-                    <Route path="descobrir" element={<DiscoverPage />} />
                     <Route path="liga" element={<LeaguePage />} />
                     <Route path="circuitos" element={<CircuitsPage />} />
                     <Route path="estatisticas" element={<StatisticsPage />} />
                     <Route path="membros" element={<TeamPage />} />
                     <Route path="provas/:race" element={<RacePage />} />
                     <Route path="provas/:race/resultados" element={<ResultsPage />} />
+                    <Route path="descobrir" element={<OldDiscover />} />
+                    <Route path="pontuacao" element={<Moved to="../gerir/criterios" />} />
+                    <Route path="orcamento" element={<Moved to="../gerir/orcamento" />} />
+                    <Route path="reembolsos" element={<Moved to="../gerir/reembolsos" />} />
+                    <Route path="historico" element={<Moved to="../gerir/historico" />} />
                   </Route>
                   <Route path="/equipas/:team" element={<InTeam admins />}>
-                    <Route path="pontuacao" element={<ScoringPage />} />
-                    <Route path="reembolsos" element={<RefundsPage />} />
-                    <Route path="historico" element={<HistoryPage />} />
                     <Route path="provas/:race/editar" element={<EditRacePage />} />
                   </Route>
                   <Route path="/equipas/:team" element={<Leading />}>
-                    <Route path="orcamento" element={<BudgetPage />} />
                     <Route path="provas/nova" element={<NewRacePage />} />
                     <Route path="provas/:race/inscricoes" element={<EnrollmentsPage />} />
+                    <Route path="gerir" element={<ManageFrame />}>
+                      <Route index element={<Moved to="provas" />} />
+                      <Route path="provas" element={<DiscoverPage />} />
+                      <Route path="provas/proxima-epoca" element={<ReviewsPage />} />
+                      <Route path="criterios" element={<ScoringPage />} />
+                      <Route path="seccoes" element={<SectionsPage />} />
+                      <Route path="seccoes/:section" element={<SectionPage />} />
+                      <Route path="convites" element={<InvitationsPage />} />
+                      <Route path="orcamento" element={<BudgetPage />} />
+                      <Route element={<InTeam admins />}>
+                        <Route path="pessoas" element={<PeoplePage />} />
+                        <Route path="reembolsos" element={<RefundsPage />} />
+                        <Route path="historico" element={<HistoryPage />} />
+                        <Route path="definicoes" element={<SettingsPage />} />
+                      </Route>
+                    </Route>
                   </Route>
                   <Route path="*" element={<NotFound />} />
                 </Route>

@@ -9,7 +9,7 @@
     "src/crypto/*.ts",
     "src/vault/!(passkey).ts",
     "src/league/*.ts",
-    "src/{iban,pricing,ranking,tables,resultList,listLayout,names,enrollments}.ts",
+    "src/{iban,pricing,ranking,tables,resultList,listLayout,names,enrollments,dateParts}.ts",
     "!src/**/*.test.ts"
   ],
   "reporters": ["json", "clear-text", "progress"],

@@ -4,8 +4,29 @@ import { fireEvent, screen, within } from "@testing-library/react";
 
 import type { Schemas } from "../../api/client.ts";
 import { openEnvelope, type Envelope } from "../../crypto/envelope.ts";
-import { fill, open, press, Reply, section, see, settle, type Routes } from "../../test/app.tsx";
-import { enrollment, ids, inDays, me, race, seasonRace, teamPath, terms } from "../../test/data.ts";
+import {
+  chooseDate,
+  dateOf,
+  fill,
+  open,
+  press,
+  Reply,
+  section,
+  see,
+  settle,
+  type Routes,
+} from "../../test/app.tsx";
+import {
+  enrollment,
+  ids,
+  inDays,
+  me,
+  race,
+  seasonRace,
+  sections,
+  teamPath,
+  terms,
+} from "../../test/data.ts";
 import { PHRASE, teamKeyFor, vaultOf } from "../../test/people.ts";
 import { forgetVault } from "../../vault/store.ts";
 
@@ -127,7 +148,7 @@ test("a sign-up whose share fails shows the enrollment, and offers to share agai
     }),
   );
   await press("Cofre, fechado");
-  fill({ "Frase-passe do cofre": PHRASE });
+  fill({ "Palavra-passe do cofre": PHRASE });
   await press("Abrir");
   await see("Fechar o cofre");
   await app.go(PAGE);
@@ -174,7 +195,7 @@ test("somebody who signed up answers a question with encrypted data, and can lea
   const box = section("A tua inscrição");
   assert.ok(within(box).getByText(/A equipa pediu os teus dados/));
   await press("Partilhar dados", box);
-  fill({ "Frase-passe do cofre": PHRASE });
+  fill({ "Palavra-passe do cofre": PHRASE });
   await press("Abrir");
   await see("O que queres partilhar");
   await press("Partilhar", section("A tua inscrição"));
@@ -204,7 +225,7 @@ test("an open vault shares while signing up", async () => {
       [`GET ${T}/season`]: [],
     }),
   );
-  fill({ "Frase-passe do cofre": PHRASE });
+  fill({ "Palavra-passe do cofre": PHRASE });
   await press("Abrir");
   await see("Fechar o cofre");
   await press("Skadi");
@@ -247,15 +268,37 @@ test("an enrollment that the organizer has shows its costs only", async () => {
   await see(/ainda não tem os teus dados/);
 });
 
-test("a race that is not chosen gets votes, and the same answer takes a vote back", async () => {
-  const app = await open(
-    PAGE,
-    routes({ [`GET ${S}`]: new Reply(404, "not_found"), [`PUT ${R}/vote`]: undefined }),
-  );
+test("a candidate gets votes, and the same answer takes a vote back", async () => {
+  const candidate = { ...seasonRace, terms: { ...terms, stage: "candidate" as const } };
+  const app = await open(PAGE, routes({ [`GET ${S}`]: candidate, [`PUT ${R}/vote`]: undefined }));
   await see("1 pessoa quer ir, 2 talvez");
   await press("Quero ir");
   await press("Talvez");
   assert.deepEqual(app.sent(`PUT ${R}/vote`), [{ value: null }, { value: 1 }]);
+  // Nobody is asked about a race that the team did not put to the vote.
+  await open(PAGE, routes({ [`GET ${S}`]: new Reply(404, "not_found") }));
+  assert.equal(screen.queryByText("Gostavas de ir?"), null);
+});
+
+test("only the athletes of a section vote on its candidates", async () => {
+  const candidate = { ...terms, stage: "candidate" as const, section_id: ids.short };
+  await open(
+    PAGE,
+    routes({
+      [`GET ${T}/sections`]: sections,
+      [`GET ${S}`]: { ...seasonRace, terms: candidate },
+    }),
+  );
+  await see("Votam os atletas desta secção.");
+  assert.equal(screen.queryByRole("button", { name: "Quero ir" }), null);
+  await open(
+    PAGE,
+    routes({
+      [`GET ${T}/sections`]: sections,
+      [`GET ${S}`]: { ...seasonRace, terms: { ...candidate, section_id: ids.long } },
+    }),
+  );
+  assert.ok(screen.getByRole("button", { name: "Quero ir" }));
 });
 
 test("cars and lodging can be offered, taken, and withdrawn", async () => {
@@ -300,12 +343,12 @@ test("cars and lodging can be offered, taken, and withdrawn", async () => {
     {
       "O quê": "lodging",
       Onde: " Casa na serra ",
-      Quando: "2027-01-10T18:30",
       "Lugares para outros": "4",
       Notas: "com lareira",
     },
     box,
   );
+  chooseDate("Quando", "2027-01-10T18:30", box);
   await press("Publicar", box);
   assert.deepEqual(app.sent(`POST ${S}/trips`), [
     {
@@ -326,6 +369,7 @@ test("after a race, people rate it", async () => {
     user_id: ids.ana,
     alias: "Ana",
     year: 2026,
+    again: null,
     overall: 5,
     course: 4,
     aid_stations: null,
@@ -333,11 +377,13 @@ test("after a race, people rate it", async () => {
     value_for_money: null,
     tips: "Levar luvas",
   };
+  const ran = { ...seasonRace, mine: { ...enrollment, status: "confirmed" as const } };
   const save = `PUT ${R}/ratings/me`;
   const app = await open(
     PAGE,
     routes({
       [`GET ${R}`]: past,
+      [`GET ${S}`]: ran,
       [`GET ${R}/ratings`]: { average: 4.5, items: [known] },
       [save]: undefined,
       [`DELETE ${R}/ratings/me`]: undefined,
@@ -346,11 +392,18 @@ test("after a race, people rate it", async () => {
   const box = section("Opiniões da equipa");
   assert.ok(within(box).getByText("Levar luvas", { selector: "p" }));
   assert.ok(within(box).getByText("Percurso e marcação: 4"));
-  fill({ "No geral": "3", Abastecimentos: "2", "Dicas para quem for": "Ir cedo" }, box);
-  await press("Guardar opinião", box);
+  // The mark is there from before, and the vote is still missing.
+  fill({ Abastecimentos: "2", "Dicas para quem for": "Ir cedo" }, box);
+  fireEvent.submit(within(box).getByRole("button", { name: "Enviar opinião" }).closest("form")!);
+  await see("Diz se voltavas e dá uma nota de 1 a 5.");
+  assert.deepEqual(app.sent(save), []);
+  fireEvent.click(within(box).getByRole("radio", { name: "Talvez" }));
+  fireEvent.click(within(box).getByRole("radio", { name: /^3/ }));
+  await press("Enviar opinião", box);
   assert.deepEqual(app.sent(save), [
     {
       overall: 3,
+      again: 1,
       course: 4,
       aid_stations: 2,
       organization: null,
@@ -361,8 +414,15 @@ test("after a race, people rate it", async () => {
   await press("Apagar", box);
   assert.equal(app.sent(`DELETE ${R}/ratings/me`).length, 1);
   assert.ok(screen.getByRole("link", { name: "Resultados da equipa" }));
-  await open(PAGE, routes({ [`GET ${R}`]: past }));
+  await open(PAGE, routes({ [`GET ${R}`]: past, [`GET ${S}`]: ran }));
   await see("Dar a minha opinião");
+  // Both questions are asked by the browser too.
+  const marks = screen.getAllByRole<HTMLInputElement>("radio");
+  assert.equal(marks.length, 8);
+  assert.ok(marks.every((mark) => mark.required && !mark.checked));
+  // Somebody who did not run it is not asked.
+  await open(PAGE, routes({ [`GET ${R}`]: past }));
+  assert.equal(screen.queryByText("Dar a minha opinião"), null);
 });
 
 test("an admin chooses a race with a deadline and a subsidy", async () => {
@@ -375,8 +435,9 @@ test("an admin chooses a race with a deadline and a subsidy", async () => {
     }),
   );
   const box = section("Decisão da equipa");
-  assert.notEqual((within(box).getByLabelText("Prazo da equipa") as HTMLInputElement).value, "");
-  fill({ "Prazo da equipa": "2027-01-10T18:30", Comparticipação: "cap" }, box);
+  assert.match(dateOf("Prazo da equipa", box), /^\d{4}-\d\d-\d\dT\d\d:\d\d$/);
+  chooseDate("Prazo da equipa", "2027-01-10T18:30", box);
+  fill({ Comparticipação: "cap" }, box);
   fill(
     {
       "Valor por atleta, em euros": "12,5",
@@ -456,7 +517,6 @@ test("an admin adds a race that the calendar does not have", async () => {
   );
   fill({
     Nome: "Treino Longo",
-    Data: "2027-03-07",
     Hora: "08:00",
     Concelho: "Mafra",
     "Nome da distância": "Única",
@@ -465,15 +525,16 @@ test("an admin adds a race that the calendar does not have", async () => {
     Latitude: "38,9",
     Longitude: "-9,3",
   });
+  chooseDate("Data", "2027-03-07");
   await press("Acrescentar distância");
   await press("Tirar a distância 2");
   await press("Acrescentar fase");
   fill({
     "Nome da fase": "Normal",
-    Abre: "2027-01-01T00:00",
-    Fecha: "2027-02-28T23:59",
     "Preço (€)": "10",
   });
+  chooseDate("Abre", "2027-01-01T00:00");
+  chooseDate("Fecha", "2027-02-28T23:59");
   await press("Acrescentar fase");
   await press("Tirar a fase 2");
   await press("Guardar prova");

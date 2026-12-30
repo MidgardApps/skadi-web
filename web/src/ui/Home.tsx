@@ -8,6 +8,7 @@ import { formatDay, today } from "../format.ts";
 import { expiring } from "../vault/fields.ts";
 import { useAction, useServices } from "./context.tsx";
 import { Form, Input, value } from "./parts/Form.tsx";
+import { ICONS } from "./parts/icons.ts";
 import { Page, Section } from "./parts/Page.tsx";
 import { Message } from "./parts/States.tsx";
 import { PANEL } from "./parts/styles.ts";
@@ -105,13 +106,14 @@ export function NewTeam() {
   const navigate = useNavigate();
   const create = useAction(
     (form: FormData) => ask(api.POST("/api/v1/teams", { body: { name: value(form, "name") } })),
-    (team) => void navigate(`/equipas/${team.id}/membros`),
+    (team) => void navigate(`/equipas/${team.id}/gerir/definicoes`),
   );
   return (
-    <Section title="Criar equipa">
+    <Section title="Criar equipa" icon={ICONS.team}>
       <Form
         onSubmit={create.act}
         submit="Criar equipa"
+        icon={ICONS.add}
         busy={create.busy}
         error={create.error}
         look="quiet"

@@ -10,6 +10,7 @@ import { useAction, useServices } from "../context.tsx";
 import { useRaceId } from "../race/RacePage.tsx";
 import { download } from "../parts/download.ts";
 import { Action } from "../parts/Form.tsx";
+import { ICONS } from "../parts/icons.ts";
 import { Section, Wide } from "../parts/Page.tsx";
 import { Failure, Message } from "../parts/States.tsx";
 import { useTeam } from "../session.tsx";
@@ -24,6 +25,7 @@ export function SharedData({ rows }: { rows: readonly Enrollment[] }) {
   }
   return (
     <Section
+      icon={ICONS.data}
       title="Dados partilhados"
       intro={`${count(rows.length, "atleta partilhou", "atletas partilharam")} dados. Abrem-se só neste dispositivo. Abrir e exportar ficam no registo de cada atleta.`}
     >
@@ -42,7 +44,7 @@ function Opener({ rows, open }: { rows: readonly Enrollment[]; open: OpenVault }
     return (
       <div className="space-y-3">
         <Failure text={read.error} />
-        <Action look="main" busy={read.busy} onClick={() => read.act()}>
+        <Action icon={ICONS.unlock} look="main" busy={read.busy} onClick={() => read.act()}>
           Abrir dados
         </Action>
       </div>
@@ -56,7 +58,9 @@ function Opener({ rows, open }: { rows: readonly Enrollment[]; open: OpenVault }
         </Message>
       ) : null}
       {opened.rows.length > 0 ? <OpenTable opened={opened} /> : null}
-      <Action onClick={() => setOpened(null)}>Fechar dados</Action>
+      <Action icon={ICONS.lock} onClick={() => setOpened(null)}>
+        Fechar dados
+      </Action>
     </div>
   );
 }
@@ -106,10 +110,20 @@ function OpenTable({ opened }: { opened: Opened }) {
       </Wide>
       <Failure text={save.error} />
       <div className="flex flex-wrap gap-2">
-        <Action busy={save.busy} confirm={warning} onClick={() => save.act("xlsx")}>
+        <Action
+          icon={ICONS.download}
+          busy={save.busy}
+          confirm={warning}
+          onClick={() => save.act("xlsx")}
+        >
           Exportar XLSX
         </Action>
-        <Action busy={save.busy} confirm={warning} onClick={() => save.act("csv")}>
+        <Action
+          icon={ICONS.download}
+          busy={save.busy}
+          confirm={warning}
+          onClick={() => save.act("csv")}
+        >
           Exportar CSV
         </Action>
       </div>

@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test, { afterEach } from "node:test";
-import { screen, within } from "@testing-library/react";
+import { fireEvent, screen, within } from "@testing-library/react";
 
 import type { Schemas } from "../../api/client.ts";
 import { fingerprint, takeTeamKey, userFingerprint } from "../../crypto/envelope.ts";
@@ -75,12 +75,12 @@ test("an admin sees what happened to an invitation, and sends it again", async (
     ["expired", /Expirou a/],
     ["something new", /Válido até/],
   ] as const) {
-    await open(`${teamPath}/membros`, mailed(state));
+    await open(`${teamPath}/gerir/convites`, mailed(state));
     await see(text);
     const again = screen.queryByLabelText("Enviar de novo o convite de eva@example.org");
     assert.equal(again === null, state === "sending");
   }
-  const app = await open(`${teamPath}/membros`, {
+  const app = await open(`${teamPath}/gerir/convites`, {
     ...mailed("failed"),
     [`POST ${T}/invitations`]: {},
   });
@@ -93,7 +93,7 @@ test("an admin sees what happened to an invitation, and sends it again", async (
 
 test("an admin manages people, invitations, and the settings", async () => {
   const app = await open(
-    `${teamPath}/membros`,
+    `${teamPath}/gerir/pessoas`,
     routes({
       [`PUT ${T}/members/${ids.rui}`]: undefined,
       [`DELETE ${T}/members/${ids.rui}`]: new Reply(409, "last_admin", "Não pode ser."),
@@ -106,7 +106,8 @@ test("an admin manages people, invitations, and the settings", async () => {
   assert.deepEqual(app.sent(`PUT ${T}/members/${ids.rui}`), [{ role: "admin" }]);
   await press("Remover Rui");
   await see("Não pode ser.");
-  const invitations = section("Convites");
+  await press("Convites");
+  const invitations = section("Convidar para a equipa");
   fill({ "E-mail": "novo@example.org", Papel: "admin" }, invitations);
   await press("Convidar", invitations);
   await see("O convite já vai a caminho.");
@@ -115,11 +116,13 @@ test("an admin manages people, invitations, and the settings", async () => {
   ]);
   await press("Cancelar convite de eva@example.org");
   assert.equal(app.sent(`DELETE ${T}/invitations/${ids.other}`).length, 1);
+  await press("Definições");
   fill(
     { Nome: "Lebres Novas", "Local da base": "Porto", Latitude: "41,15", Longitude: "-8.6" },
-    section("Definições"),
+    section("Nome e base"),
   );
-  await press("Guardar", section("Definições"));
+  await press("Guardar", section("Nome e base"));
+  await see("Definições guardadas.");
   assert.deepEqual(app.sent(`PUT ${T}`), [
     { name: "Lebres Novas", home_label: "Porto", home_lat: 41.15, home_lon: -8.6 },
   ]);
@@ -134,10 +137,19 @@ test("an athlete sees the team and can leave, but reaches no admin page", async 
       [`GET ${T}/season`]: [],
     }),
   );
-  assert.equal(screen.queryByText("Convites"), null);
+  assert.equal(screen.queryByText("Gerir"), null);
   await press("Sair da equipa");
   assert.equal(app.sent(`DELETE ${T}/members/${ids.ana}`).length, 1);
-  for (const path of ["orcamento", "historico", "pontuacao", "provas/nova"]) {
+  const pages = [
+    "provas",
+    "criterios",
+    "seccoes",
+    "pessoas",
+    "convites",
+    "orcamento",
+    "definicoes",
+  ];
+  for (const path of ["provas/nova", ...pages.map((page) => `gerir/${page}`)]) {
     await open(`${teamPath}/${path}`, routes({ "GET /auth/me": me() }));
     await see("Página não encontrada");
   }
@@ -167,14 +179,14 @@ test("the team key is created on the device, with a copy for the own key and the
     { user_id: ids.other, alias: "Rita", public_key: null, has_key: false },
   ];
   const app = await open(
-    `${teamPath}/membros`,
+    `${teamPath}/gerir/definicoes`,
     routes({
       ...vaultRoutes(serverVault(await withContent(known, {}))),
       [`GET ${T}/key`]: { ...none, admins },
       [`POST ${T}/key`]: undefined,
     }),
   );
-  fill({ "Frase-passe do cofre": PHRASE });
+  fill({ "Palavra-passe do cofre": PHRASE });
   await press("Abrir");
   await see(/A equipa ainda não tem chave/);
   await press("Criar chave da equipa");
@@ -206,7 +218,7 @@ test("an admin compares the key of another admin, then gives access, and can cha
     { user_id: ids.other, alias: "Eva", public_key: null, has_key: false },
   ];
   const app = await open(
-    `${teamPath}/membros`,
+    `${teamPath}/gerir/definicoes`,
     routes({
       ...vaultRoutes(server),
       [`GET ${T}/key`]: { ...view, admins },
@@ -214,7 +226,7 @@ test("an admin compares the key of another admin, then gives access, and can cha
       [`POST ${T}/key`]: new Reply(409, "key_changed", "A chave já mudou."),
     }),
   );
-  fill({ "Frase-passe do cofre": PHRASE });
+  fill({ "Palavra-passe do cofre": PHRASE });
   await press("Abrir");
   await see("Ainda não tem cofre");
   // The key of Rui was never compared: there is no plain "Dar acesso".
@@ -269,14 +281,14 @@ test("the fingerprint comes from the opened key, and a key that changed blocks e
     { user_id: ids.rui, alias: "Rui", public_key: rui.publicKey, has_key: false },
   ];
   const app = await open(
-    `${teamPath}/membros`,
+    `${teamPath}/gerir/definicoes`,
     routes({
       ...vaultRoutes(serverVault(known)),
       [`GET ${T}/key`]: { ...forged.view, admins },
       [`POST ${T}/key/1/wraps`]: undefined,
     }),
   );
-  fill({ "Frase-passe do cofre": PHRASE });
+  fill({ "Palavra-passe do cofre": PHRASE });
   await press("Abrir");
   await see("A chave da equipa não é a que aceitaste.");
   await see(await fingerprint(ids.team, forged.pair.publicKey));
@@ -287,10 +299,10 @@ test("the fingerprint comes from the opened key, and a key that changed blocks e
   const lie = { ...forged.view, admins, public_key: real.pair.publicKey };
   app.server.table[`GET ${T}/key`] = lie;
   await open(
-    `${teamPath}/membros`,
+    `${teamPath}/gerir/definicoes`,
     routes({ ...vaultRoutes(serverVault(known)), [`GET ${T}/key`]: lie }),
   );
-  fill({ "Frase-passe do cofre": PHRASE });
+  fill({ "Palavra-passe do cofre": PHRASE });
   await press("Abrir");
   await see(/não é a da tua cópia/);
 });
@@ -299,7 +311,7 @@ test("without a copy, an admin sees who can give one", async () => {
   const { open: vault, server } = await vaultOf();
   const { view } = await teamKeyFor({ id: ids.rui, publicKey: vault.content.public_key });
   await open(
-    `${teamPath}/membros`,
+    `${teamPath}/gerir/definicoes`,
     routes({
       "GET /me/vault": server,
       [`GET ${T}/key`]: {
@@ -312,14 +324,14 @@ test("without a copy, an admin sees who can give one", async () => {
       },
     }),
   );
-  fill({ "Frase-passe do cofre": PHRASE });
+  fill({ "Palavra-passe do cofre": PHRASE });
   await press("Abrir");
   await see("Sem cópia da chave");
   await open(
-    `${teamPath}/membros`,
+    `${teamPath}/gerir/definicoes`,
     routes({ "GET /me/vault": server, [`GET ${T}/key`]: { ...view, usable: false } }),
   );
-  fill({ "Frase-passe do cofre": PHRASE });
+  fill({ "Palavra-passe do cofre": PHRASE });
   await press("Abrir");
   await see(/Saiu um administrador/);
 });
@@ -354,28 +366,36 @@ test("the season lists races by month and by view", async () => {
   };
   const app = await open(
     teamPath,
-    routes({ [`GET ${T}/season`]: seasonOf, "GET /me/questions": [{}] }),
+    routes({
+      [`GET ${T}/season`]: seasonOf,
+      [`PUT ${T}/races/${ids.other}/vote`]: undefined,
+      "GET /me/questions": [{}],
+    }),
   );
   const titles = () => screen.getAllByRole("heading", { level: 3 }).map((item) => item.textContent);
-  assert.deepEqual(titles(), ["Trail da Serra Fictícia", "Prova em Votação"]);
-  assert.ok(screen.getByText("Cancelada"));
+  assert.deepEqual(titles(), ["Trail da Serra Fictícia"]);
   assert.ok(screen.getByText(/Uma equipa pediu/));
+  await press("Em votação");
+  assert.match(app.place(), /vista=votar/);
+  assert.deepEqual(titles(), ["Prova em Votação"]);
+  assert.ok(screen.getByText("Cancelada"));
+  await press("Talvez");
+  assert.deepEqual(app.sent(`PUT ${T}/races/${ids.other}/vote`), [{ value: 1 }]);
   await press("As minhas");
   assert.match(app.place(), /vista=mine/);
   assert.deepEqual(titles(), ["Trail da Serra Fictícia", "Prova Passada"]);
-  // The coming races are those of this year and of the next.
-  assert.deepEqual(asked, [String(year), String(year + 1)]);
+  // The coming races are those of this year and of the next. The last year may still wait for opinions.
+  assert.deepEqual([...new Set(asked)].sort(), [year - 1, year, year + 1].map(String));
   await press("Passadas");
   assert.deepEqual(titles(), ["Prova Passada"]);
   await press("Ano anterior");
   await see("Sem provas nesta lista");
-  assert.equal(asked.at(-1), String(year - 1));
   assert.ok(app.place().endsWith(`ano=${year - 1}`));
   await press("Ano seguinte");
   await open(teamPath, routes({ [`GET ${T}/season`]: [] }));
   await see("Escolhe provas no calendário nacional, ou acrescenta uma que lá não esteja.");
   await open(teamPath, routes({ "GET /auth/me": me(), [`GET ${T}/season`]: [] }));
-  await see(/podes votar nas que gostavas/);
+  await see("Quando a equipa escolher provas, aparecem aqui.");
 });
 
 test("a person in two teams can switch", async () => {
@@ -391,4 +411,46 @@ test("a person in two teams can switch", async () => {
   assert.ok(choice);
   assert.equal(app.place(), `/equipas/${ids.other}`);
   assert.ok(within(screen.getByRole("navigation", { name: "Equipa" })).getByText("Época"));
+});
+
+test("a race that is over asks who took part, until there is an answer", async () => {
+  const year = Number(inDays(0).slice(0, 4));
+  const over = {
+    race: { ...card, name: "Prova Passada", start_date: `${year - 1}-12-27` },
+    terms,
+    going: 1,
+    mine: { ...enrollment, status: "confirmed" },
+    review_due: true,
+  };
+  const save = `PUT ${T}/races/${ids.race}/ratings/me`;
+  const known = {
+    user_id: ids.ana,
+    alias: "Ana",
+    year: year - 1,
+    overall: 4,
+    again: null,
+    tips: "",
+  };
+  let answered = false;
+  const app = await open(
+    teamPath,
+    routes({
+      "GET /auth/me": me(),
+      [`GET ${T}/season`]: ({ query }: { query: URLSearchParams }) =>
+        query.get("year") === String(year - 1) ? [{ ...over, review_due: !answered }] : [],
+      [`GET ${T}/races/${ids.race}/ratings`]: { average: 4, items: [known] },
+      [save]: () => {
+        answered = true;
+      },
+    }),
+  );
+  const box = section("Como foi Prova Passada?");
+  await press("Dizer se voltavas", box);
+  // The mark from before stays, so only the vote is missing.
+  assert.equal(screen.getByRole<HTMLInputElement>("radio", { name: /^4/ }).checked, true);
+  fireEvent.click(screen.getByRole("radio", { name: "Sim" }));
+  await press("Enviar opinião", box);
+  const [sent] = app.sent(save) as [Schemas["RatingBody"]];
+  assert.deepEqual([sent.overall, sent.again], [4, 2]);
+  await until(() => assert.equal(screen.queryByText("Como foi Prova Passada?"), null));
 });

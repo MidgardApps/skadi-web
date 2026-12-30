@@ -35,7 +35,7 @@ const open2: Schemas["PastRaceView"] = {
   ],
 };
 const routes = { "GET /auth/me": me("admin"), [`GET ${H}`]: [past, open2] };
-const PAGE = `${teamPath}/historico`;
+const PAGE = `${teamPath}/gerir/historico`;
 
 test("the races of five years are imported from CSV after corrections", async () => {
   const app = await open(PAGE, { ...routes, [`POST ${H}`]: undefined });

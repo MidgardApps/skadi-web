@@ -1,7 +1,17 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
-import { expiring, fieldLabel, FIELDS, problems, tidy, USUAL, validTaxNumber } from "./fields.ts";
+import {
+  expiring,
+  fieldLabel,
+  FIELDS,
+  newProblems,
+  problems,
+  tidy,
+  USUAL,
+  validCitizenNumber,
+  validTaxNumber,
+} from "./fields.ts";
 
 const byName = new Map(FIELDS.map((field) => [field.name as string, field]));
 const optionsOf = (name: string) => byName.get(name)?.options ?? [];
@@ -32,7 +42,7 @@ test("every field has its own label, and help is never empty", () => {
   const helped = FIELDS.filter((field) => field.help !== undefined);
   assert.deepEqual(
     helped.map((field) => field.name),
-    ["nationality", "tax_number", "phone", "emergency_contact", "meal_preference"],
+    ["nationality", "id_document", "tax_number", "phone", "emergency_contact", "meal_preference"],
   );
   assert.ok(helped.every((field) => field.help?.trim()));
 });
@@ -137,9 +147,52 @@ test("spaces are removed from codes and numbers, and only trimmed elsewhere", ()
       tax_number: "123456789",
       nationality: "PT",
       full_name: "Ana da Silva",
-      id_document: "00000000 0 ZZ0",
+      id_document: "000000000",
     },
   );
+});
+
+test("a Portuguese card keeps its nine digits, and a foreign document stays as it is", () => {
+  const stored = (id_document: string) => tidy({ id_document }).id_document;
+  // The last three characters are never needed, so they are dropped with or without spaces.
+  assert.equal(stored("12345678 9 ZZ1"), "123456789");
+  assert.equal(stored("123456789zz1"), "123456789");
+  assert.equal(stored(" 12345678 9 "), "123456789");
+  assert.equal(stored(" X 1234 AB "), "X 1234 AB");
+  assert.equal(stored("123456789ZZ12"), "123456789ZZ12");
+  assert.equal(stored("0123456789ZZ1"), "0123456789ZZ1");
+});
+
+test("the control digit of a card is checked, and may be zero", () => {
+  assert.equal(validCitizenNumber("123456789"), true);
+  assert.equal(validCitizenNumber("000000000"), true);
+  assert.equal(validCitizenNumber("123456780"), false);
+  assert.equal(validCitizenNumber("12345678"), false);
+  assert.equal(validCitizenNumber("1234567890"), false);
+  assert.equal(validCitizenNumber("a123456789"), false);
+  const wrong = { id_document: "123456780", tax_number: "123456780" };
+  assert.deepEqual(Object.keys(problems(wrong)), ["id_document", "tax_number"]);
+  assert.deepEqual(Object.keys(problems({ ...wrong, nationality: "PT" })).length, 2);
+  // Another country has other numbers.
+  assert.deepEqual(problems({ ...wrong, nationality: "ES" }), {});
+});
+
+test("a phone number without a country is Portuguese", () => {
+  const stored = (phone: string) => tidy({ phone }).phone;
+  assert.equal(stored("912 345 678"), "+351912345678");
+  assert.equal(stored("00351 912 345 678"), "+351912345678");
+  assert.equal(stored("+34 600 000 000"), "+34600000000");
+  // A fixed line, or a number with a digit too many, is not completed.
+  assert.equal(stored("212345678"), "212345678");
+  assert.equal(stored("9123456789"), "9123456789");
+  assert.equal(stored("9100912345"), "9100912345");
+});
+
+test("a value from before the checks does not stop the others", () => {
+  const stored = { id_document: "123456780", phone: "123" };
+  assert.deepEqual(newProblems(stored, stored), {});
+  assert.deepEqual(Object.keys(newProblems({ ...stored, phone: "124" }, stored)), ["phone"]);
+  assert.deepEqual(Object.keys(problems(stored)), ["id_document", "phone"]);
 });
 
 test("a document is announced from 30 days before it ends", () => {

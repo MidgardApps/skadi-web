@@ -1,38 +1,35 @@
-import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { useCallback, useState } from "react";
+/** The own profile: how others see the account, how it signs in, and the way out. */
+
+import { useQuery } from "@tanstack/react-query";
+import { useState } from "react";
+import { Link, Outlet } from "react-router";
 
 import { ask } from "../../api/client.ts";
-import { formatMoment } from "../../format.ts";
 import { stopPush } from "../../push.ts";
 import { forgetVault } from "../../vault/store.ts";
 import { useAction, useServices } from "../context.tsx";
 import { NewTeam } from "../Home.tsx";
-import { Action, Form, Input, value } from "../parts/Form.tsx";
-import { Badge, Page, Section } from "../parts/Page.tsx";
+import { Action, Form, Input, TextArea, value } from "../parts/Form.tsx";
+import { ICONS } from "../parts/icons.ts";
+import { Page, Section } from "../parts/Page.tsx";
 import { Failure, Loaded, Message } from "../parts/States.tsx";
+import { Tabs, type Tab } from "../parts/Tabs.tsx";
 import { useMe } from "../session.tsx";
-import { useVault } from "../vault/VaultProvider.tsx";
-import { Factor } from "./Factor.tsx";
 import { Proof, proofOf } from "./Proof.tsx";
-import { useLogout, useSignedOut } from "./signOut.ts";
+import { useLogout } from "./signOut.ts";
 import { Alias, aliasOf, NewPassword } from "./SignUp.tsx";
+import { useWipe } from "./wipe.ts";
 
-/**
- * Lock the vault and drop every answer that was read, which a sign-out and a deleted account both need.
- * `signedOut` also says that nobody is signed in, so the sign-in page opens.
- */
-function useWipe() {
-  const { lock } = useVault();
-  const client = useQueryClient();
-  const wipe = useCallback(() => {
-    lock();
-    client.removeQueries({ predicate: (query) => query.queryKey[0] !== "me" });
-  }, [client, lock]);
-  return { wipe, signedOut: useSignedOut() };
-}
+const TABS: readonly Tab[] = [
+  { to: "/perfil", label: "Nome", icon: ICONS.name },
+  { to: "/perfil/visibilidade", label: "Visibilidade", icon: ICONS.visible },
+  { to: "/perfil/palavra-passe", label: "Palavra-passe", icon: ICONS.password },
+  { to: "/perfil/segundo-fator", label: "Segundo fator", icon: ICONS.factor },
+  { to: "/perfil/dispositivos", label: "Dispositivos", icon: ICONS.devices },
+];
 
-/** The account: name, names in results, password, devices, and the way out. */
-export function Account() {
+/** The frame of the pages of the profile. */
+export function ProfileFrame() {
   const me = useMe();
   const logout = useLogout();
   const { wipe, signedOut } = useWipe();
@@ -49,27 +46,35 @@ export function Account() {
   );
   return (
     <Page
-      title="Conta"
+      title="Perfil"
       intro={me.email}
       actions={
-        <Action busy={leave.busy} onClick={() => leave.act()}>
+        <Action icon={ICONS.leave} busy={leave.busy} onClick={() => leave.act()}>
           Sair
         </Action>
       }
     >
       <Failure text={leave.error} />
-      <Profile />
-      <ResultNames />
-      <Password />
-      <Factor />
-      <Devices />
-      <NewTeam />
-      <Farewell />
+      <Tabs label="Perfil" tabs={TABS} exact="/perfil" />
+      <Outlet />
     </Page>
   );
 }
 
-function Profile() {
+/** The names of the account, a new team, and the end of the account. */
+export function NamePage() {
+  const { may_create_teams } = useMe();
+  return (
+    <>
+      <Name />
+      <ResultNames />
+      {may_create_teams ? <NewTeam /> : null}
+      <Farewell />
+    </>
+  );
+}
+
+function Name() {
   const { api } = useServices();
   const { alias, alias_chosen } = useMe();
   const rename = useAction((form: FormData) =>
@@ -78,11 +83,13 @@ function Profile() {
   return (
     <Section
       title="Nome"
+      icon={ICONS.name}
       intro={alias_chosen ? undefined : `Não escolheste um nome. Os outros veem-te como ${alias}.`}
     >
       <Form
         onSubmit={rename.act}
         submit="Guardar nome"
+        icon={ICONS.save}
         busy={rename.busy}
         error={rename.error}
         look="quiet"
@@ -106,6 +113,7 @@ function ResultNames() {
   return (
     <Section
       title="Nomes nos resultados"
+      icon={ICONS.medal}
       intro="Como apareces nas listas públicas de resultados. Serve para encontrar a tua linha: o Skadi pode procurar estes nomes nas listas públicas das provas em que te inscreves, e os administradores da equipa veem-nos. Se não quiseres, deixa vazio."
     >
       <Loaded query={query}>
@@ -114,19 +122,17 @@ function ResultNames() {
             key={names.join()}
             onSubmit={save.act}
             submit="Guardar nomes"
+            icon={ICONS.save}
             busy={save.busy}
             error={save.error}
             look="quiet"
           >
-            <label className="block space-y-1 text-sm font-medium text-ink">
-              Um nome por linha, até cinco
-              <textarea
-                name="names"
-                rows={3}
-                defaultValue={names.join("\n")}
-                className="w-full rounded-lg border border-edge bg-surface px-3 py-2 text-base sm:text-sm"
-              />
-            </label>
+            <TextArea
+              label="Um nome por linha, até cinco"
+              name="names"
+              rows={3}
+              defaultValue={names.join("\n")}
+            />
           </Form>
         )}
       </Loaded>
@@ -134,7 +140,8 @@ function ResultNames() {
   );
 }
 
-function Password() {
+/** Change the password that signs in. */
+export function PasswordPage() {
   const { api } = useServices();
   const change = useAction((form: FormData) =>
     ask(
@@ -145,16 +152,25 @@ function Password() {
   );
   return (
     <Section
-      title="Palavra-passe"
-      intro="A frase-passe do cofre é outra. Muda-a na página do cofre."
+      title="Palavra-passe da conta"
+      icon={ICONS.password}
+      intro={
+        <>
+          Serve para entrares. O cofre tem uma palavra-passe só dele, que mudas em{" "}
+          <Link to="/cofre/seguranca" className="font-semibold text-link underline">
+            Cofre, Segurança e cópias
+          </Link>
+          .
+        </>
+      }
     >
       {change.done ? <Message tone="good">A palavra-passe mudou.</Message> : null}
       <Form
         onSubmit={change.act}
         submit="Mudar palavra-passe"
+        icon={ICONS.save}
         busy={change.busy}
         error={change.error}
-        look="quiet"
       >
         <Input
           label="Palavra-passe atual"
@@ -163,47 +179,8 @@ function Password() {
           autoComplete="current-password"
           required
         />
-        <NewPassword />
+        <NewPassword label="Nova palavra-passe" />
       </Form>
-    </Section>
-  );
-}
-
-function Devices() {
-  const { api, read } = useServices();
-  const query = useQuery(read.sessions());
-  const close = useAction((id: string) =>
-    ask(api.DELETE("/api/v1/auth/sessions/{session_id}", { params: { path: { session_id: id } } })),
-  );
-  return (
-    <Section title="Dispositivos com sessão aberta">
-      <Failure text={close.error} />
-      <Loaded query={query}>
-        {(sessions) => (
-          <ul className="divide-y divide-line text-sm">
-            {sessions.map((session) => (
-              <li
-                key={session.id}
-                className="flex flex-wrap items-center justify-between gap-2 py-2"
-              >
-                <span className="text-ink">
-                  {session.device || (session.client === "web" ? "Navegador" : "Telemóvel")}
-                  <span className="block text-xs text-soft">
-                    Última utilização: {formatMoment(session.last_seen_at)}
-                  </span>
-                </span>
-                {session.current ? (
-                  <Badge tone="good">Este dispositivo</Badge>
-                ) : (
-                  <Action busy={close.busy} onClick={() => close.act(session.id)}>
-                    Terminar sessão
-                  </Action>
-                )}
-              </li>
-            ))}
-          </ul>
-        )}
-      </Loaded>
     </Section>
   );
 }
@@ -226,12 +203,14 @@ function Farewell() {
   return (
     <Section
       title="Apagar a conta"
+      icon={ICONS.remove}
       intro="Apaga a conta, as inscrições, os resultados, as partilhas e a cópia do cofre. Não há volta atrás."
     >
       {sure ? (
         <Form
           onSubmit={remove.act}
           submit="Apagar para sempre"
+          icon={ICONS.remove}
           busy={remove.busy}
           error={remove.error}
           look="danger"
@@ -239,7 +218,7 @@ function Farewell() {
           <Proof />
         </Form>
       ) : (
-        <Action look="danger" onClick={() => setSure(true)}>
+        <Action look="danger" icon={ICONS.remove} onClick={() => setSure(true)}>
           Apagar a conta
         </Action>
       )}

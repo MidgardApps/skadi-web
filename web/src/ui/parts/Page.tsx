@@ -4,10 +4,16 @@ import { ArrowLeft } from "lucide-react";
 import { useState, type ReactNode } from "react";
 import { Link } from "react-router";
 
+import type { Icon } from "./icons.ts";
 import { useTitle } from "./States.tsx";
 import { buttonClass, PANEL, TONES, type Tone } from "./styles.ts";
 
-const WIDTHS = { narrow: "max-w-md", normal: "max-w-3xl", wide: "max-w-6xl" } as const;
+const WIDTHS = {
+  narrow: "max-w-md",
+  form: "max-w-2xl",
+  normal: "max-w-3xl",
+  wide: "max-w-6xl",
+} as const;
 
 interface PageProps {
   title: string;
@@ -36,7 +42,7 @@ export function Page({ title, intro, back, actions, width = "normal", children }
       <header className="flex flex-wrap items-end justify-between gap-3">
         <div className="min-w-0 space-y-1">
           <h1 className="text-2xl font-bold tracking-tight break-words text-ink">{title}</h1>
-          {intro ? <p className="max-w-prose text-sm text-soft">{intro}</p> : null}
+          {intro ? <p className="text-sm text-soft">{intro}</p> : null}
         </div>
         {actions ? <div className="flex flex-wrap gap-2">{actions}</div> : null}
       </header>
@@ -48,11 +54,13 @@ export function Page({ title, intro, back, actions, width = "normal", children }
 /** A part of a page with its own heading. */
 export function Section({
   title,
+  icon: Icon,
   intro,
   actions,
   children,
 }: {
   title: string;
+  icon?: Icon;
   intro?: ReactNode;
   actions?: ReactNode;
   children: ReactNode;
@@ -60,10 +68,13 @@ export function Section({
   return (
     <section aria-label={title} className={`${PANEL} space-y-4 p-4 sm:p-5`}>
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h2 className="text-base font-semibold text-ink">{title}</h2>
+        <h2 className="flex items-center gap-2 text-base font-semibold text-ink">
+          {Icon ? <Icon aria-hidden="true" className="size-5 shrink-0 text-accent" /> : null}
+          {title}
+        </h2>
         {actions}
       </div>
-      {intro ? <p className="max-w-prose text-sm text-soft">{intro}</p> : null}
+      {intro ? <p className="text-sm text-soft">{intro}</p> : null}
       {children}
     </section>
   );
@@ -92,11 +103,20 @@ export function Wide({ label, children }: { label: string; children: ReactNode }
 }
 
 /** A small label with a colour. The text always says what the colour says. */
-export function Badge({ tone = "neutral", children }: { tone?: Tone; children: ReactNode }) {
+export function Badge({
+  tone = "neutral",
+  icon: Icon,
+  children,
+}: {
+  tone?: Tone;
+  icon?: Icon;
+  children: ReactNode;
+}) {
   return (
     <span
       className={`inline-flex items-center gap-1 rounded-md px-2 py-0.5 text-xs font-semibold whitespace-nowrap ${TONES[tone]}`}
     >
+      {Icon ? <Icon aria-hidden="true" className="size-3.5" /> : null}
       {children}
     </span>
   );

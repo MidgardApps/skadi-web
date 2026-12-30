@@ -1,4 +1,5 @@
 import { Select } from "./Form.tsx";
+import { ICONS } from "./icons.ts";
 
 /** A list to look at one section only. */
 export function SectionFilter({
@@ -18,6 +19,7 @@ export function SectionFilter({
     <div className="max-w-xs">
       <Select
         label="Secção"
+        icon={ICONS.section}
         value={value}
         onChange={(event) => onChange(event.target.value)}
         options={all === undefined ? rows : [["", all], ...rows]}

@@ -3,7 +3,9 @@ import { useState } from "react";
 import { readTable } from "../../files.ts";
 import { readCsv, type Table } from "../../tables.ts";
 import { useAction } from "../context.tsx";
-import { Form, Input, TextArea, value } from "./Form.tsx";
+import { FilePicker } from "./FilePicker.tsx";
+import { Form, TextArea, value } from "./Form.tsx";
+import { ICONS } from "./icons.ts";
 
 /** Read a table from a file or from pasted text. Nothing is sent from here. */
 export function TableInput({
@@ -27,17 +29,11 @@ export function TableInput({
     <Form
       onSubmit={read.act}
       submit={read.busy ? "A ler…" : "Ler tabela"}
+      icon={ICONS.accesses}
       busy={read.busy}
       error={read.error}
     >
-      <Input
-        label="Ficheiro"
-        name="file"
-        type="file"
-        accept={accept}
-        help={formats}
-        onChange={(event) => setFile(event.target.files?.[0] ?? null)}
-      />
+      <FilePicker label="Ficheiro" accept={accept} help={formats} file={file} onFile={setFile} />
       {file ? null : <TextArea label="Ou cola aqui a tabela" name="text" spellCheck={false} />}
     </Form>
   );

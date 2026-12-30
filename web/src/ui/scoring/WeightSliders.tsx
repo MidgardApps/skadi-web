@@ -1,33 +1,27 @@
 import { SlidersHorizontal } from "lucide-react";
 import { Link } from "react-router";
 
-import { ask } from "../../api/client.ts";
 import { formatNumber } from "../../format.ts";
 import { weightsOf, withWeights, type Scoring } from "../../ranking.ts";
-import { useAction, useServices } from "../context.tsx";
 import { Action } from "../parts/Form.tsx";
+import { ICONS } from "../parts/icons.ts";
 import { Fold } from "../parts/Page.tsx";
 import { Failure } from "../parts/States.tsx";
 import { useTeam } from "../session.tsx";
+import { useSaveScoring } from "./saveScoring.ts";
 
 interface Props {
+  /** The section that ranks, or nothing for the whole team. */
+  section: string | undefined;
   scoring: Scoring;
   weights: readonly number[];
   onChange: (next: number[]) => void;
 }
 
 /** Try other weights. The list follows at once, and nothing is stored before saving. */
-export function WeightSliders({ scoring, weights, onChange }: Props) {
-  const { api } = useServices();
+export function WeightSliders({ section, scoring, weights, onChange }: Props) {
   const id = useTeam().id;
-  const save = useAction(() =>
-    ask(
-      api.PUT("/api/v1/teams/{team_id}/scoring", {
-        params: { path: { team_id: id } },
-        body: withWeights(scoring, weights),
-      }),
-    ),
-  );
+  const save = useSaveScoring(section);
   const saved = weightsOf(scoring);
   const changed = weights.some((weight, index) => weight !== saved[index]);
   return (
@@ -41,8 +35,11 @@ export function WeightSliders({ scoring, weights, onChange }: Props) {
       <div className="space-y-4 pt-3">
         <p className="text-sm text-soft">
           Muda o peso de cada critério e vê a lista mudar.{" "}
-          <Link to={`/equipas/${id}/pontuacao`} className="font-semibold text-link underline">
-            Ver as regras
+          <Link
+            to={`/equipas/${id}/gerir/criterios${section ? `?seccao=${section}` : ""}`}
+            className="font-semibold text-link underline"
+          >
+            Ver os critérios
           </Link>
         </p>
         {scoring.criteria.map((rule, index) => (
@@ -71,10 +68,17 @@ export function WeightSliders({ scoring, weights, onChange }: Props) {
         <Failure text={save.error} />
         {changed ? (
           <div className="flex flex-wrap gap-2">
-            <Action look="main" busy={save.busy} onClick={() => save.act()}>
+            <Action
+              look="main"
+              icon={ICONS.save}
+              busy={save.busy}
+              onClick={() => save.act(withWeights(scoring, weights))}
+            >
               Guardar pesos
             </Action>
-            <Action onClick={() => onChange(saved)}>Repor</Action>
+            <Action icon={ICONS.again} onClick={() => onChange(saved)}>
+              Repor
+            </Action>
           </div>
         ) : null}
       </div>

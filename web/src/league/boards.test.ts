@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
-import { boardLook } from "./boards.ts";
+import { barOf, boardLook } from "./boards.ts";
 
 const EFFORT = "Tempo por km de esforço: cada 100 m de subida contam como 1 km.";
 
@@ -37,4 +37,15 @@ for (const [key, value, title, shown, help] of SHOWN) {
 test("a board of a newer server shows its key and its number", () => {
   const look = boardLook("night_runs");
   assert.deepEqual([look.title, look.show(7.25)], ["night_runs", "7,3"]);
+});
+
+test("the first place has the full bar, and the others a part of it", () => {
+  assert.equal(barOf("distance", 50, 50), 1);
+  assert.equal(barOf("distance", 20, 50), 0.4);
+  assert.equal(barOf("distance", 60, 50), 1);
+  // A shorter time is the better one.
+  assert.equal(barOf("time", 200, 200), 1);
+  assert.equal(barOf("time", 400, 200), 0.5);
+  assert.equal(barOf("time", 100, 200), 1);
+  assert.equal(barOf("climb", 0, 0), 0);
 });

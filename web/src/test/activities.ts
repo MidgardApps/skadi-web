@@ -65,6 +65,8 @@ interface FitOptions {
   extra?: boolean;
   /** The height in two bytes. */
   oldHeight?: boolean;
+  /** What the watch added up, once for each sport of the file. */
+  totals?: readonly { seconds: number; metres: number; climb: number; descent: number }[];
 }
 
 const USUAL: Required<FitOptions> = {
@@ -73,11 +75,12 @@ const USUAL: Required<FitOptions> = {
   short: false,
   extra: false,
   oldHeight: false,
+  totals: [],
 };
 
 /** Write a FIT file with a definition, one message for each point, and the session. */
 export function fitFile(points: readonly Point[], options: FitOptions = {}): Blob {
-  const { sport, big, short, extra, oldHeight } = { ...USUAL, ...options };
+  const { sport, big, short, extra, oldHeight, totals } = { ...USUAL, ...options };
   const bytes: number[] = [];
   const put = (value: number, size: number) => {
     const part = Array.from({ length: size }, (_, at) => Math.floor(value / 256 ** at) % 256);
@@ -123,6 +126,19 @@ export function fitFile(points: readonly Point[], options: FitOptions = {}): Blo
       [200, 3],
     ]);
     bytes.push(2, sport, 0, 0, 0);
+  }
+  for (const total of totals) {
+    define(3, 18, [
+      [7, 4],
+      [9, 4],
+      [22, 2],
+      [23, 2],
+    ]);
+    bytes.push(3);
+    put(total.seconds * 1000, 4);
+    put(total.metres * 100, 4);
+    put(total.climb, 2);
+    put(total.descent, 2);
   }
   const head = new DataView(new ArrayBuffer(14));
   head.setUint8(0, 14);

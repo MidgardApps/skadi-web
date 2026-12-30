@@ -7,6 +7,7 @@ import { formatCents } from "../../format.ts";
 import { count } from "../../labels.ts";
 import { useAction, useServices } from "../context.tsx";
 import { Action, Check } from "../parts/Form.tsx";
+import { ICONS } from "../parts/icons.ts";
 import { Facts, Page, Section } from "../parts/Page.tsx";
 import { Empty, Failure, Loaded } from "../parts/States.tsx";
 import { useRaceId } from "../race/RacePage.tsx";
@@ -36,7 +37,7 @@ export function EnrollmentsPage() {
           rows.length > 0 ? (
             <Enrollments rows={rows} />
           ) : (
-            <Empty title="Ainda ninguém se inscreveu">
+            <Empty icon={ICONS.team} title="Ainda ninguém se inscreveu">
               <p>Os atletas inscrevem-se na página da prova.</p>
             </Empty>
           )
@@ -55,7 +56,7 @@ function Enrollments({ rows }: { rows: readonly Enrollment[] }) {
   return (
     <>
       <Totals rows={rows} />
-      <Section title="Atletas">
+      <Section icon={ICONS.team} title="Atletas">
         <Check
           label={all ? "Desmarcar todos" : "Escolher todos"}
           checked={all}
@@ -85,7 +86,7 @@ const sum = (rows: readonly Enrollment[], read: (row: Enrollment) => number | nu
 function Totals({ rows }: { rows: readonly Enrollment[] }) {
   const active = rows.filter((row) => row.status !== "cancelled");
   return (
-    <Section title="Custos desta prova">
+    <Section icon={ICONS.budget} title="Custos desta prova">
       <Facts
         rows={[
           ["Inscrições", String(active.length)],

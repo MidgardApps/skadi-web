@@ -5,10 +5,10 @@ import { fireEvent, screen } from "@testing-library/react";
 import { toBase64 } from "../../crypto/bytes.ts";
 import { fill, open, press, Reply, section, see, settle, type Routes } from "../../test/app.tsx";
 import { fakeCanvas, PICTURE } from "../../test/canvas.ts";
-import { address, ids, inDays, me, team, teamPath } from "../../test/data.ts";
+import { address, consent, ids, inDays, me, team, teamPath } from "../../test/data.ts";
 
 const T = `/teams/${ids.team}`;
-const PAGE = `${teamPath}/membros`;
+const PAGE = "/perfil/visibilidade";
 const TITLE = "O meu nome e fotografia";
 const own = { user_id: ids.ana, name: "Ana Fictícia", has_photo: true, consented_at: inDays(-1) };
 const members = [
@@ -51,12 +51,14 @@ test("nothing is shown before the member read the text and accepted it", async (
 
 test("a member sees what is shown, changes it, and takes it back", async () => {
   const app = await open(PAGE, routes({ [`GET ${T}/profiles`]: [own] }));
-  const pictures = [...document.querySelectorAll("img")].map((item) => item.getAttribute("src"));
-  assert.equal(pictures.length, 2);
-  assert.equal(
-    pictures[0],
-    `/api/v1${T}/profiles/${ids.ana}/photo?v=${encodeURIComponent(own.consented_at)}`,
-  );
+  const source = `/api/v1${T}/profiles/${ids.ana}/photo?v=${encodeURIComponent(own.consented_at)}`;
+  const pictures = () =>
+    [...document.querySelectorAll("img")].map((item) => item.getAttribute("src"));
+  assert.deepEqual(pictures(), [source]);
+  await app.go(`${teamPath}/membros`);
+  assert.deepEqual(pictures(), [source]);
+  await press("O que a equipa vê de mim");
+  assert.equal(app.place(), `${PAGE}?equipa=${ids.team}`);
   const box = section(TITLE);
   fill({ Nome: "Ana Inventada", "Li e aceito": true }, box);
   await press("Guardar", box);
@@ -112,6 +114,7 @@ test("the address starts hidden, and a member shows and hides it", async () => {
   assert.equal(app.sent(`DELETE ${where}`).length, 1);
 });
 
+const PEOPLE = `${teamPath}/gerir/pessoas`;
 const asAdmin = (owner: boolean, change: Routes = {}) =>
   routes({
     "GET /auth/me": me("admin"),
@@ -122,13 +125,13 @@ const asAdmin = (owner: boolean, change: Routes = {}) =>
   });
 
 test("only the owner decides about another admin, passes the team on, and deletes it", async () => {
-  await open(PAGE, asAdmin(false));
+  await open(PEOPLE, asAdmin(false));
   assert.equal(screen.queryByRole("button", { name: "Remover Rui" }), null);
   assert.ok(screen.getByRole("button", { name: "Remover Eva" }));
   assert.equal(screen.queryByLabelText("A tua palavra-passe"), null);
 
   const app = await open(
-    PAGE,
+    PEOPLE,
     asAdmin(true, {
       [`PUT ${T}/owner`]: new Reply(422, "not_an_admin", "Tem de ser administrador."),
       [`PUT ${T}/members/${ids.rui}`]: undefined,
@@ -143,6 +146,7 @@ test("only the owner decides about another admin, passes the team on, and delete
   await press("Passar a atleta: Rui");
   assert.deepEqual(app.sent(`PUT ${T}/members/${ids.rui}`), [{ role: "athlete" }]);
 
+  await press("Definições");
   const box = section("Apagar a equipa");
   const said = window.confirm;
   fill({ "A tua palavra-passe": " frase com espaços " }, box);
@@ -154,4 +158,26 @@ test("only the owner decides about another admin, passes the team on, and delete
   await press("Apagar a equipa", box);
   assert.deepEqual(app.sent(`POST ${T}/delete`), [{ password: " frase com espaços " }]);
   assert.equal(app.place(), "/");
+});
+
+test("somebody in two teams chooses for which one, and somebody in none reads why it is empty", async () => {
+  const account = me();
+  account.teams.push({ id: ids.other, name: "Raposas", role: "athlete" });
+  const other = `/teams/${ids.other}/profiles`;
+  const app = await open(
+    PAGE,
+    routes({
+      "GET /auth/me": account,
+      [`GET ${T}/profiles`]: [own],
+      [`GET ${other}`]: [],
+      [`GET ${other}/consent`]: consent,
+      [`GET ${other}/me/address`]: address,
+    }),
+  );
+  assert.ok(screen.getByText("Deixar de mostrar"));
+  await press("Raposas");
+  assert.equal(app.place(), `${PAGE}?equipa=${ids.other}`);
+  assert.equal(screen.queryByText("Deixar de mostrar"), null);
+  await open(PAGE, { "GET /auth/me": { ...me(), teams: [] } });
+  await see("Ainda não estás em nenhuma equipa");
 });

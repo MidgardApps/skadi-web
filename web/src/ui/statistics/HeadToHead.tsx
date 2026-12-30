@@ -4,6 +4,7 @@ import type { Schemas } from "../../api/client.ts";
 import { formatKm, formatMetres, formatNumber, formatPace, formatTime } from "../../format.ts";
 import { ROAD_DISTANCES } from "../../labels.ts";
 import { Select } from "../parts/Form.tsx";
+import { ICONS } from "../parts/icons.ts";
 import { Section } from "../parts/Page.tsx";
 
 type Athlete = Schemas["AthleteTotals"];
@@ -72,7 +73,7 @@ export function HeadToHead({
   const sides = [find(0), find(1)] as const;
   const names = athletes.map((row) => [row.user_id, row.alias] as const);
   return (
-    <Section title="Frente a frente">
+    <Section icon={ICONS.team} title="Frente a frente">
       <div className="grid grid-cols-2 gap-3">
         <Select
           label="Atleta"

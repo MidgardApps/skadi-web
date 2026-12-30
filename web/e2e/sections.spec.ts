@@ -72,14 +72,16 @@ test("a section has its own admin, and a member shows a photo and takes it back"
   const [owner, athlete, home] = await team(browser, `${project.name}-${Date.now()}`);
 
   await test.step("the owner makes a section and gives it to an athlete", async () => {
-    await owner.goto(`${home}/membros`);
-    const box = section(owner, "Secções");
-    await box.getByLabel("Nome da secção").fill("Serra");
-    await press(box, "Criar secção");
-    await press(box, "Ver as pessoas da secção Serra");
-    await box.getByLabel("Pessoa da equipa").selectOption({ label: "Rui" });
-    await press(box, "Juntar à secção");
-    await press(box, "Dar administração da secção a Rui");
+    await owner.goto(`${home}/gerir/seccoes`);
+    await press(owner, "Criar secção");
+    const form = section(owner, "Secção nova");
+    await form.getByLabel("Nome da secção").fill("Serra");
+    await press(form, "Criar secção");
+    await expect(owner.getByRole("heading", { level: 1, name: "Serra" })).toBeVisible();
+    const box = section(owner, "Administração");
+    await press(box, "Acrescentar administrador");
+    await box.getByLabel("Pessoa").selectOption({ label: "Rui" });
+    await press(box, "Dar administração");
     await expect(box.getByRole("button", { name: "Passar a atleta na secção: Rui" })).toBeVisible();
     await expectAccessible(owner, "sections");
   });
@@ -91,12 +93,12 @@ test("a section has its own admin, and a member shows a photo and takes it back"
     await athlete.goto(home);
     await athlete.getByLabel("Secção").selectOption({ label: "Serra" });
     await expect(athlete.getByRole("link", { name: TRAIL })).toBeVisible();
-    await athlete.goto(`${home}/historico`);
+    await athlete.goto(`${home}/gerir/historico`);
     await expect(athlete.getByText("Página não encontrada").first()).toBeVisible();
   });
 
   await test.step("the browser makes the photo small and leaves its metadata behind", async () => {
-    await athlete.goto(`${home}/membros`);
+    await athlete.goto("/perfil/visibilidade");
     const box = section(athlete, PROFILE);
     await box.getByLabel("Nome", { exact: true }).fill("Rui Fictício");
     await box.getByLabel("Fotografia (opcional)").setInputFiles({
@@ -116,7 +118,7 @@ test("a section has its own admin, and a member shows a photo and takes it back"
   });
 
   await test.step("the team sees it until the member takes it back", async () => {
-    await owner.reload();
+    await owner.goto(`${home}/gerir/pessoas`);
     const list = section(owner, "Pessoas");
     await expect(list.getByText("Rui Fictício")).toBeVisible();
     await expect.poll(() => drawn(list)).toBe(512);
@@ -130,8 +132,11 @@ test("a section has its own admin, and a member shows a photo and takes it back"
   await test.step("the owner passes the team on, and the new owner deletes it", async () => {
     await press(owner, "Dar administração: Rui");
     await press(owner, "Passar a equipa a Rui");
+    await expect(owner.getByRole("button", { name: "Passar a equipa a Rui" })).toBeHidden();
+    await owner.getByRole("link", { name: "Definições" }).click();
+    await expect(section(owner, "Nome e base")).toBeVisible();
     await expect(section(owner, "Apagar a equipa")).toBeHidden();
-    await athlete.reload();
+    await athlete.goto(`${home}/gerir/definicoes`);
     const box = section(athlete, "Apagar a equipa");
     await box.getByLabel("A tua palavra-passe").fill(PASSWORD);
     await press(box, "Apagar a equipa");

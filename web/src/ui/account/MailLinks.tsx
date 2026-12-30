@@ -5,6 +5,7 @@ import { Link, useLocation } from "react-router";
 import { ask } from "../../api/client.ts";
 import { useAction, useServices } from "../context.tsx";
 import { Form, Input, value } from "../parts/Form.tsx";
+import { ICONS } from "../parts/icons.ts";
 import { Page } from "../parts/Page.tsx";
 import { Message } from "../parts/States.tsx";
 import { buttonClass } from "../parts/styles.ts";
@@ -46,7 +47,13 @@ export function Verify() {
             Escreve a palavra-passe com que queres entrar. Pode ser a que escolheste ao criar a
             conta, mas só conta a que escreveres aqui.
           </p>
-          <Form onSubmit={verify.act} submit="Confirmar" busy={verify.busy} error={verify.error}>
+          <Form
+            icon={ICONS.check}
+            onSubmit={verify.act}
+            submit="Confirmar"
+            busy={verify.busy}
+            error={verify.error}
+          >
             <NewPassword />
           </Form>
         </>
@@ -65,14 +72,20 @@ export function ForgotPassword() {
     <Page
       title="Nova palavra-passe"
       width="narrow"
-      intro="Enviamos uma ligação para o teu e-mail. A frase-passe do cofre é outra, e não muda."
+      intro="Enviamos uma ligação para o teu e-mail. A palavra-passe do cofre é outra, e não muda."
     >
       {forgot.done ? (
         <Message tone="good">
           Se houver uma conta com esse endereço, a ligação já vai a caminho.
         </Message>
       ) : (
-        <Form onSubmit={forgot.act} submit="Enviar ligação" busy={forgot.busy} error={forgot.error}>
+        <Form
+          icon={ICONS.send}
+          onSubmit={forgot.act}
+          submit="Enviar ligação"
+          busy={forgot.busy}
+          error={forgot.error}
+        >
           <Input label="E-mail" name="email" type="email" autoComplete="username" required />
         </Form>
       )}
@@ -101,7 +114,13 @@ export function ResetPassword() {
           {TO_SIGN_IN}
         </>
       ) : (
-        <Form onSubmit={reset.act} submit="Guardar" busy={reset.busy} error={reset.error}>
+        <Form
+          icon={ICONS.save}
+          onSubmit={reset.act}
+          submit="Guardar"
+          busy={reset.busy}
+          error={reset.error}
+        >
           <NewPassword />
         </Form>
       )}

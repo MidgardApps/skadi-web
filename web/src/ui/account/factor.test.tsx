@@ -46,7 +46,7 @@ test("a sign-in with a second factor asks for the code, and keeps the challenge 
   await see("O código não está certo.");
   fill({ "Código da aplicação": "123 456" });
   await press("Entrar");
-  await until(() => assert.equal(app.place(), "/conta"));
+  await until(() => assert.equal(app.place(), "/perfil"));
   assert.deepEqual(app.sent("POST /auth/login/code"), [
     { challenge: "half", code: "000000" },
     { challenge: "half", code: "123 456" },
@@ -82,7 +82,7 @@ test("turning the second factor on shows the picture, the key, and the recovery 
   });
   t.mock.method(window.HTMLAnchorElement.prototype, "click", () => undefined);
   let state = { on: false, recovery_codes_left: 0 };
-  const app = await open("/conta", {
+  const app = await open("/perfil/segundo-fator", {
     "GET /auth/factor": () => state,
     "POST /auth/factor/setup": setup,
     "POST /auth/factor/confirm": () => {
@@ -119,7 +119,7 @@ test("turning the second factor on shows the picture, the key, and the recovery 
 
 test("new recovery codes, and turning the second factor off", async () => {
   let state = { on: true, recovery_codes_left: 1 };
-  const app = await open("/conta", {
+  const app = await open("/perfil/segundo-fator", {
     "GET /auth/factor": () => state,
     "POST /auth/factor/recovery-codes": () => {
       state = on;
@@ -152,7 +152,7 @@ test("new recovery codes, and turning the second factor off", async () => {
 
 test("deleting the account or the team asks for the code when the second factor is on", async () => {
   let account: unknown = me();
-  let app = await open("/conta", {
+  let app = await open("/perfil", {
     "GET /auth/me": () => account,
     "GET /auth/factor": on,
     "POST /auth/me/delete": () => {
@@ -167,7 +167,7 @@ test("deleting the account or the team asks for the code when the second factor 
   assert.deepEqual(app.sent("POST /auth/me/delete"), [{ password, code: "123456" }]);
 
   window.confirm = () => true;
-  app = await open(`${teamPath}/membros`, {
+  app = await open(`${teamPath}/gerir/definicoes`, {
     "GET /auth/me": me("admin"),
     "GET /auth/factor": on,
     [`GET /teams/${ids.team}`]: { ...team, owner: true },
@@ -181,7 +181,7 @@ test("deleting the account or the team asks for the code when the second factor 
 });
 
 test("an owner with a second factor proves it before giving the team away", async () => {
-  const app = await open(`${teamPath}/membros`, {
+  const app = await open(`${teamPath}/gerir/pessoas`, {
     "GET /auth/me": me("admin"),
     "GET /auth/factor": on,
     [`GET /teams/${ids.team}`]: { ...team, owner: true },
@@ -213,6 +213,6 @@ test("an admin without a second factor reads what is missing", async () => {
   await open(`${teamPath}/membros`, routes);
   await see("Para administrares esta equipa ou uma secção dela, liga o segundo fator.");
   assert.equal(screen.queryByRole("region", { name: "Convites" }), null);
-  await open(`${teamPath}/pontuacao`);
+  await open(`${teamPath}/gerir/criterios`);
   await see("Página não encontrada");
 });

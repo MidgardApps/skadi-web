@@ -18,7 +18,7 @@ afterEach(async () => {
 });
 
 const RACE = `${teamPath}/provas/${ids.race}`;
-const PAGE = `${teamPath}/reembolsos`;
+const PAGE = `${teamPath}/gerir/reembolsos`;
 const T = `/teams/${ids.team}`;
 const REFUND = "00000000-0000-4000-8000-000000000bb1";
 const ONE = `${T}/refunds/${REFUND}`;
@@ -69,7 +69,7 @@ async function keys() {
 }
 
 const unlock = async (box: string) => {
-  fill({ "Frase-passe do cofre": PHRASE });
+  fill({ "Palavra-passe do cofre": PHRASE });
   await press("Abrir", section("Abrir o cofre"));
   await see(box);
 };
@@ -271,7 +271,7 @@ test("a document for another amount, or that was changed, shows no account", asy
       [`POST ${ONE}/open`]: answer,
     });
     await press("Ver a conta de Rui");
-    fill({ "Frase-passe do cofre": PHRASE });
+    fill({ "Palavra-passe do cofre": PHRASE });
     await press("Abrir", section("Abrir o cofre"));
     await press("Abrir");
     await see(/Não pagues, e pede ao atleta/);

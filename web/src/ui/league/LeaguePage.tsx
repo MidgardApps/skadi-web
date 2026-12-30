@@ -3,6 +3,7 @@ import { useQuery } from "@tanstack/react-query";
 import { ask, type Schemas } from "../../api/client.ts";
 import { useAction, useServices } from "../context.tsx";
 import { Action, Check, Form } from "../parts/Form.tsx";
+import { ICONS } from "../parts/icons.ts";
 import { Page, Section } from "../parts/Page.tsx";
 import { Failure, Loaded } from "../parts/States.tsx";
 import { useTeam } from "../session.tsx";
@@ -49,9 +50,15 @@ function Join({ consent }: { consent: Schemas["Consent"] }) {
     ),
   );
   return (
-    <Section title="Entrar na liga">
-      <Form onSubmit={() => join.act()} submit="Entrar" busy={join.busy} error={join.error}>
-        <p className="max-w-prose text-sm text-ink">{consent.text}</p>
+    <Section title="Entrar na liga" icon={ICONS.join}>
+      <Form
+        onSubmit={() => join.act()}
+        submit="Entrar"
+        icon={ICONS.join}
+        busy={join.busy}
+        error={join.error}
+      >
+        <p className="text-sm text-ink">{consent.text}</p>
         <Check label="Li e aceito" name="accept" required />
       </Form>
     </Section>
@@ -65,11 +72,13 @@ function Leave() {
   return (
     <Section
       title="Sair da liga"
+      icon={ICONS.leave}
       intro="Apaga já todas as tuas corridas desta equipa. Podes voltar a entrar quando quiseres."
     >
       <Failure text={leave.error} />
       <Action
         look="danger"
+        icon={ICONS.remove}
         busy={leave.busy}
         confirm="Sair da liga e apagar todas as tuas corridas?"
         onClick={() => leave.act()}

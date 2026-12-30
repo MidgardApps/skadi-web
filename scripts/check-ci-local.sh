@@ -127,6 +127,6 @@ echo "skipped: the headers of compose-smoke (web/e2e/headers.spec.ts reads them 
 
 echo "==> browser tests, axe, and the installable app (browser, secret-leak)"
 BROWSER_CHECKS=1 sh scripts/e2e.sh
-echo "skipped: image-guard (Dependabot only), web-publish, release (tag push), rescan (schedule), mutation-node (schedule; npm run mutation:<group> runs one group of it here)"
+echo "skipped: image-guard (Dependabot only), web-publish, release, release-verify (tag push), rescan and registry-sweep (schedule), mutation-node (schedule; npm run mutation:<group> runs one group of it here)"
 
 echo "==> check-ci-local passed"

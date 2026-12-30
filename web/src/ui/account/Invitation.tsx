@@ -4,6 +4,7 @@ import { Link, useNavigate } from "react-router";
 import { ask, type Schemas } from "../../api/client.ts";
 import { useAction, useServices } from "../context.tsx";
 import { Action, Form } from "../parts/Form.tsx";
+import { ICONS } from "../parts/icons.ts";
 import { Page } from "../parts/Page.tsx";
 import { Failure, Loaded, Message } from "../parts/States.tsx";
 import { buttonClass } from "../parts/styles.ts";
@@ -64,7 +65,7 @@ function OtherAccount({ email, invited }: { email: string; invited: string }) {
         Entraste como {email}, mas o convite é para {invited}.
       </Message>
       <Failure text={change.error} />
-      <Action look="main" busy={change.busy} onClick={() => change.act()}>
+      <Action icon={ICONS.again} look="main" busy={change.busy} onClick={() => change.act()}>
         Mudar de conta
       </Action>
     </div>
@@ -82,7 +83,7 @@ function Join({ token, email }: { token: string; email: string }) {
     <div className="space-y-3">
       <p className="text-sm text-soft">Entraste como {email}.</p>
       <Failure text={accept.error} />
-      <Action look="main" busy={accept.busy} onClick={() => accept.act()}>
+      <Action icon={ICONS.check} look="main" busy={accept.busy} onClick={() => accept.act()}>
         Aceitar convite
       </Action>
     </div>
@@ -120,6 +121,7 @@ function Register({
   return (
     <>
       <Form
+        icon={ICONS.join}
         onSubmit={register.act}
         submit="Criar conta e aceitar"
         busy={register.busy}

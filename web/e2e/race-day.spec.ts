@@ -39,7 +39,7 @@ test("a team takes a race from the ranking to the enrollment", async ({ browser 
   const home = await createTeam(admin, `Equipa ${project.name}`);
 
   await test.step("the ranking explains its order and follows the sliders", async () => {
-    await admin.goto(`${home}/descobrir`);
+    await admin.goto(`${home}/gerir/provas`);
     const races = admin.getByRole("heading", { level: 3 });
     await expect(races.first()).toBeVisible();
     await expect(admin.getByRole("status")).toContainText("provas");
@@ -135,7 +135,7 @@ test("a team takes a race from the ranking to the enrollment", async ({ browser 
   });
 
   await test.step("the athlete sees every access in a log that checks out", async () => {
-    await athlete.getByRole("link", { name: "Registo de acessos" }).click();
+    await athlete.getByRole("link", { name: "Acessos" }).click();
     await expect(
       athlete
         .locator("#content")

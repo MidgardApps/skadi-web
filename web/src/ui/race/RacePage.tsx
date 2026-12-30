@@ -7,6 +7,7 @@ import { formatCents, formatMoment, formatRaceDay, today } from "../../format.ts
 import { changeName, provider, raceTone, raceType, reputation } from "../../labels.ts";
 import { safeHref } from "../../urls.ts";
 import { useServices } from "../context.tsx";
+import { ICONS, raceIcon } from "../parts/icons.ts";
 import { Badge, Facts, Page, Section, Wide } from "../parts/Page.tsx";
 import { Loaded, Message } from "../parts/States.tsx";
 import { buttonClass } from "../parts/styles.ts";
@@ -54,7 +55,7 @@ function RaceContent({ race, entry }: { race: Race; entry: Schemas["SeasonRace"]
   return (
     <Page title={facts.name} back={{ to: "..", label: "Época" }} intro={null}>
       <Head race={race} section={sectionOf(entry)} />
-      {past ? null : chosen ? <Signup race={race} entry={chosen} /> : <Vote raceId={race.id} />}
+      {past ? null : <Answer race={race} entry={entry} />}
       <TeamLinks race={race} chosen={chosen} past={past} />
       <Together raceId={race.id} entry={entry} trips={chosen !== null && !past} />
       <Distances race={race} />
@@ -62,11 +63,26 @@ function RaceContent({ race, entry }: { race: Race; entry: Schemas["SeasonRace"]
       <Details facts={facts} />
       <RaceCircuits raceId={race.id} entry={entry} />
       <Spot facts={facts} />
-      <Ratings race={race} past={past} />
+      <Ratings race={race} ran={past && ranIn(entry)} />
       <News raceId={race.id} />
       <TermsPanel race={race} entry={entry} />
     </Page>
   );
+}
+
+/** What the team asks about a coming race: to sign up, or to vote. */
+function Answer({ race, entry }: { race: Race; entry: Schemas["SeasonRace"] | null }) {
+  if (entry?.terms.stage === "selected") {
+    return <Signup race={race} entry={entry} />;
+  }
+  return entry?.terms.stage === "candidate" ? (
+    <Vote raceId={race.id} section={sectionOf(entry)} />
+  ) : null;
+}
+
+/** Tell whether the member took part, as far as the enrollment says. */
+function ranIn(entry: Schemas["SeasonRace"] | null): boolean {
+  return ["enrolled", "confirmed"].includes(entry?.mine?.status ?? "");
 }
 
 /** Who goes, how they get there, and what the team pays back. */
@@ -105,7 +121,9 @@ function Head({ race: { facts, withdrawn }, section }: { race: Race; section: st
   return (
     <div className="space-y-3">
       <div className="flex flex-wrap items-center gap-1.5">
-        <Badge tone={raceTone(facts.event_type)}>{raceType(facts.event_type)}</Badge>
+        <Badge tone={raceTone(facts.event_type)} icon={raceIcon(facts.event_type)}>
+          {raceType(facts.event_type)}
+        </Badge>
         <RaceState status={facts.status} />
         <SectionBadge id={section} />
         {(facts.certifications ?? []).map((code) => (
@@ -161,16 +179,19 @@ function TeamLinks({
     <div className="flex flex-wrap gap-2 empty:hidden">
       {chosen && decides ? (
         <Link to={`${here}/inscricoes`} className={buttonClass("quiet")}>
+          <ICONS.people aria-hidden="true" className="size-4" />
           Gerir inscrições
         </Link>
       ) : null}
       {past ? (
         <Link to={`${here}/resultados`} className={buttonClass("quiet")}>
+          <ICONS.medal aria-hidden="true" className="size-4" />
           Resultados da equipa
         </Link>
       ) : null}
       {race.custom && team.admin ? (
         <Link to={`${here}/editar`} className={buttonClass("quiet")}>
+          <ICONS.edit aria-hidden="true" className="size-4" />
           Editar prova
         </Link>
       ) : null}
@@ -185,7 +206,7 @@ function Prices({ race: { facts } }: { race: Race }) {
   }
   const names = new Map((facts.distances ?? []).map((item) => [item.id, item.name]));
   return (
-    <Section title="Preços">
+    <Section title="Preços" icon={ICONS.refund}>
       <Wide label="Tabela de preços">
         <table className="w-full text-left text-sm">
           <thead className="text-xs text-soft">
@@ -239,7 +260,7 @@ const yes = (value: boolean | null | undefined) => (value ? "Sim" : null);
 function Details({ facts }: { facts: Race["facts"] }) {
   const { logistics = {} } = facts;
   return (
-    <Section title="Sobre a prova">
+    <Section title="Sobre a prova" icon={ICONS.maybe}>
       <Facts
         rows={[
           ["Edição", facts.edition_number ? `${facts.edition_number}.ª` : null],
@@ -267,7 +288,7 @@ function News({ raceId }: { raceId: string }) {
   const { read } = useServices();
   const query = useQuery(read.changes(useTeam().id, raceId));
   return query.data && query.data.length > 0 ? (
-    <Section title="Novidades">
+    <Section title="Novidades" icon={ICONS.history}>
       <ul className="space-y-1.5 text-sm">
         {query.data.map((change) => (
           <li key={`${change.kind}${change.detected_at}`} className="text-ink">

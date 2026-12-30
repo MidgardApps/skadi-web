@@ -8,16 +8,34 @@ import { auditAction } from "../../labels.ts";
 import { fieldLabel } from "../../vault/fields.ts";
 import { readLog, type LogState } from "../../vault/log.ts";
 import { useAction, useServices } from "../context.tsx";
+import { ICONS } from "../parts/icons.ts";
 import { Section } from "../parts/Page.tsx";
 import { Empty, Failure, Loaded, Message } from "../parts/States.tsx";
 import { useMe } from "../session.tsx";
 import { VaultGate } from "./Gate.tsx";
+import { NeedsVault } from "./SafetyPage.tsx";
 import { RaceLink } from "./Shares.tsx";
 import { useVault } from "./VaultProvider.tsx";
 
 /** Who asked for, opened, or exported the data of the athlete. */
 export function AccessLog() {
-  return <VaultGate>{(open) => <Log open={open} />}</VaultGate>;
+  const { status } = useVault();
+  // Without a vault nobody could ask for anything, and this page never makes one.
+  return status === "none" ? (
+    <NoAccess />
+  ) : (
+    <NeedsVault text="O registo de acessos lê-se com o cofre aberto.">
+      <VaultGate>{(open) => <Log open={open} />}</VaultGate>
+    </NeedsVault>
+  );
+}
+
+function NoAccess() {
+  return (
+    <Empty title="Sem acessos" icon={ICONS.accesses}>
+      Ainda ninguém pediu nem abriu os teus dados.
+    </Empty>
+  );
 }
 
 function Log({ open }: { open: OpenVault }) {
@@ -44,9 +62,13 @@ function Log({ open }: { open: OpenVault }) {
 
 function Entries({ state }: { state: LogState }) {
   const entries = state.copy.lines.map(readEntry).reverse();
+  if (entries.length === 0 && !state.broken) {
+    return <NoAccess />;
+  }
   return (
     <Section
       title="Registo de acessos"
+      icon={ICONS.accesses}
       intro="Cada linha está assinada e ligada à anterior. O teu cofre guarda uma cópia, para se notar se alguém a mudar."
     >
       {state.broken ? (
@@ -57,15 +79,11 @@ function Entries({ state }: { state: LogState }) {
       ) : (
         <Message tone="good">O registo está completo e as assinaturas estão certas.</Message>
       )}
-      {entries.length > 0 ? (
-        <ol className="divide-y divide-line">
-          {entries.map((entry) => (
-            <Entry key={entry.sequence} entry={entry} />
-          ))}
-        </ol>
-      ) : (
-        <Empty title="Ainda não há acessos">Ninguém pediu nem abriu os teus dados.</Empty>
-      )}
+      <ol className="divide-y divide-line">
+        {entries.map((entry) => (
+          <Entry key={entry.sequence} entry={entry} />
+        ))}
+      </ol>
       <p className="text-xs text-soft">
         «Exportou» é o que o navegador do administrador declara. O servidor só consegue provar que
         entregou os dados cifrados.

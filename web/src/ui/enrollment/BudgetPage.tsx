@@ -4,6 +4,7 @@ import { Link } from "react-router";
 import type { Schemas } from "../../api/client.ts";
 import { formatCents } from "../../format.ts";
 import { useServices } from "../context.tsx";
+import { ICONS } from "../parts/icons.ts";
 import { Facts, Page, Section, Wide } from "../parts/Page.tsx";
 import { SectionFilter } from "../parts/SectionFilter.tsx";
 import { Empty, Loaded } from "../parts/States.tsx";
@@ -29,7 +30,6 @@ export function BudgetPage() {
     <Page
       title="Orçamento"
       width="wide"
-      back={{ to: `/equipas/${team.id}/membros`, label: "Equipa" }}
       actions={<YearSwitch />}
       intro="Conta as inscrições aprovadas, feitas e confirmadas."
     >
@@ -46,19 +46,19 @@ export function BudgetPage() {
           races.length > 0 ? (
             <>
               <Season races={races} />
-              <Section title="Por prova">
+              <Section icon={ICONS.races} title="Por prova">
                 <Totals
                   label="Custos por prova"
                   rows={races}
                   link={(id) => `/equipas/${team.id}/provas/${id}/inscricoes`}
                 />
               </Section>
-              <Section title="Por atleta">
+              <Section icon={ICONS.team} title="Por atleta">
                 <Totals label="Custos por atleta" rows={athletes} />
               </Section>
             </>
           ) : (
-            <Empty title="Sem custos neste ano" />
+            <Empty icon={ICONS.budget} title="Sem custos neste ano" />
           )
         }
       </Loaded>
@@ -71,7 +71,7 @@ const sum = (rows: readonly Total[], read: (row: Total) => number) =>
 
 function Season({ races }: { races: readonly Total[] }) {
   return (
-    <Section title="Época">
+    <Section icon={ICONS.budget} title="Época">
       <Facts
         rows={[
           ["Total", sum(races, (row) => row.total_cents)],
@@ -123,7 +123,7 @@ function Totals({
         <tbody className="divide-y divide-line">
           {rows.map((row) => (
             <tr key={row.id}>
-              <th scope="row" className="py-2 pr-4 text-left font-medium text-ink">
+              <th scope="row" className="min-w-36 py-2 pr-4 text-left font-medium text-ink">
                 {link ? (
                   <Link to={link(row.id)} className="text-link underline-offset-4 hover:underline">
                     {row.name}

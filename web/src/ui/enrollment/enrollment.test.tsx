@@ -154,8 +154,8 @@ test("shared data opens only in the browser, and an export is reported before th
       [`POST ${T}/envelopes/exported`]: undefined,
     }),
   );
-  await see("Frase-passe do cofre");
-  fill({ "Frase-passe do cofre": PHRASE });
+  await see("Palavra-passe do cofre");
+  fill({ "Palavra-passe do cofre": PHRASE });
   await press("Abrir", section("Dados partilhados"));
   await see("Abrir dados");
   await press("Abrir dados");
@@ -223,8 +223,8 @@ test("without a copy of the team key, opening says what to do", async () => {
       [`GET ${T}/key`]: { ...view, own_wrap: null },
     }),
   );
-  await see("Frase-passe do cofre");
-  fill({ "Frase-passe do cofre": PHRASE });
+  await see("Palavra-passe do cofre");
+  fill({ "Palavra-passe do cofre": PHRASE });
   await press("Abrir", section("Dados partilhados"));
   await see("Abrir dados");
   await press("Abrir dados");
@@ -258,7 +258,7 @@ test("the budget adds up the season by race and by athlete", async () => {
     pending_cents: 1000,
   };
   const app = await open(
-    `${teamPath}/orcamento?ano=2027`,
+    `${teamPath}/gerir/orcamento?ano=2027`,
     routes({
       [`GET ${T}/budget`]: {
         races: [

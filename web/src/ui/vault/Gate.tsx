@@ -1,6 +1,5 @@
 /** What comes before an open vault: create it, bring it to this device, or unlock it. */
 
-import { Fingerprint } from "lucide-react";
 import { useState, type ReactNode } from "react";
 
 import { MIN_PASSPHRASE } from "../../crypto/vault.ts";
@@ -8,7 +7,10 @@ import { after, createVault, openWithPassphrase, type OpenVault } from "../../va
 import { readVaultFile } from "../../vault/file.ts";
 import { passkeyOf, passkeysExist } from "../../vault/passkey.ts";
 import { useAction } from "../context.tsx";
+import { Choices } from "../parts/Choices.tsx";
+import { FilePicker } from "../parts/FilePicker.tsx";
 import { Action, Check, Form, Input } from "../parts/Form.tsx";
+import { ICONS } from "../parts/icons.ts";
 import { Section } from "../parts/Page.tsx";
 import { Failure, Loading, Message } from "../parts/States.tsx";
 import { useMe } from "../session.tsx";
@@ -26,9 +28,22 @@ export function VaultGate({ children }: { children: (open: OpenVault) => ReactNo
   if (vault.status === "locked") {
     return <Unlock />;
   }
+  return <Start elsewhere={vault.status === "elsewhere"} />;
+}
+
+type Way = "new" | "file";
+
+const WAYS = [
+  { value: "new", label: "Criar um cofre", icon: ICONS.add },
+  { value: "file", label: "Já tenho um cofre", icon: ICONS.upload },
+] as const;
+
+/** No vault on this device: make one, or bring one. */
+function Start({ elsewhere }: { elsewhere: boolean }) {
+  const [way, setWay] = useState<Way>(elsewhere ? "file" : "new");
   return (
     <>
-      {vault.status === "elsewhere" ? (
+      {elsewhere ? (
         <Message tone="warn">
           <p className="font-semibold">O teu cofre está noutro dispositivo.</p>
           <p>
@@ -37,8 +52,8 @@ export function VaultGate({ children }: { children: (open: OpenVault) => ReactNo
           </p>
         </Message>
       ) : null}
-      <Create />
-      <Import />
+      <Choices label="Começar" options={WAYS} value={way} onChange={setWay} />
+      {way === "new" ? <Create /> : <Import />}
     </>
   );
 }
@@ -52,6 +67,7 @@ function Unlock() {
   return (
     <Section
       title="Abrir o cofre"
+      icon={ICONS.password}
       intro="Os dados estão cifrados neste dispositivo. O servidor não os consegue ler."
     >
       {vault.behind ? (
@@ -62,20 +78,20 @@ function Unlock() {
       ) : null}
       <Failure text={passkey.error} />
       {canUsePasskey ? (
-        <Action look="main" busy={passkey.busy} onClick={() => passkey.act()}>
-          <Fingerprint aria-hidden="true" className="size-4" />
+        <Action look="main" icon={ICONS.finger} busy={passkey.busy} onClick={() => passkey.act()}>
           Abrir com chave de acesso
         </Action>
       ) : null}
       <Form
         onSubmit={unlock.act}
         submit={unlock.busy ? "A abrir…" : "Abrir"}
+        icon={ICONS.unlock}
         busy={unlock.busy}
         error={unlock.error}
         look={canUsePasskey ? "quiet" : "main"}
       >
         <Input
-          label="Frase-passe do cofre"
+          label="Palavra-passe do cofre"
           name="passphrase"
           type="password"
           autoComplete="off"
@@ -91,16 +107,16 @@ export function NewPassphrase() {
   return (
     <>
       <Input
-        label="Frase-passe nova"
+        label="Nova palavra-passe do cofre"
         name="passphrase"
         type="password"
         autoComplete="new-password"
         minLength={MIN_PASSPHRASE}
         required
-        help="Pelo menos 12 caracteres, e diferente da palavra-passe da conta."
+        help="Pelo menos 12 caracteres, e diferente da palavra-passe da conta. Por exemplo, quatro palavras soltas."
       />
       <Input
-        label="Repete a frase-passe"
+        label="Repete a palavra-passe do cofre"
         name="repeated"
         type="password"
         autoComplete="new-password"
@@ -114,10 +130,10 @@ export function NewPassphrase() {
 export function readPassphrase(form: FormData): string {
   const passphrase = String(form.get("passphrase"));
   if (passphrase.normalize("NFKC").length < MIN_PASSPHRASE) {
-    throw new Error("A frase-passe precisa de pelo menos 12 caracteres.");
+    throw new Error("A palavra-passe precisa de pelo menos 12 caracteres.");
   }
   if (passphrase !== form.get("repeated")) {
-    throw new Error("As duas frases-passe são diferentes.");
+    throw new Error("As duas palavras-passe são diferentes.");
   }
   return passphrase;
 }
@@ -131,11 +147,13 @@ function Create() {
   return (
     <Section
       title="Criar o cofre"
+      icon={ICONS.safety}
       intro="O cofre guarda os dados que as inscrições pedem. Só tu o abres. Quando partilhas, a equipa recebe só os campos que escolhes, para uma prova e durante pouco tempo."
     >
       <Form
         onSubmit={create.act}
         submit={create.busy ? "A criar…" : "Criar cofre"}
+        icon={ICONS.save}
         busy={create.busy}
         error={create.error}
       >
@@ -149,7 +167,7 @@ function Create() {
         <Check
           name="understood"
           required
-          label="Percebo que ninguém consegue recuperar a frase-passe"
+          label="Percebo que ninguém consegue recuperar esta palavra-passe"
           help="Se a esqueceres, tens de criar um cofre novo."
         />
       </Form>
@@ -157,38 +175,59 @@ function Create() {
   );
 }
 
-function Import() {
+/** Bring a vault from a file. Over an open vault, it takes the place of what is there. */
+export function Import({ replaces = false }: { replaces?: boolean }) {
   const { id } = useMe();
-  const { save, server } = useVault();
+  const { save, server, stored } = useVault();
   const [file, setFile] = useState<File | null>(null);
   const load = useAction(async (form: FormData) => {
     const document = await readVaultFile(file ?? new Blob(), id);
     const open = await openWithPassphrase(document, String(form.get("passphrase"))).catch(() => {
-      throw new Error("A frase-passe não abre este ficheiro.");
+      throw new Error("A palavra-passe não abre este ficheiro.");
     });
-    await save(await after(open, server?.revision ?? 0), form.has("backup"));
+    const backup = replaces ? (stored?.backup ?? false) : form.has("backup");
+    await save(await after(open, server?.revision ?? 0), backup);
   });
+  const send = (form: FormData) => {
+    if (!replaces || window.confirm("Trocar o cofre de agora pelo do ficheiro?")) {
+      load.act(form);
+    }
+  };
   return (
     <Section
-      title="Trazer um cofre"
-      intro="Usa o ficheiro .vault que exportaste noutro dispositivo."
+      title="Importar um cofre"
+      icon={ICONS.upload}
+      intro={
+        replaces
+          ? "O cofre do ficheiro substitui os dados, as chaves e as autorizações que tens agora."
+          : "Usa o ficheiro .vault que exportaste noutro dispositivo."
+      }
     >
-      <Form onSubmit={load.act} submit="Importar" busy={load.busy} error={load.error} look="quiet">
-        <Input
+      {load.done ? <Message tone="good">O cofre do ficheiro está aberto.</Message> : null}
+      <Form
+        onSubmit={send}
+        submit="Importar"
+        icon={ICONS.upload}
+        busy={load.busy}
+        error={load.error}
+        look={replaces ? "quiet" : "main"}
+      >
+        <FilePicker
           label="Ficheiro .vault"
-          name="file"
-          type="file"
           accept=".vault,application/json"
-          onChange={(event) => setFile(event.target.files?.[0] ?? null)}
+          file={file}
+          onFile={setFile}
         />
         <Input
-          label="Frase-passe do ficheiro"
+          label="Palavra-passe do cofre no ficheiro"
           name="passphrase"
           type="password"
           autoComplete="off"
           required
         />
-        <Check name="backup" defaultChecked label="Guardar uma cópia cifrada no servidor" />
+        {replaces ? null : (
+          <Check name="backup" defaultChecked label="Guardar uma cópia cifrada no servidor" />
+        )}
       </Form>
     </Section>
   );

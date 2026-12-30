@@ -1,9 +1,16 @@
 import type { Schemas } from "../../api/client.ts";
-import { useTeam } from "../session.tsx";
 
 /** The photo that a member shows, or the first letter of the alias. The name is always next to it. */
-export function Face({ alias, profile }: { alias: string; profile?: Schemas["ProfileView"] }) {
-  const { id } = useTeam();
+export function Face({
+  team,
+  alias,
+  profile,
+}: {
+  /** The team that sees the photo. The profile page is not inside one. */
+  team: string;
+  alias: string;
+  profile?: Schemas["ProfileView"];
+}) {
   if (!profile?.has_photo) {
     return (
       <span
@@ -18,7 +25,7 @@ export function Face({ alias, profile }: { alias: string; profile?: Schemas["Pro
   const version = encodeURIComponent(profile.consented_at);
   return (
     <img
-      src={`/api/v1/teams/${id}/profiles/${profile.user_id}/photo?v=${version}`}
+      src={`/api/v1/teams/${team}/profiles/${profile.user_id}/photo?v=${version}`}
       alt=""
       width={40}
       height={40}

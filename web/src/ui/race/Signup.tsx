@@ -10,6 +10,7 @@ import { USUAL } from "../../vault/fields.ts";
 import { signupExpiry } from "../../vault/share.ts";
 import { useAction, useServices } from "../context.tsx";
 import { Action, Check, Form } from "../parts/Form.tsx";
+import { ICONS } from "../parts/icons.ts";
 import { Badge, Facts, Section } from "../parts/Page.tsx";
 import { Failure, Message } from "../parts/States.tsx";
 import { choiceClass } from "../parts/styles.ts";
@@ -43,7 +44,7 @@ export function Signup({ race, entry }: { race: Race; entry: Entry }) {
   const closed = whyClosed(race, entry);
   if (closed) {
     return (
-      <Section title="Inscrição">
+      <Section icon={ICONS.join} title="Inscrição">
         <Message tone="warn">{closed} Se ainda quiseres ir, fala com a equipa.</Message>
       </Section>
     );
@@ -132,8 +133,9 @@ function SignupForm({
     }
   }, onDone);
   return (
-    <Section title="Inscrição" intro={deadlineText(entry.terms.deadline)}>
+    <Section icon={ICONS.join} title="Inscrição" intro={deadlineText(entry.terms.deadline)}>
       <Form
+        icon={ICONS.yes}
         onSubmit={() => signUp.act()}
         submit="Quero ir"
         busy={signUp.busy || sharing?.ready === false}
@@ -231,6 +233,7 @@ function Mine({
   const open = mine.status === "interested" || mine.status === "approved";
   return (
     <Section
+      icon={ICONS.join}
       title="A tua inscrição"
       actions={<Badge tone={statusTone(mine.status)}>{enrollmentStatus(mine.status)}</Badge>}
     >
@@ -274,8 +277,11 @@ function Leave({ raceId, onChange }: { raceId: string; onChange: () => void }) {
     <div className="space-y-2">
       <Failure text={leave.error} />
       <div className="flex flex-wrap gap-2">
-        <Action onClick={onChange}>Mudar a inscrição</Action>
+        <Action icon={ICONS.edit} onClick={onChange}>
+          Mudar a inscrição
+        </Action>
         <Action
+          icon={ICONS.no}
           look="danger"
           busy={leave.busy}
           confirm="Desistir desta prova? A partilha de dados também é apagada."
@@ -306,7 +312,9 @@ function DataState({ race, entry, mine }: { race: Race; entry: Entry; mine: Enro
             ? "A equipa pediu os teus dados para te inscrever."
             : "A equipa ainda não tem os teus dados para te inscrever."}
         </p>
-        <Action onClick={() => setSharing(true)}>Partilhar dados</Action>
+        <Action icon={ICONS.shares} onClick={() => setSharing(true)}>
+          Partilhar dados
+        </Action>
       </Message>
     );
   }
@@ -351,6 +359,7 @@ function ShareNow({
   );
   return (
     <Form
+      icon={ICONS.shares}
       onSubmit={() => send.act()}
       submit="Partilhar"
       busy={send.busy || !share.ready}

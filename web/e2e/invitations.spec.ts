@@ -22,7 +22,7 @@ test("an invitation says that its mail has left, and a new one ends the old link
   await createVault(admin);
   const home = await createTeam(admin, "Lebres do Vale");
   await invite(admin, home, address);
-  const invitations = section(admin, "Convites");
+  const invitations = section(admin, "Por aceitar");
   // The worker sends it in a moment, and the page notices without a reload.
   await expect(invitations.getByText(/E-mail enviado, válido até/)).toBeVisible({
     timeout: 15_000,

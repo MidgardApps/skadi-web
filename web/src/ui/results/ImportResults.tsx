@@ -9,6 +9,7 @@ import { courseOf, matchedEntry, type Course } from "../../resultEntry.ts";
 import { finishersOf, matchLines, type Line, type Match } from "../../resultList.ts";
 import { useAction, useServices } from "../context.tsx";
 import { Action, Check, Form, Input, numeric, Select } from "../parts/Form.tsx";
+import { ICONS } from "../parts/icons.ts";
 import { Section } from "../parts/Page.tsx";
 import { Failure, Loaded, Message } from "../parts/States.tsx";
 import { TableInput } from "../parts/TableInput.tsx";
@@ -23,6 +24,7 @@ export function ImportResults({ race }: { race: Race }) {
   const query = useQuery(read.wanted(team.id, race.id));
   return (
     <Section
+      icon={ICONS.upload}
       title="Importar resultados"
       intro="A lista é lida neste dispositivo. Só as linhas da equipa e o número de pessoas que terminaram são enviados. Se as colunas não tiverem títulos conhecidos, enviamos também os títulos e a forma das colunas, sem nomes, dorsais nem tempos."
     >
@@ -84,7 +86,7 @@ function Importer({ race, wanted }: { race: Race; wanted: readonly Schemas["Want
       </p>
       <Review race={race} lines={lines} wanted={wanted} busy={send.busy} onSend={send.act} />
       <Failure text={send.error} />
-      <Action look="link" onClick={() => setLines(null)}>
+      <Action icon={ICONS.again} look="link" onClick={() => setLines(null)}>
         Ler outra lista
       </Action>
     </div>
@@ -146,7 +148,12 @@ function Review({ race, lines, wanted, busy, onSend }: ReviewProps) {
   };
   const lost = matches.some((match) => !courseFor(match, distance, distances));
   return (
-    <Form onSubmit={send} submit="Guardar resultados" busy={busy || matches.length === 0}>
+    <Form
+      icon={ICONS.save}
+      onSubmit={send}
+      submit="Guardar resultados"
+      busy={busy || matches.length === 0}
+    >
       {distances.length > 1 ? (
         <Select
           label="Esta lista é de"

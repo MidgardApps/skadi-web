@@ -9,6 +9,7 @@ import {
   type TextareaHTMLAttributes,
 } from "react";
 
+import type { Icon } from "./icons.ts";
 import { Failure } from "./States.tsx";
 import { buttonClass, CONTROL, type Look } from "./styles.ts";
 
@@ -16,6 +17,7 @@ interface Labelled {
   label: string;
   help?: ReactNode;
   problem?: string;
+  icon?: Icon;
 }
 
 interface Described {
@@ -28,6 +30,7 @@ function Frame({
   label,
   help,
   problem,
+  icon: Icon,
   children,
 }: Labelled & { children: (props: Described) => ReactNode }) {
   const id = useId();
@@ -36,7 +39,8 @@ function Frame({
     .join(" ");
   return (
     <div className="space-y-1">
-      <label htmlFor={id} className="block text-sm font-medium text-ink">
+      <label htmlFor={id} className="flex items-center gap-1.5 text-sm font-medium text-ink">
+        {Icon ? <Icon aria-hidden="true" className="size-4 shrink-0 text-soft" /> : null}
         {label}
       </label>
       {children({
@@ -59,9 +63,9 @@ function Frame({
 }
 
 /** A text, date, or number input. */
-export function Input({ label, help, problem, ...rest }: Labelled & ComponentProps<"input">) {
+export function Input({ label, help, problem, icon, ...rest }: Labelled & ComponentProps<"input">) {
   return (
-    <Frame label={label} help={help} problem={problem}>
+    <Frame label={label} help={help} problem={problem} icon={icon}>
       {(frame) => <input {...rest} {...frame} className={CONTROL} />}
     </Frame>
   );
@@ -72,10 +76,11 @@ export function TextArea({
   label,
   help,
   problem,
+  icon,
   ...rest
 }: Labelled & TextareaHTMLAttributes<HTMLTextAreaElement>) {
   return (
-    <Frame label={label} help={help} problem={problem}>
+    <Frame label={label} help={help} problem={problem} icon={icon}>
       {(frame) => <textarea rows={4} {...rest} {...frame} className={CONTROL} />}
     </Frame>
   );
@@ -88,11 +93,12 @@ export function Select({
   label,
   help,
   problem,
+  icon,
   options,
   ...rest
 }: Labelled & { options: Options } & SelectHTMLAttributes<HTMLSelectElement>) {
   return (
-    <Frame label={label} help={help} problem={problem}>
+    <Frame label={label} help={help} problem={problem} icon={icon}>
       {(frame) => (
         <select {...rest} {...frame} className={CONTROL}>
           {options.map(([value, text]) => (
@@ -126,6 +132,7 @@ export function Check({
 interface FormProps {
   onSubmit: (values: FormData) => void;
   submit: string;
+  icon?: Icon;
   busy: boolean;
   error?: string;
   look?: Look;
@@ -137,6 +144,7 @@ interface FormProps {
 export function Form({
   onSubmit,
   submit,
+  icon: Icon,
   busy,
   error = "",
   look = "main",
@@ -153,6 +161,7 @@ export function Form({
       <Failure text={error} />
       <div className="flex flex-wrap items-center gap-3">
         <button type="submit" disabled={busy} className={buttonClass(look)}>
+          {Icon ? <Icon aria-hidden="true" className="size-4" /> : null}
           {submit}
         </button>
         {extra}
@@ -180,6 +189,7 @@ interface ActionProps {
   /** Question to answer before something that cannot be undone. */
   confirm?: string;
   label?: string;
+  icon?: Icon;
   onClick: () => void;
   children: ReactNode;
 }
@@ -190,6 +200,7 @@ export function Action({
   busy = false,
   confirm,
   label,
+  icon: Icon,
   onClick,
   children,
 }: ActionProps) {
@@ -206,6 +217,7 @@ export function Action({
       onClick={click}
       className={buttonClass(look)}
     >
+      {Icon ? <Icon aria-hidden="true" className="size-4" /> : null}
       {children}
     </button>
   );

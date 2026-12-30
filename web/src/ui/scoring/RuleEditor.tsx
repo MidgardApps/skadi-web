@@ -4,6 +4,7 @@ import type { Schemas } from "../../api/client.ts";
 import { COMPETITIONS, DISTRICTS, GROUPS, MARKS, options, RACE_TYPES } from "../../labels.ts";
 import type { Criterion } from "../../ranking.ts";
 import { Action, Check, Input, Select } from "../parts/Form.tsx";
+import { ICONS } from "../parts/icons.ts";
 
 type Change<T> = (next: T) => void;
 type Kind = NonNullable<Criterion["kind"]>;
@@ -136,6 +137,7 @@ function Brackets({ rule, onChange }: { rule: Schemas["Proximity"]; onChange: Ch
             ))}
           </ul>
           <Action
+            icon={ICONS.add}
             onClick={() =>
               set([...rule.brackets, { km: (rule.brackets.at(-1)?.km ?? 0) + 50, score: 0 }])
             }
@@ -332,7 +334,7 @@ export function RuleEditor({
         </div>
         <Details rule={rule} onChange={onChange} />
         <Numbers rule={rule} onChange={onChange} />
-        <Action look="danger" onClick={onRemove}>
+        <Action icon={ICONS.remove} look="danger" onClick={onRemove}>
           Tirar este critério
         </Action>
       </div>

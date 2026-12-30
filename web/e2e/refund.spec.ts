@@ -76,7 +76,8 @@ test("an athlete asks for a refund, and an admin pays it", async ({ browser }, {
   });
 
   await test.step("the admin opens the account and pays", async () => {
-    await owner.goto(`${home}/membros`);
+    await owner.goto(home);
+    await owner.getByRole("link", { name: "Gerir", exact: true }).click();
     await owner.getByRole("link", { name: "Reembolsos" }).click();
     await press(owner, "Ver a conta de Zé");
     await unlock(owner);
