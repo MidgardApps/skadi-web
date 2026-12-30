@@ -45,7 +45,10 @@ Living snapshot for the next agent. The backlog is [issues.yml](issues.yml). Gua
 | `SKW-037` Bar and tabs in sight | Done in 1.13.0. `useRouteFocus` in `web/src/ui/parts/Live.tsx`, `web/e2e/place.spec.ts`. `administration.spec.ts` uses the real API |
 | `SKW-038` Fewer questions | Done in 1.13.0. `suggestedDeadline` in `web/src/ui/race/TermsPanel.tsx`, hours in `DateField`, presets in `ScoringPage.tsx` |
 | `SKW-039` Climb | Done in 1.13.0. `web/src/climb.ts`, `SectionFilter` in `StatisticsPage.tsx` |
-| `SKW-040` Typed key | Done in 1.13.0. `TypedKey` in `web/src/ui/account/Factor.tsx`, `web/src/ui/parts/CopyButton.tsx` |
+| `SKW-040` Typed key | Done in 1.13.0. `TypedKey` in `web/src/ui/account/FactorApp.tsx`, `web/src/ui/parts/CopyButton.tsx` |
+| `SKW-041` Two sections in one race | Done in 1.14.0. `useEntry` in `web/src/ui/race/entry.tsx`: `?seccao=` chooses, and every write sends `entry_id` |
+| `SKW-042` Key of a section | Done in 1.14.0. `KeyOwner` in `web/src/crypto/envelope.ts`, `trusted_sections` in the vault, `web/src/ui/team/KeyPanel.tsx`, `web/contract/vectors-v2.1.json` |
+| `SKW-043` Passkey as second factor | Done in 1.14.0. `web/src/passkeyFactor.ts`, `useProve` in `web/src/ui/account/Proof.tsx`, `web/e2e/factor.spec.ts` |
 
 ## Commands / CI
 
@@ -74,7 +77,8 @@ Pinned reusable workflows: `commondevops` v6.33.0, `containerdevops` 6.27.0, `no
 - Only `VaultProvider` changes the vault. Use `change` for edits: they run one after the other on the
   newest version.
 - `useDecides(section)` tells whether the account decides about a race. The API checks the same rule, so the
-  pages only hide what it would refuse. A section admin never sees the team key or an admin page.
+  pages only hide what it would refuse. A section admin never sees the team key or an admin page, and opens data only
+  with a key of the section (`key_section_id` of the entry).
 - `web/src/ui/team/photo.ts` strips the colour profile that Chrome and Safari write into a canvas file. The API
   refuses any metadata. Check a change there with `sh scripts/e2e.sh sections`, because jsdom has no canvas.
 - An icon comes from `ICONS` in `web/src/ui/parts/icons.ts`, so the same thing always looks the same. Text stays next to it.
@@ -99,6 +103,9 @@ Pinned reusable workflows: `commondevops` v6.33.0, `containerdevops` 6.27.0, `no
 - Browser tests import `test` from `web/e2e/fixtures.ts`. Pages from `person()` are watched too.
 
 ## Known pitfalls
+
+- The browser tests open `http://localhost`, because a passkey belongs to a name and not to an address. The user of the
+  passkey of the vault and the one of the second factor must differ, or a device replaces the first by the second.
 
 - The bar on top is sticky. A focus or a scroll to an element must stop short of it: `scroll-padding-block` in `web/src/index.css`
   does that, and links inside of the bar have a negative `scroll-margin-block`, or a focus in the bar would move the page.

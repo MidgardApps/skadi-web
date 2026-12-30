@@ -1312,3 +1312,79 @@ milestones:
             instructions:
               files: [web/src/ui/account/Factor.tsx, web/src/ui/parts/CopyButton.tsx]
             verification: [web/src/ui/account/factor.test.tsx passes, sh scripts/e2e.sh factor]
+
+      - id: SKW-041
+        status: done
+        title: Let two sections go to the same race
+        overview:
+          problem: A race had one place in the season, so the second section could not choose it with its own terms.
+          goal: Each section decides, signs up, and pays on its own, and a page shows one section at a time.
+        decision: >-
+          In the context of a race that road and trail runners both want, facing one set of terms for a race, we
+          decided to show one place in the season at a time and to keep the section in the address of the page, to
+          achieve links that open the right one, accepting one more choice on a race of two sections.
+        acceptance_criteria:
+          - An admin chooses a race that another section has, with terms of its own
+          - Sign-up, trips, enrolments, votes, and the button that takes a race away act on the section in sight
+          - A race of one section looks as before
+        guardrail_refs: [NODE-TEST-004, WEB-A11Y-001]
+        tasks:
+          - id: SKW-041-T1
+            status: done
+            title: Choose the section on the pages of a race
+            instructions:
+              files: [web/src/ui/race/entry.tsx, web/src/ui/race/TermsPanel.tsx, web/src/ui/race/Signup.tsx, web/src/api/queries.ts, web/src/urls.ts]
+            verification: [web/src/ui/race/race.test.tsx passes, sh scripts/e2e.sh two-sections]
+
+      - id: SKW-042
+        status: done
+        title: Let a section admin open the data with a key of the section
+        overview:
+          problem: Only admins of the team opened enrolment data, so a section could not finish an enrolment alone.
+          goal: A section with its own key asks for data and opens it, and nothing of another section.
+        decision: >-
+          In the context of sections that enrol their own athletes, facing one key that opens everything, we
+          decided an optional key for each section, sealed to its admins and to those of the team, to achieve the
+          least access, accepting that athletes share again when the key changes.
+        acceptance_criteria:
+          - The vectors of protocol 2.1 open in the browser
+          - An athlete reads who can open the data before sharing
+          - Refunds stay with the key of the team
+          - A section admin without a key reads why, and where to make one
+        guardrail_refs: [NODE-TEST-004, NODE-TEST-005, WEB-A11Y-001]
+        tasks:
+          - id: SKW-042-T1
+            status: done
+            title: Seal and open for a section
+            instructions:
+              files: [web/src/crypto/envelope.ts, web/src/vault/trust.ts, web/src/vault/teamKey.ts, web/src/vault/share.ts]
+            verification: [web/src/crypto/vectors-2-1.test.ts and web/src/vault/sectionKey.test.ts pass]
+          - id: SKW-042-T2
+            status: done
+            title: Make the key on the page of the section, and use it on the pages of a race
+            instructions:
+              files: [web/src/ui/team/KeyPanel.tsx, web/src/ui/enrollment/EnrollmentsPage.tsx, web/src/ui/vault/Trust.tsx]
+            verification: [web/src/ui/team/sections.test.tsx and web/src/ui/enrollment/enrollment.test.tsx pass, sh scripts/e2e.sh two-sections]
+
+      - id: SKW-043
+        status: done
+        title: Use a passkey as second factor
+        overview:
+          problem: The second factor needed an authenticator app and six digits typed for every confirmation.
+          goal: A fingerprint, a face, or the PIN of the device does the same.
+        decision: >-
+          In the context of a mandatory second factor for admins, facing codes to type, we decided to take
+          passkeys alone or next to the app, with another user than the one of the vault passkey, to achieve a
+          sign-in without codes, accepting two entries of Skadi in the list of a device.
+        acceptance_criteria:
+          - A passkey signs in and confirms, and recovery codes still work
+          - The passkey of the vault stays on the device and still opens the vault
+          - The last method goes only with the whole second factor
+        guardrail_refs: [NODE-TEST-004, WEB-A11Y-001]
+        tasks:
+          - id: SKW-043-T1
+            status: done
+            title: Add, use, and take away a passkey
+            instructions:
+              files: [web/src/passkeyFactor.ts, web/src/ui/account/Factor.tsx, web/src/ui/account/FactorPasskey.tsx, web/src/ui/account/Proof.tsx, web/src/ui/account/SignIn.tsx]
+            verification: [web/src/ui/account/factor.test.tsx passes, sh scripts/e2e.sh factor]

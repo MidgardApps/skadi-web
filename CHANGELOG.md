@@ -7,6 +7,27 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.14.0] - 2026-12-30
+
+### Added
+
+- Two sections can go to the same race, each with its own terms, sign-ups, and trips. The page shows one section at
+  a time, and its address keeps the choice.
+- A key for each section, on the page of the section. With it, the admins of the section ask for enrolment data and
+  open it. Refunds stay with the key of the team.
+- "Quem pode abrir" before an athlete shares data.
+- A passkey as second factor, alone or next to the authenticator app, to sign in and to confirm.
+
+### Changed
+
+- "Segundo fator" lists what is turned on, and each method goes away on its own.
+- It needs skadi-api 1.17.0.
+
+### Fixed
+
+- A page that could not read the key of a team said "A carregar…" for ever.
+- The spoken names of four buttons did not have the words on them.
+
 ## [1.13.0] - 2026-12-30
 
 ### Added
