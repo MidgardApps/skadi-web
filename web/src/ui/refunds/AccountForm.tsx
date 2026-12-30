@@ -1,11 +1,12 @@
 import { useState, type ReactNode } from "react";
 
 import type { Bytes } from "../../crypto/bytes.ts";
+import { ofTeam } from "../../crypto/envelope.ts";
 import type { Account, Receipt } from "../../crypto/refund.ts";
 import { readIban } from "../../iban.ts";
 import { redraw } from "../../picture.ts";
 import type { OpenVault } from "../../vault/content.ts";
-import type { TeamTrust } from "../../vault/share.ts";
+import type { KeyTrust } from "../../vault/share.ts";
 import { useAction } from "../context.tsx";
 import { FilePicker } from "../parts/FilePicker.tsx";
 import { Form, Input, value } from "../parts/Form.tsx";
@@ -57,11 +58,11 @@ export function AccountForm({
 }: {
   open: OpenVault;
   submit: string;
-  send: (team: TeamTrust, account: Account, form: FormData) => Promise<void>;
+  send: (team: KeyTrust, account: Account, form: FormData) => Promise<void>;
   onDone: () => void;
   children?: ReactNode;
 }) {
-  const { team, remember, around } = useTrust(open, useTeam().id);
+  const { trusted: team, remember, around } = useTrust(open, ofTeam(useTeam().id));
   const [file, setFile] = useState<File | null>(null);
   const save = useAction(async (form: FormData) => {
     if (!team) {

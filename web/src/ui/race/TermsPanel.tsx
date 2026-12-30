@@ -12,11 +12,13 @@ import { Action, Check, Form, Input, numeric, Select, TextArea, value } from "..
 import { ICONS } from "../parts/icons.ts";
 import { Section } from "../parts/Page.tsx";
 import { Failure } from "../parts/States.tsx";
+import { useParam } from "../parts/useParam.ts";
 import { sectionOf, useDecides, useLeads, useTeam } from "../session.tsx";
 import { activeDistances } from "./Distances.tsx";
 
 type Race = Schemas["RaceView"];
 type Terms = Schemas["Terms"];
+type Entry = Schemas["SeasonRace"];
 
 // "all" is only a choice of this form. The API gets 100 percent.
 const SUBSIDIES: [string, string][] = [
@@ -40,20 +42,82 @@ const NOTHING: Terms = {
 };
 
 /** What the team decided about a race. Its admins and those of the section can change it. */
-export function TermsPanel({ race, entry }: { race: Race; entry: Schemas["SeasonRace"] | null }) {
+export function TermsPanel({ race, entry }: { race: Race; entry: Entry | null }) {
   const starts = useLeads().length > 0;
   const decides = useDecides(sectionOf(entry));
-  if (decides || (!entry && starts)) {
-    return <Decision key={entry ? "known" : "new"} race={race} terms={entry?.terms ?? null} />;
+  if (!entry) {
+    return decides || starts ? <Decision key="new" race={race} entry={null} /> : null;
   }
-  return entry ? <Notes text={entry.terms.notes} /> : null;
+  return (
+    <>
+      {decides ? (
+        <Decision key={entry.entry_id} race={race} entry={entry} />
+      ) : (
+        <Notes text={entry.terms.notes} />
+      )}
+      <AlsoFor key={`also-${entry.entries.length}`} race={race} entry={entry} />
+    </>
+  );
+}
+
+/** The sections that this account decides for. */
+function useOwnSections() {
+  const { read } = useServices();
+  const team = useTeam();
+  const leads = useLeads();
+  const { data = [], isPending } = useQuery(read.sections(team.id));
+  return { own: data.filter((row) => team.admin || leads.includes(row.id)), isPending };
 }
 
 /** The form waits for the sections, so nobody sends a decision without theirs. */
-function Decision({ race, terms }: { race: Race; terms: Terms | null }) {
-  const { read } = useServices();
-  const { data = [], isPending } = useQuery(read.sections(useTeam().id));
-  return isPending ? null : <TermsForm race={race} terms={terms} sections={data} />;
+function Decision({ race, entry }: { race: Race; entry: Entry | null }) {
+  const { admin } = useTeam();
+  const { own, isPending } = useOwnSections();
+  // A race is for the whole team or for some sections, and each section has one place.
+  const others = (entry?.entries ?? []).filter((row) => row.id !== entry?.entry_id);
+  const free = own.filter((row) => others.every((other) => other.section_id !== row.id));
+  return isPending ? null : (
+    <TermsForm
+      race={race}
+      entry={entry}
+      sections={free}
+      everybody={admin && others.length === 0}
+      title="Decisão da equipa"
+      intro={entry ? undefined : "Escolhe a prova para a época, ou põe-na à votação."}
+    />
+  );
+}
+
+/** Another section can go to the same race, with a decision of its own. */
+function AlsoFor({ race, entry }: { race: Race; entry: Entry }) {
+  const [adding, setAdding] = useState(false);
+  const [, choose] = useParam("seccao");
+  const { own } = useOwnSections();
+  const free = own.filter((row) => entry.entries.every((other) => other.section_id !== row.id));
+  if (sectionOf(entry) === null || free.length === 0) {
+    return null;
+  }
+  return adding ? (
+    <TermsForm
+      race={race}
+      entry={null}
+      sections={free}
+      everybody={false}
+      title="Escolher também para outra secção"
+      intro="Cada secção tem o seu prazo, a sua comparticipação e as suas inscrições. Uma pessoa vai só por uma delas."
+      onAdded={(made) => {
+        setAdding(false);
+        choose(made.terms.section_id ?? "");
+      }}
+      onCancel={() => setAdding(false)}
+    />
+  ) : (
+    <Action icon={ICONS.add} onClick={() => setAdding(true)}>
+      {free.length === 1
+        ? `Escolher também para ${free[0]!.name}`
+        : "Escolher também para outra secção"}
+    </Action>
+  );
 }
 
 function Notes({ text }: { text: string }) {
@@ -108,43 +172,72 @@ function suggestedDeadline(race: Race): { deadline: string | null; why: string }
   };
 }
 
-function TermsForm({
-  race,
-  terms,
-  sections,
-}: {
+interface TermsFormProps {
   race: Race;
-  terms: Terms | null;
+  /** Empty for a new decision. */
+  entry: Entry | null;
   sections: readonly Schemas["SectionView"][];
-}) {
+  /** Whether the race can be for the whole team. */
+  everybody: boolean;
+  title: string;
+  intro: string | undefined;
+  /** Set to add a place next to the ones that are there. */
+  onAdded?: (made: Entry) => void;
+  onCancel?: () => void;
+}
+
+/** Store the decision: change the place that the page shows, or add one. */
+function useSave({ race, entry, onAdded }: TermsFormProps) {
   const { api } = useServices();
-  const path = { team_id: useTeam().id, race_id: race.id };
+  const teamId = useTeam().id;
+  return useAction(
+    (form: FormData) => {
+      const body = readTerms(form);
+      return ask(
+        onAdded
+          ? api.POST("/api/v1/teams/{team_id}/season", {
+              params: { path: { team_id: teamId } },
+              body: { ...body, race_id: race.id },
+            })
+          : api.PUT("/api/v1/teams/{team_id}/season/{race_id}", {
+              params: {
+                path: { team_id: teamId, race_id: race.id },
+                query: { entry_id: entry?.entry_id },
+              },
+              body,
+            }),
+      );
+    },
+    (made) => onAdded?.(made),
+  );
+}
+
+/** What stands next to the button of the form. */
+function Beside({ entry, onCancel }: Pick<TermsFormProps, "entry" | "onCancel">) {
+  if (entry) {
+    return <Remove entry={entry} />;
+  }
+  return onCancel ? <Action onClick={onCancel}>Cancelar</Action> : null;
+}
+
+function TermsForm(props: TermsFormProps) {
+  const { race, entry, sections, everybody, title, intro, onCancel } = props;
+  const terms = entry?.terms ?? null;
   const suggested = suggestedDeadline(race);
   const known = terms ?? { ...NOTHING, deadline: suggested.deadline };
-  const save = useAction((form: FormData) =>
-    ask(
-      api.PUT("/api/v1/teams/{team_id}/season/{race_id}", {
-        params: { path },
-        body: readTerms(form),
-      }),
-    ),
-  );
+  const save = useSave(props);
   return (
-    <Section
-      title="Decisão da equipa"
-      icon={ICONS.manage}
-      intro={terms ? undefined : "Escolhe a prova para a época, ou põe-na à votação."}
-    >
+    <Section title={title} icon={ICONS.manage} intro={intro}>
       <Form
         onSubmit={save.act}
         submit={terms ? "Guardar" : "Juntar à época"}
         icon={terms ? ICONS.save : ICONS.add}
         busy={save.busy}
         error={save.error}
-        extra={terms ? <Remove path={path} /> : null}
+        extra={<Beside entry={entry} onCancel={onCancel} />}
       >
         <div className="grid gap-4 sm:grid-cols-2">
-          <SectionChoice rows={sections} chosen={known.section_id} />
+          <SectionChoice rows={sections} everybody={everybody} chosen={known.section_id} />
           <Select
             label="Estado"
             name="stage"
@@ -176,29 +269,35 @@ function TermsForm({
 /** Who the race is for. An admin of a section can only choose their own. */
 function SectionChoice({
   rows,
+  everybody,
   chosen,
 }: {
   rows: readonly Schemas["SectionView"][];
+  everybody: boolean;
   chosen: string | null;
 }) {
-  const team = useTeam();
-  const leads = useLeads();
-  const own = rows.filter((row) => team.admin || leads.includes(row.id));
-  const everybody: [string, string][] = team.admin ? [["", "Toda a equipa"]] : [];
-  return own.length > 0 ? (
+  const [param] = useParam("seccao");
+  // A new decision starts with the section of the list that led here.
+  const known = chosen ?? (rows.some((row) => row.id === param) ? param : "");
+  const whole: [string, string][] = everybody ? [["", "Toda a equipa"]] : [];
+  return rows.length > 0 ? (
     <Select
       label="Secção"
       name="section_id"
-      defaultValue={chosen ?? ""}
-      options={[...everybody, ...own.map((row): [string, string] => [row.id, row.name])]}
+      defaultValue={known}
+      options={[...whole, ...rows.map((row): [string, string] => [row.id, row.name])]}
     />
   ) : null;
 }
 
-function Remove({ path }: { path: { team_id: string; race_id: string } }) {
+function Remove({ entry }: { entry: Entry }) {
   const { api } = useServices();
+  const params = {
+    path: { team_id: useTeam().id, race_id: entry.race_id },
+    query: { entry_id: entry.entry_id },
+  };
   const remove = useAction(() =>
-    ask(api.DELETE("/api/v1/teams/{team_id}/season/{race_id}", { params: { path } })),
+    ask(api.DELETE("/api/v1/teams/{team_id}/season/{race_id}", { params })),
   );
   return (
     <>

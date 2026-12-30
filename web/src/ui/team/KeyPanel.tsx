@@ -1,20 +1,21 @@
 import { useQuery } from "@tanstack/react-query";
-import { useEffect, useState } from "react";
+import { createContext, useContext, useEffect, useMemo, useState } from "react";
 
-import type { Schemas } from "../../api/client.ts";
-import { fingerprint } from "../../crypto/envelope.ts";
+import { ask, type Schemas } from "../../api/client.ts";
+import { fingerprint, type KeyOwner } from "../../crypto/envelope.ts";
 import type { PublicKeys } from "../../crypto/primitives.ts";
 import type { OpenVault } from "../../vault/content.ts";
 import { keysOf } from "../../vault/keys.ts";
-import { createTeamKey, grantTeamKey, isBehindKey, openTeamKey } from "../../vault/teamKey.ts";
+import { createKey, grantKey, isBehindKey, openOwnKey, ownerName } from "../../vault/teamKey.ts";
 import {
+  acceptedPrint,
   checkAdmin,
-  checkTeam,
+  checkOwner,
   printOfAdmin,
-  rememberTeam,
+  rememberKey,
   trustAdmin,
   type AdminTrust,
-  type TeamPrint,
+  type KeyPrint,
 } from "../../vault/trust.ts";
 import { useAction, useServices } from "../context.tsx";
 import { Action } from "../parts/Form.tsx";
@@ -28,42 +29,62 @@ import { useVault } from "../vault/VaultProvider.tsx";
 type KeyView = Schemas["KeyView"];
 type AdminKey = Schemas["AdminKey"];
 
-/** The key that lets admins open what athletes share. */
-export function TeamKeyPanel() {
+/** Whose key the panel is about. The parts below read it from here. */
+const Owner = createContext<KeyOwner | null>(null);
+
+function useOwner(): KeyOwner {
+  const owner = useContext(Owner);
+  if (!owner) {
+    throw new Error("no key");
+  }
+  return owner;
+}
+
+/** The key that lets admins open what athletes share. Without a section it is the one of the team. */
+export function KeyPanel({ section = null }: { section?: string | null }) {
   const { read } = useServices();
-  const query = useQuery(read.teamKey(useTeam().id));
+  const teamId = useTeam().id;
+  const owner = useMemo(() => ({ teamId, sectionId: section }), [teamId, section]);
+  const query = useQuery(read.key(owner));
   return (
-    <Section
-      icon={ICONS.password}
-      title="Chave da equipa"
-      intro="Os atletas cifram os dados para esta chave. Só os administradores com uma cópia os conseguem abrir."
-    >
-      <Loaded query={query}>
-        {(view) => <VaultGate>{(open) => <TeamKey view={view} open={open} />}</VaultGate>}
-      </Loaded>
-    </Section>
+    <Owner value={owner}>
+      <Section
+        icon={ICONS.password}
+        title={`Chave ${ownerName(owner)}`}
+        intro={section === null ? TEAM_INTRO : SECTION_INTRO}
+      >
+        <Loaded query={query}>
+          {(view) => <VaultGate>{(open) => <Key view={view} open={open} />}</VaultGate>}
+        </Loaded>
+      </Section>
+    </Owner>
   );
 }
+
+const TEAM_INTRO =
+  "Os atletas cifram os dados para esta chave. Só os administradores com uma cópia os conseguem abrir.";
+const SECTION_INTRO =
+  "Com uma chave própria, quem administra a secção também pede e abre os dados de inscrição das provas dela. Quem administra a equipa continua a poder. Os reembolsos ficam sempre com a chave da equipa.";
 
 /**
  * Open the own copy and compare the key with the one that this admin accepted. Only the public
  * facts stay in the cache. The private key is dropped as soon as it was checked.
  */
 function useOwnKey(view: KeyView, open: OpenVault) {
-  const team = useTeam();
+  const owner = useOwner();
   return useQuery({
     queryKey: [
-      "own-team-key",
-      team.id,
+      "own-key",
+      owner,
       view.version,
       view.public_key,
       view.kem_public_key,
-      open.content.trusted[team.id],
+      acceptedPrint(open.content, owner),
     ],
     queryFn: async () => {
-      const { publicKey, kemPublicKey } = await openTeamKey(open, team.id, view);
+      const { publicKey, kemPublicKey } = await openOwnKey(open, owner, view);
       const keys = { publicKey, kemPublicKey };
-      return { ...(await checkTeam(open, team.id, keys)), keys };
+      return { ...(await checkOwner(open, owner, keys)), keys };
     },
     enabled: view.usable && view.own_wrap !== null,
     retry: false,
@@ -74,22 +95,22 @@ function useOwnKey(view: KeyView, open: OpenVault) {
 /** Remember a key that passed the check and that nothing in the vault knew before. */
 function useRememberFirst(keys: PublicKeys | null): void {
   const { change } = useVault();
-  const team = useTeam();
+  const owner = useOwner();
   useEffect(() => {
     if (keys) {
-      void change(rememberTeam(team.id, keys)).catch(() => undefined);
+      void change(rememberKey(owner, keys)).catch(() => undefined);
     }
-  }, [keys, change, team.id]);
+  }, [keys, change, owner]);
 }
 
 /** Say that the key is not the accepted one, and let the admin accept it after a comparison. */
 function Changed({ keys }: { keys: PublicKeys }) {
   const { change } = useVault();
-  const team = useTeam();
-  const confirm = useAction(() => change(rememberTeam(team.id, keys)));
+  const owner = useOwner();
+  const confirm = useAction(() => change(rememberKey(owner, keys)));
   return (
     <Message tone="warn">
-      <p className="font-semibold">A chave da equipa não é a que aceitaste.</p>
+      <p className="font-semibold">A chave {ownerName(owner)} não é a que aceitaste.</p>
       <p>
         Compara o código com outro administrador, por voz ou em pessoa. Até lá, ninguém recebe
         acesso.
@@ -107,7 +128,7 @@ const CHECKED =
 const LISTED =
   "Impressão da chave que o servidor mostra. Ainda não a verificaste, porque não tens uma cópia:";
 
-type Found = TeamPrint & { keys: PublicKeys };
+type Found = KeyPrint & { keys: PublicKeys };
 
 function Shown({ found, listed }: { found: Found | undefined; listed: string | undefined }) {
   return (
@@ -122,12 +143,12 @@ function Shown({ found, listed }: { found: Found | undefined; listed: string | u
 }
 
 function Print({ view, open }: { view: KeyView; open: OpenVault }) {
-  const team = useTeam();
+  const owner = useOwner();
   const own = useOwnKey(view, open);
   const keys = keysOf(view);
   const listed = useQuery({
-    queryKey: ["print", team.id, view.public_key, view.kem_public_key],
-    queryFn: () => (keys ? fingerprint(team.id, keys) : ""),
+    queryKey: ["print", owner, view.public_key, view.kem_public_key],
+    queryFn: () => (keys ? fingerprint(owner, keys) : ""),
     enabled: own.data === undefined && !own.isError,
   });
   useRememberFirst(own.data?.trust === "new" ? own.data.keys : null);
@@ -139,15 +160,25 @@ function Print({ view, open }: { view: KeyView; open: OpenVault }) {
   );
 }
 
-function TeamKey({ view, open }: { view: KeyView; open: OpenVault }) {
+/** Why there is no key that works now. */
+function missingText({ sectionId }: KeyOwner, view: KeyView): string {
+  if (view.public_key !== null) {
+    return "Saiu um administrador. Cria uma chave nova, para que deixe de abrir o que for partilhado a partir de agora.";
+  }
+  return sectionId === null
+    ? "A equipa ainda não tem chave. Sem ela, ninguém consegue partilhar dados."
+    : "A secção usa a chave da equipa. Se criares uma própria, as partilhas abertas das provas da secção são apagadas, e os atletas têm de partilhar outra vez.";
+}
+
+function Key({ view, open }: { view: KeyView; open: OpenVault }) {
   const { api } = useServices();
   const { change } = useVault();
-  const team = useTeam();
+  const owner = useOwner();
   const [skipped, setSkipped] = useState<AdminKey[]>([]);
   const create = useAction(
     async () => {
-      const made = await createTeamKey(api, open, team.id, view);
-      await change(rememberTeam(team.id, made.keys));
+      const made = await createKey(api, open, owner, view);
+      await change(rememberKey(owner, made.keys));
       return made;
     },
     (made) => setSkipped(made.skipped),
@@ -155,16 +186,15 @@ function TeamKey({ view, open }: { view: KeyView; open: OpenVault }) {
   if (!view.usable) {
     return (
       <div className="space-y-3">
-        <Message tone="warn">
-          {view.version === 0
-            ? "A equipa ainda não tem chave. Sem ela, ninguém consegue partilhar dados."
-            : "Saiu um administrador. Cria uma chave nova, para que deixe de abrir o que for partilhado a partir de agora."}
-        </Message>
+        <Message tone="warn">{missingText(owner, view)}</Message>
         <Failure text={create.error} />
         <Skipped admins={skipped} />
-        <Action icon={ICONS.add} look="main" busy={create.busy} onClick={() => create.act()}>
-          Criar chave da equipa
-        </Action>
+        <div className="flex flex-wrap gap-2">
+          <Action icon={ICONS.add} look="main" busy={create.busy} onClick={() => create.act()}>
+            Criar chave {ownerName(owner)}
+          </Action>
+          {view.public_key === null ? null : <BackToTeam />}
+        </div>
       </div>
     );
   }
@@ -179,16 +209,47 @@ function TeamKey({ view, open }: { view: KeyView; open: OpenVault }) {
           <Admin key={admin.user_id} admin={admin} view={view} open={open} />
         ))}
       </ul>
-      <Action
-        icon={ICONS.again}
-        busy={create.busy}
-        confirm="Criar uma chave nova? As partilhas abertas são apagadas, e os atletas têm de partilhar outra vez."
-        onClick={() => create.act()}
-      >
-        Trocar a chave
-      </Action>
+      <div className="flex flex-wrap gap-2">
+        <Action
+          icon={ICONS.again}
+          busy={create.busy}
+          confirm="Criar uma chave nova? As partilhas abertas são apagadas, e os atletas têm de partilhar outra vez."
+          onClick={() => create.act()}
+        >
+          Trocar a chave
+        </Action>
+        <BackToTeam />
+      </div>
     </div>
   );
+}
+
+/** Give the races of a section back to the key of the team. Only an admin of the team does it. */
+function BackToTeam() {
+  const { api } = useServices();
+  const { admin } = useTeam();
+  const { teamId, sectionId } = useOwner();
+  const remove = useAction((id: string) =>
+    ask(
+      api.DELETE("/api/v1/teams/{team_id}/sections/{section_id}/key", {
+        params: { path: { team_id: teamId, section_id: id } },
+      }),
+    ),
+  );
+  return admin && sectionId !== null ? (
+    <>
+      <Action
+        icon={ICONS.remove}
+        look="danger"
+        busy={remove.busy}
+        confirm="Voltar à chave da equipa? Quem administra só a secção deixa de abrir dados. As partilhas abertas são apagadas, e os atletas têm de partilhar outra vez."
+        onClick={() => remove.act(sectionId)}
+      >
+        Voltar à chave da equipa
+      </Action>
+      <Failure text={remove.error} />
+    </>
+  ) : null;
 }
 
 /** Say how a key of protocol 1 becomes one of protocol 2. */
@@ -288,14 +349,14 @@ interface Step {
 function useGrant(admin: AdminKey, view: KeyView, open: OpenVault) {
   const { api } = useServices();
   const { change } = useVault();
-  const team = useTeam();
+  const owner = useOwner();
   return useAction(async (step: Step) => {
     let current = open;
     if (step.confirm) {
       await change(async (now) => (current = await trustAdmin(now, admin)));
     }
     if (step.grant) {
-      await grantTeamKey(api, current, team.id, view, admin);
+      await grantKey(api, current, owner, view, admin);
     }
   });
 }
@@ -352,7 +413,7 @@ function Compare({
         onClick={() => setShown(true)}
         label={`Comparar a impressão de ${admin.alias}`}
       >
-        Comparar impressão
+        Comparar a impressão
       </Action>
     );
   }
@@ -383,7 +444,7 @@ function Compare({
             onClick={() => grant.act({ confirm: true, grant: false })}
             label={`Confirmar a impressão de ${admin.alias}`}
           >
-            Confirmar impressão
+            Confirmar a impressão
           </Action>
         )}
       </div>

@@ -36,7 +36,7 @@ const DEFAULTS: Routes = {
   "GET /me/envelopes": [],
   "GET /me/result-names": { names: [] },
   "GET /auth/sessions": [],
-  "GET /auth/factor": { on: false, recovery_codes_left: 0 },
+  "GET /auth/factor": { on: false, recovery_codes_left: 0, app: false, passkeys: [] },
   [`GET /teams/${ids.team}`]: { ...team, role: "athlete" },
   [`GET /teams/${ids.team}/sections`]: [],
   [`GET /teams/${ids.team}/profiles`]: [],

@@ -3,6 +3,7 @@ import { useState } from "react";
 
 import { ask, type Schemas } from "../../api/client.ts";
 import { withClimb } from "../../climb.ts";
+import type { KeyOwner } from "../../crypto/envelope.ts";
 import { formatCents, formatMoment, isOver } from "../../format.ts";
 import { enrollmentStatus, statusTone } from "../../labels.ts";
 import { priceNow, teamShare } from "../../pricing.ts";
@@ -25,6 +26,12 @@ type Race = Schemas["RaceView"];
 type Entry = Schemas["SeasonRace"];
 type Enrollment = Schemas["EnrollmentView"];
 type Share = ReturnType<typeof useShare>;
+
+/** Whose key opens the data for this race. The section has to have one of its own. */
+const keyOwner = (teamId: string, entry: Entry): KeyOwner => ({
+  teamId,
+  sectionId: entry.key_section_id,
+});
 
 /** Say why nobody can sign up now. */
 function whyClosed(race: Race, entry: Entry): string | null {
@@ -67,7 +74,7 @@ function SharingSignup({
   entry: Entry;
   onDone: () => void;
 }) {
-  const share = useShare(open, useTeam().id, USUAL);
+  const share = useShare(open, keyOwner(useTeam().id, rest.entry), USUAL);
   return <SignupForm {...rest} share={{ ...share, first: open.content.consent === "signup" }} />;
 }
 
@@ -117,7 +124,7 @@ function SignupForm({
   const signUp = useAction(async () => {
     await ask(
       api.PUT("/api/v1/teams/{team_id}/season/{race_id}/me", {
-        params: { path },
+        params: { path, query: { entry_id: entry.entry_id } },
         body: { distance_id: distanceId, federated },
       }),
     );
@@ -247,7 +254,7 @@ function Mine({
       {open ? (
         <>
           <DataState race={race} entry={entry} mine={mine} />
-          <Leave raceId={race.id} onChange={onChange} />
+          <Leave entry={entry} onChange={onChange} />
         </>
       ) : (
         <p className="text-sm text-soft">
@@ -273,11 +280,14 @@ function MyCosts({ race, mine }: { race: Race; mine: Enrollment }) {
   );
 }
 
-function Leave({ raceId, onChange }: { raceId: string; onChange: () => void }) {
+function Leave({ entry, onChange }: { entry: Entry; onChange: () => void }) {
   const { api } = useServices();
-  const path = { team_id: useTeam().id, race_id: raceId };
+  const params = {
+    path: { team_id: useTeam().id, race_id: entry.race_id },
+    query: { entry_id: entry.entry_id },
+  };
   const leave = useAction(() =>
-    ask(api.DELETE("/api/v1/teams/{team_id}/season/{race_id}/me", { params: { path } })),
+    ask(api.DELETE("/api/v1/teams/{team_id}/season/{race_id}/me", { params })),
   );
   return (
     <div className="space-y-2">
@@ -353,7 +363,7 @@ function ShareNow({
   onDone: () => void;
 }) {
   const wanted = mine.data_fields.length > 0 ? (mine.data_fields as typeof USUAL) : USUAL;
-  const share = useShare(open, useTeam().id, wanted);
+  const share = useShare(open, keyOwner(useTeam().id, entry), wanted);
   const send = useAction(
     () =>
       share.send({

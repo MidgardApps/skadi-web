@@ -1,6 +1,9 @@
 import { defineConfig, devices } from "@playwright/test";
 
-/** The address of a visitor, as the tunnel would report it. Each project gets one, because the API counts sign-ins. */
+/**
+ * The address of a visitor, as the tunnel would report it, because the API counts the sign-ins from an address.
+ * `person` in e2e/people.ts gives another one to each person.
+ */
 const visitor = (address: string) => ({ extraHTTPHeaders: { "X-Forwarded-For": address } });
 
 /** The browser tests. `scripts/e2e.sh` starts the stack that they need. */
@@ -12,7 +15,7 @@ export default defineConfig({
   forbidOnly: true,
   reporter: [["list"]],
   use: {
-    baseURL: process.env.WEB_URL ?? "http://127.0.0.1:5183",
+    baseURL: process.env.WEB_URL ?? "http://localhost:5183",
     locale: "pt-PT",
     timezoneId: "Europe/Lisbon",
     trace: "retain-on-failure",

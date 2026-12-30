@@ -1,10 +1,11 @@
 /** Send the account of a refund as an athlete, and open it as an admin. */
 
 import { ask, type Api, type Schemas } from "../api/client.ts";
+import { ofTeam } from "../crypto/envelope.ts";
 import { openAccount, sealAccount, type Account } from "../crypto/refund.ts";
 import type { OpenVault } from "./content.ts";
-import type { TeamTrust } from "./share.ts";
-import { openKnownTeamKey } from "./teamKey.ts";
+import type { KeyTrust } from "./share.ts";
+import { openKnownKey } from "./teamKey.ts";
 
 type Refund = Schemas["RefundView"];
 
@@ -12,7 +13,7 @@ type Refund = Schemas["RefundView"];
 export async function askRefund(
   api: Api,
   open: OpenVault,
-  team: TeamTrust,
+  team: KeyTrust,
   wanted: { teamId: string; raceId: string; amountCents: number; account: Account },
 ): Promise<void> {
   const { teamId, raceId, amountCents, account } = wanted;
@@ -43,7 +44,7 @@ function addressOf(refund: Refund, teamKeyVersion: number) {
 /** Seal the account again for a request that lost its document. */
 export async function sendAgain(
   api: Api,
-  team: TeamTrust,
+  team: KeyTrust,
   refund: Refund,
   account: Account,
 ): Promise<void> {
@@ -56,7 +57,7 @@ export async function sendAgain(
 export async function readAccount(api: Api, open: OpenVault, refund: Refund): Promise<Account> {
   const path = { team_id: refund.team_id };
   const view = await ask(api.GET("/api/v1/teams/{team_id}/key", { params: { path } }));
-  const key = await openKnownTeamKey(open, refund.team_id, view);
+  const key = await openKnownKey(open, ofTeam(refund.team_id), view);
   const found = await ask(
     api.POST("/api/v1/teams/{team_id}/refunds/{refund_id}/open", {
       params: { path: { ...path, refund_id: refund.id } },

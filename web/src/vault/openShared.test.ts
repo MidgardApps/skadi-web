@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 
 import type { Schemas } from "../api/client.ts";
-import { sealEnvelope } from "../crypto/envelope.ts";
+import { ofTeam, sealEnvelope } from "../crypto/envelope.ts";
 import { fakeApi } from "../test/fakeApi.ts";
 import { enrollment, ids, inDays } from "../test/data.ts";
 import { PROFILE, teamKeyFor, vaultOf } from "../test/people.ts";
@@ -31,7 +31,7 @@ async function setup() {
       "GET /api/v1/teams/{team_id}/key": view,
       "POST /api/v1/teams/{team_id}/envelopes/open": envelopes,
     });
-    const opened = await openShared(api, open, ids.team, ids.race, [enrollment], now);
+    const opened = await openShared(api, open, ofTeam(ids.team), ids.race, [enrollment], now);
     return { opened, sent };
   };
   return { address, good, run, pair, open, view };
@@ -92,7 +92,7 @@ test("an enrollment without a distance is matched against the race", async () =>
     "POST /api/v1/teams/{team_id}/envelopes/open": [whole],
   });
   const rows = [{ ...enrollment, distance_id: null }];
-  const { opened } = { opened: await openShared(api, open, ids.team, ids.race, rows) };
+  const { opened } = { opened: await openShared(api, open, ofTeam(ids.team), ids.race, rows) };
   assert.deepEqual(opened.failed, []);
   assert.equal(opened.rows.length, 1);
 });
@@ -117,7 +117,7 @@ test("a team key that is not the accepted one opens nothing, and nobody asks for
     "POST /api/v1/teams/{team_id}/envelopes/open": [good],
   });
   await assert.rejects(
-    openShared(api, other, ids.team, ids.race, [enrollment]),
+    openShared(api, other, ofTeam(ids.team), ids.race, [enrollment]),
     /não é a que aceitaste/,
   );
   assert.deepEqual(sent("POST /api/v1/teams/{team_id}/envelopes/open"), []);

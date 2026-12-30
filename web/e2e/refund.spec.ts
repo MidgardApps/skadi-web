@@ -79,7 +79,7 @@ test("an athlete asks for a refund, and an admin pays it", async ({ browser }, {
     await owner.goto(home);
     await owner.getByRole("link", { name: "Gerir", exact: true }).click();
     await owner.getByRole("link", { name: "Reembolsos" }).click();
-    await press(owner, "Ver a conta de Zé");
+    await press(owner, "Ver dados da conta de Zé");
     await unlock(owner);
     await press(owner, "Abrir");
     await expect(owner.getByText(MARKED.name)).toBeVisible();

@@ -4,7 +4,7 @@ import { useState } from "react";
 import { ask, type Schemas } from "../../api/client.ts";
 import { ROLES } from "../../labels.ts";
 import { useAction, useServices } from "../context.tsx";
-import { Proof, proofOf, useFactorOn } from "../account/Proof.tsx";
+import { Proof, useFactorOn, useProve } from "../account/Proof.tsx";
 import { Action, Form } from "../parts/Form.tsx";
 import { ICONS } from "../parts/icons.ts";
 import { Badge, Section } from "../parts/Page.tsx";
@@ -147,11 +147,13 @@ function PassOn({ member }: { member: Member }) {
   const { id } = useTeam();
   const guarded = useFactorOn();
   const [asking, setAsking] = useState(false);
-  const pass = useAction((proof: { password?: string; code?: string }) =>
+  const prove = useProve();
+  // Without a second factor there is no form, and nothing to prove.
+  const pass = useAction(async (form: FormData | null) =>
     ask(
       api.PUT("/api/v1/teams/{team_id}/owner", {
         params: { path: { team_id: id } },
-        body: { user_id: member.user_id, ...proof },
+        body: { user_id: member.user_id, ...(form ? await prove(form) : {}) },
       }),
     ),
   );
@@ -161,7 +163,7 @@ function PassOn({ member }: { member: Member }) {
     return (
       <div className="w-full">
         <Form
-          onSubmit={(form) => pass.act(proofOf(form))}
+          onSubmit={pass.act}
           submit={label}
           busy={pass.busy}
           error={pass.error}
@@ -180,7 +182,7 @@ function PassOn({ member }: { member: Member }) {
         icon={ICONS.send}
         busy={pass.busy}
         confirm={guarded ? undefined : `${label}? ${warning}`}
-        onClick={() => (guarded ? setAsking(true) : pass.act({}))}
+        onClick={() => (guarded ? setAsking(true) : pass.act(null))}
         label={label}
       >
         Passar a equipa

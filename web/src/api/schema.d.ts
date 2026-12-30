@@ -124,6 +124,46 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/auth/login/passkey/options": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Login Passkey Options
+         * @description Return what a browser needs to ask a passkey of the account that gave its password.
+         */
+        post: operations["login_passkey_options_api_v1_auth_login_passkey_options_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/auth/login/passkey": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Login Passkey
+         * @description Finish a sign-in with a passkey.
+         */
+        post: operations["login_passkey_api_v1_auth_login_passkey_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/auth/refresh": {
         parameters: {
             query?: never;
@@ -317,7 +357,7 @@ export interface paths {
         };
         /**
          * Factor State
-         * @description Tell whether the second factor is on, and how many recovery codes are left.
+         * @description Tell which methods the account has, and how many recovery codes are left.
          */
         get: operations["factor_state_api_v1_auth_factor_get"];
         put?: never;
@@ -340,6 +380,8 @@ export interface paths {
         /**
          * Set Up
          * @description Return a new key for an authenticator app. It counts only after its first code.
+         *
+         *     An account with a passkey also proves itself with it.
          */
         post: operations["set_up_api_v1_auth_factor_setup_post"];
         delete?: never;
@@ -402,6 +444,106 @@ export interface paths {
          * @description Turn the second factor off.
          */
         post: operations["turn_off_api_v1_auth_factor_off_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/auth/factor/app/remove": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Remove App
+         * @description Take the authenticator app away. Without a passkey, the second factor is off.
+         */
+        post: operations["remove_app_api_v1_auth_factor_app_remove_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/auth/factor/proof": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Ask For Proof
+         * @description Return what a browser needs to confirm something with a passkey.
+         */
+        post: operations["ask_for_proof_api_v1_auth_factor_proof_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/auth/factor/passkeys/setup": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Set Up Passkey
+         * @description Return what a device needs to make a passkey. An account with a factor proves itself.
+         */
+        post: operations["set_up_passkey_api_v1_auth_factor_passkeys_setup_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/auth/factor/passkeys": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Add Passkey
+         * @description Store a passkey. The first method of an account gives the recovery codes.
+         */
+        post: operations["add_passkey_api_v1_auth_factor_passkeys_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/auth/factor/passkeys/{passkey_id}/remove": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Remove Passkey
+         * @description Take a passkey away. Without another method, the second factor is off.
+         */
+        post: operations["remove_passkey_api_v1_auth_factor_passkeys__passkey_id__remove_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1099,7 +1241,11 @@ export interface paths {
          */
         get: operations["season_api_v1_teams__team_id__season_get"];
         put?: never;
-        post?: never;
+        /**
+         * Add Entry
+         * @description Add a race for the whole team, or for a section next to the ones that have it.
+         */
+        post: operations["add_entry_api_v1_teams__team_id__season_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1121,6 +1267,8 @@ export interface paths {
         /**
          * Decide
          * @description Add a race to the season, or change its terms.
+         *
+         *     Without `entry_id`, a race of several sections changes in the one of `section_id`.
          */
         put: operations["decide_api_v1_teams__team_id__season__race_id__put"];
         post?: never;
@@ -2271,6 +2419,54 @@ export interface paths {
          * @description Let another admin open envelopes. Only somebody who has the key can seal it.
          */
         post: operations["give_key_api_v1_teams__team_id__key__version__wraps_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/teams/{team_id}/sections/{section_id}/key": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Section Key
+         * @description Return the key of a section. Without one, the key of the team opens its data.
+         */
+        get: operations["get_section_key_api_v1_teams__team_id__sections__section_id__key_get"];
+        put?: never;
+        /**
+         * Create Section Key
+         * @description Start a new version. What is sealed to the old one, or to the team, is asked for again.
+         */
+        post: operations["create_section_key_api_v1_teams__team_id__sections__section_id__key_post"];
+        /**
+         * Remove Section Key
+         * @description Go back to the key of the team. Athletes are asked again.
+         */
+        delete: operations["remove_section_key_api_v1_teams__team_id__sections__section_id__key_delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/teams/{team_id}/sections/{section_id}/key/{version}/wraps": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Give Section Key
+         * @description Let another admin of the section or of the team open its envelopes.
+         */
+        post: operations["give_section_key_api_v1_teams__team_id__sections__section_id__key__version__wraps_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -3512,6 +3708,21 @@ export interface components {
             data_until: string | null;
         };
         /**
+         * EntryRef
+         * @description An entry of a race: for the whole team, or for one section.
+         */
+        EntryRef: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Section Id */
+            section_id: string | null;
+            /** Stage */
+            stage: string;
+        };
+        /**
          * EnvelopeBody
          * @description An envelope. Everything except `sealed` is authenticated by the encryption.
          */
@@ -3526,6 +3737,8 @@ export interface components {
              * Format: uuid
              */
             team_id: string;
+            /** Section Id */
+            section_id?: string | null;
             /** Team Key Version */
             team_key_version: number;
             /**
@@ -3571,6 +3784,10 @@ export interface components {
             on: boolean;
             /** Recovery Codes Left */
             recovery_codes_left: number;
+            /** App */
+            app: boolean;
+            /** Passkeys */
+            passkeys: components["schemas"]["PasskeyView"][];
         };
         /**
          * Facts
@@ -3687,14 +3904,28 @@ export interface components {
             reason: string;
         };
         /**
+         * Holder
+         * @description Somebody who can get the key, and with it open the data.
+         */
+        Holder: {
+            /**
+             * User Id
+             * Format: uuid
+             */
+            user_id: string;
+            /** Alias */
+            alias: string;
+        };
+        /**
          * Identity
-         * @description The current password, and a code when the account has a second factor.
+         * @description The current password, and a proof when the account has a second factor.
          */
         Identity: {
-            /** Password */
-            password: string;
             /** Code */
             code?: string | null;
+            passkey?: components["schemas"]["PasskeyProof"] | null;
+            /** Password */
+            password: string;
         };
         /**
          * Import
@@ -3863,7 +4094,7 @@ export interface components {
         };
         /**
          * KeyView
-         * @description The key of a team as one member sees it.
+         * @description The key of a team or of a section as one member sees it.
          */
         KeyView: {
             /** Version */
@@ -3875,6 +4106,8 @@ export interface components {
             /** Usable */
             usable: boolean;
             own_wrap: components["schemas"]["Sealed"] | null;
+            /** Holders */
+            holders: components["schemas"]["Holder"][];
             /** Admins */
             admins: components["schemas"]["AdminKey"][];
         };
@@ -3933,6 +4166,14 @@ export interface components {
             device?: string;
         };
         /**
+         * LoginChallengeOnly
+         * @description The challenge of the first step of a sign-in.
+         */
+        LoginChallengeOnly: {
+            /** Challenge */
+            challenge: string;
+        };
+        /**
          * LoginCode
          * @description The second step of a sign-in: the challenge of the first step, and a code.
          */
@@ -3941,6 +4182,15 @@ export interface components {
             challenge: string;
             /** Code */
             code: string;
+        };
+        /**
+         * LoginPasskey
+         * @description The second step of a sign-in with a passkey.
+         */
+        LoginPasskey: {
+            /** Challenge */
+            challenge: string;
+            passkey: components["schemas"]["PasskeyProof"];
         };
         /**
          * Logistics
@@ -4116,10 +4366,11 @@ export interface components {
          * @description The model that reads the columns of lists. Without a key, the stored one stays.
          */
         ModelBody: {
-            /** Password */
-            password: string;
             /** Code */
             code?: string | null;
+            passkey?: components["schemas"]["PasskeyProof"] | null;
+            /** Password */
+            password: string;
             provider: components["schemas"]["Provider"];
             /** Model */
             model: string;
@@ -4154,6 +4405,7 @@ export interface components {
             /** Providers */
             providers: components["schemas"]["ProviderView"][];
         };
+        Name: string;
         /**
          * Names
          * @description Names as they appear in public result lists. The athlete decides to share them.
@@ -4167,20 +4419,70 @@ export interface components {
          * @description Who may join without a team, and create one.
          */
         NewAccount: {
-            /** Password */
-            password: string;
             /** Code */
             code?: string | null;
+            passkey?: components["schemas"]["PasskeyProof"] | null;
+            /** Password */
+            password: string;
             /** Email */
             email: string;
             /** Alias */
             alias?: string | null;
         };
         /**
+         * NewEntry
+         * @description A race for the season, with its terms.
+         */
+        NewEntry: {
+            /** @default selected */
+            stage?: components["schemas"]["Stage"];
+            /** Deadline */
+            deadline?: string | null;
+            /**
+             * Distance Ids
+             * @default []
+             */
+            distance_ids?: string[];
+            /** @default none */
+            subsidy_kind?: components["schemas"]["Subsidy"];
+            /**
+             * Subsidy Value
+             * @default 0
+             */
+            subsidy_value?: number;
+            /**
+             * Priority
+             * @description Ignored.
+             * @default 0
+             */
+            priority?: number;
+            /**
+             * Quality
+             * @description Ignored.
+             * @default 0
+             */
+            quality?: number;
+            /**
+             * Notes
+             * @default
+             */
+            notes?: string;
+            /** Section Id */
+            section_id?: string | null;
+            /**
+             * Race Id
+             * Format: uuid
+             */
+            race_id: string;
+        };
+        /**
          * NewOwner
-         * @description The admin who gets the team. An owner with a second factor adds the password and a code.
+         * @description The admin who gets the team. An owner with a second factor adds the password and a proof.
          */
         NewOwner: {
+            /** Code */
+            code?: string | null;
+            passkey?: components["schemas"]["PasskeyProof"] | null;
             /**
              * User Id
              * Format: uuid
@@ -4188,8 +4490,16 @@ export interface components {
             user_id: string;
             /** Password */
             password?: string | null;
-            /** Code */
-            code?: string | null;
+        };
+        /**
+         * NewPasskey
+         * @description A passkey that a device just made, with the name that its owner gives it.
+         */
+        NewPasskey: {
+            /** Name */
+            name: string;
+            client_data: components["schemas"]["Raw"];
+            attestation_object: components["schemas"]["Raw"];
         };
         /**
          * NewPassword
@@ -4344,20 +4654,70 @@ export interface components {
             asked_at: string;
         };
         /**
+         * PasskeyOptions
+         * @description What a browser needs to ask a passkey for a signature. It counts once, for five minutes.
+         */
+        PasskeyOptions: {
+            /** Challenge */
+            challenge: string;
+            /** Rp Id */
+            rp_id: string;
+            /** Credential Ids */
+            credential_ids: string[];
+        };
+        /**
+         * PasskeyProof
+         * @description What a device signed. Its client data repeats the challenge of the options.
+         */
+        PasskeyProof: {
+            credential_id: components["schemas"]["Name"];
+            client_data: components["schemas"]["Raw"];
+            authenticator_data: components["schemas"]["Raw"];
+            signature: components["schemas"]["Raw"];
+        };
+        /**
+         * PasskeySetup
+         * @description What a browser needs to make a passkey. The ones in `credential_ids` are there already.
+         */
+        PasskeySetup: {
+            /** Challenge */
+            challenge: string;
+            /** Rp Id */
+            rp_id: string;
+            /** Credential Ids */
+            credential_ids: string[];
+            /** User Handle */
+            user_handle: string;
+            /** Algorithms */
+            algorithms: number[];
+        };
+        /**
+         * PasskeyView
+         * @description A passkey in the list of its owner.
+         */
+        PasskeyView: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Name */
+            name: string;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Last Used At */
+            last_used_at: string | null;
+        };
+        /**
          * PasswordChange
          * @description A new password, allowed by the current one.
          */
         PasswordChange: {
             /** Current */
             current: string;
-            /** Password */
-            password: string;
-        };
-        /**
-         * PasswordOnly
-         * @description The current password, as a confirmation.
-         */
-        PasswordOnly: {
             /** Password */
             password: string;
         };
@@ -4636,6 +4996,8 @@ export interface components {
             race_id: string;
             /** Distance Id */
             distance_id: string | null;
+            /** Key Section Id */
+            key_section_id: string | null;
             /** Fields */
             fields: string[];
             /**
@@ -4898,6 +5260,7 @@ export interface components {
             /** Items */
             items: components["schemas"]["RatingView"][];
         };
+        Raw: string;
         /**
          * ReadUntil
          * @description Everything up to this moment was read.
@@ -4912,6 +5275,8 @@ export interface components {
         /**
          * RecoveryCodes
          * @description Codes for somebody without the phone. Each works once, and they are shown only here.
+         *
+         *     Empty for an account that has its codes already.
          */
         RecoveryCodes: {
             /** Codes */
@@ -5091,6 +5456,11 @@ export interface components {
              * Format: uuid
              */
             race_id: string;
+            /**
+             * Entry Id
+             * Format: uuid
+             */
+            entry_id: string;
             /** Name */
             name: string;
             /**
@@ -5271,9 +5641,14 @@ export interface components {
         };
         /**
          * SeasonCard
-         * @description A race of the season in a list.
+         * @description A race of the season in a list. A race of two sections has a card for each.
          */
         SeasonCard: {
+            /**
+             * Entry Id
+             * Format: uuid
+             */
+            entry_id: string;
             race: components["schemas"]["RaceCard"];
             terms: components["schemas"]["Terms"];
             /** Going */
@@ -5292,6 +5667,15 @@ export interface components {
              * Format: uuid
              */
             race_id: string;
+            /**
+             * Entry Id
+             * Format: uuid
+             */
+            entry_id: string;
+            /** Entries */
+            entries: components["schemas"]["EntryRef"][];
+            /** Key Section Id */
+            key_section_id: string | null;
             terms: components["schemas"]["Terms"];
             /** Runners */
             runners: components["schemas"]["Runner"][];
@@ -5306,6 +5690,20 @@ export interface components {
             name: string;
             /** @default other */
             kind?: components["schemas"]["Kind"];
+        };
+        /**
+         * SectionKeyBody
+         * @description A new version of the key of a section. It is always one of protocol 2.
+         */
+        SectionKeyBody: {
+            /** Version */
+            version: number;
+            /** Public Key */
+            public_key: string;
+            /** Kem Public Key */
+            kem_public_key: string;
+            /** Wraps */
+            wraps: components["schemas"]["WrapBody"][];
         };
         /**
          * SectionMemberView
@@ -5417,6 +5815,8 @@ export interface components {
              * Format: uuid
              */
             distance_id: string;
+            /** Section Id */
+            section_id: string | null;
             /** Fields */
             fields: string[];
             /**
@@ -5440,6 +5840,11 @@ export interface components {
             tokens: components["schemas"]["Tokens"] | null;
             /** Challenge */
             challenge?: string | null;
+            /**
+             * Methods
+             * @default []
+             */
+            methods?: string[];
         };
         /**
          * Signup
@@ -5519,10 +5924,11 @@ export interface components {
          * @description Whether somebody may create teams.
          */
         TeamPermission: {
-            /** Password */
-            password: string;
             /** Code */
             code?: string | null;
+            passkey?: components["schemas"]["PasskeyProof"] | null;
+            /** Password */
+            password: string;
             /** Allowed */
             allowed: boolean;
         };
@@ -5657,6 +6063,8 @@ export interface components {
             id: string;
             /** Name */
             name: string;
+            /** Section Id */
+            section_id?: string | null;
             /** Enrollments */
             enrollments: number;
             /** Total Cents */
@@ -6154,6 +6562,72 @@ export interface operations {
             };
         };
     };
+    login_passkey_options_api_v1_auth_login_passkey_options_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LoginChallengeOnly"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PasskeyOptions"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    login_passkey_api_v1_auth_login_passkey_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LoginPasskey"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SignedIn"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     refresh_api_v1_auth_refresh_post: {
         parameters: {
             query?: never;
@@ -6462,7 +6936,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["PasswordOnly"];
+                "application/json": components["schemas"]["Identity"];
             };
         };
         responses: {
@@ -6557,6 +7031,156 @@ export interface operations {
             query?: never;
             header?: never;
             path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Identity"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    remove_app_api_v1_auth_factor_app_remove_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Identity"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    ask_for_proof_api_v1_auth_factor_proof_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PasskeyOptions"];
+                };
+            };
+        };
+    };
+    set_up_passkey_api_v1_auth_factor_passkeys_setup_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Identity"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PasskeySetup"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    add_passkey_api_v1_auth_factor_passkeys_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["NewPasskey"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RecoveryCodes"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    remove_passkey_api_v1_auth_factor_passkeys__passkey_id__remove_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                passkey_id: string;
+            };
             cookie?: never;
         };
         requestBody: {
@@ -8022,9 +8646,47 @@ export interface operations {
             };
         };
     };
-    season_race_api_v1_teams__team_id__season__race_id__get: {
+    add_entry_api_v1_teams__team_id__season_post: {
         parameters: {
             query?: never;
+            header?: never;
+            path: {
+                team_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["NewEntry"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SeasonRace"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    season_race_api_v1_teams__team_id__season__race_id__get: {
+        parameters: {
+            query?: {
+                /** @description The entry, when several sections have this race. Without it, the server chooses one. */
+                entry_id?: string | null;
+            };
             header?: never;
             path: {
                 race_id: string;
@@ -8056,7 +8718,10 @@ export interface operations {
     };
     decide_api_v1_teams__team_id__season__race_id__put: {
         parameters: {
-            query?: never;
+            query?: {
+                /** @description The entry, when several sections have this race. Without it, the server chooses one. */
+                entry_id?: string | null;
+            };
             header?: never;
             path: {
                 race_id: string;
@@ -8092,7 +8757,10 @@ export interface operations {
     };
     forget_api_v1_teams__team_id__season__race_id__delete: {
         parameters: {
-            query?: never;
+            query?: {
+                /** @description The entry, when several sections have this race. Without it, the server chooses one. */
+                entry_id?: string | null;
+            };
             header?: never;
             path: {
                 race_id: string;
@@ -8122,7 +8790,10 @@ export interface operations {
     };
     sign_up_api_v1_teams__team_id__season__race_id__me_put: {
         parameters: {
-            query?: never;
+            query?: {
+                /** @description The entry, when several sections have this race. Without it, the server chooses one. */
+                entry_id?: string | null;
+            };
             header?: never;
             path: {
                 race_id: string;
@@ -8158,7 +8829,10 @@ export interface operations {
     };
     leave_api_v1_teams__team_id__season__race_id__me_delete: {
         parameters: {
-            query?: never;
+            query?: {
+                /** @description The entry, when several sections have this race. Without it, the server chooses one. */
+                entry_id?: string | null;
+            };
             header?: never;
             path: {
                 race_id: string;
@@ -8188,7 +8862,10 @@ export interface operations {
     };
     enrollments_api_v1_teams__team_id__season__race_id__enrollments_get: {
         parameters: {
-            query?: never;
+            query?: {
+                /** @description The entry, when several sections have this race. Without it, the server chooses one. */
+                entry_id?: string | null;
+            };
             header?: never;
             path: {
                 race_id: string;
@@ -8517,7 +9194,10 @@ export interface operations {
     };
     trips_api_v1_teams__team_id__season__race_id__trips_get: {
         parameters: {
-            query?: never;
+            query?: {
+                /** @description The entry, when several sections have this race. Without it, the server chooses one. */
+                entry_id?: string | null;
+            };
             header?: never;
             path: {
                 race_id: string;
@@ -8549,7 +9229,10 @@ export interface operations {
     };
     offer_trip_api_v1_teams__team_id__season__race_id__trips_post: {
         parameters: {
-            query?: never;
+            query?: {
+                /** @description The entry, when several sections have this race. Without it, the server chooses one. */
+                entry_id?: string | null;
+            };
             header?: never;
             path: {
                 race_id: string;
@@ -9432,7 +10115,10 @@ export interface operations {
     };
     wanted_api_v1_teams__team_id__season__race_id__wanted_get: {
         parameters: {
-            query?: never;
+            query?: {
+                /** @description The entry, when several sections have this race. Without it, the server chooses one. */
+                entry_id?: string | null;
+            };
             header?: never;
             path: {
                 race_id: string;
@@ -10417,6 +11103,139 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
+                version: number;
+                team_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["WrapBody"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_section_key_api_v1_teams__team_id__sections__section_id__key_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                section_id: string;
+                team_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["KeyView"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    create_section_key_api_v1_teams__team_id__sections__section_id__key_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                section_id: string;
+                team_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SectionKeyBody"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["KeyView"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    remove_section_key_api_v1_teams__team_id__sections__section_id__key_delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                section_id: string;
+                team_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    give_section_key_api_v1_teams__team_id__sections__section_id__key__version__wraps_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                section_id: string;
                 version: number;
                 team_id: string;
             };

@@ -12,6 +12,8 @@ export const ids = {
   enrollment: "00000000-0000-4000-8000-0000000000e1",
   other: "00000000-0000-4000-8000-0000000000f1",
   third: "00000000-0000-4000-8000-0000000000f2",
+  entry: "00000000-0000-4000-8000-0000000000f3",
+  otherEntry: "00000000-0000-4000-8000-0000000000f4",
 } as const;
 
 export const teamPath = `/equipas/${ids.team}`;
@@ -216,6 +218,9 @@ export const sections: Schemas["SectionView"][] = [
 
 export const seasonRace: Schemas["SeasonRace"] = {
   race_id: ids.race,
+  entry_id: ids.entry,
+  entries: [{ id: ids.entry, section_id: null, stage: "selected" }],
+  key_section_id: null,
   terms,
   mine: null,
   runners: [

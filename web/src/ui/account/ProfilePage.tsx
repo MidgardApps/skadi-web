@@ -17,7 +17,7 @@ import { Failure, Loaded, Message } from "../parts/States.tsx";
 import { buttonClass } from "../parts/styles.ts";
 import { Tabs, type Tab } from "../parts/Tabs.tsx";
 import { useMe } from "../session.tsx";
-import { Proof, proofOf } from "./Proof.tsx";
+import { Proof, useProve } from "./Proof.tsx";
 import { useLogout } from "./signOut.ts";
 import { Alias, aliasOf, NewPassword } from "./SignUp.tsx";
 import { useWipe } from "./wipe.ts";
@@ -200,9 +200,10 @@ function Farewell() {
   const { id } = useMe();
   const { wipe, signedOut } = useWipe();
   const [sure, setSure] = useState(false);
+  const prove = useProve();
   const remove = useAction(
     async (form: FormData) => {
-      await ask(api.POST("/api/v1/auth/me/delete", { body: proofOf(form) }));
+      await ask(api.POST("/api/v1/auth/me/delete", { body: await prove(form) }));
       await forgetVault(id);
       // The account is gone from the server, and only this browser still has its subscription.
       await stopPush(async () => undefined).catch(() => undefined);

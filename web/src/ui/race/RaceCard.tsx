@@ -6,6 +6,7 @@ import type { Schemas } from "../../api/client.ts";
 import { distancesText } from "../../climb.ts";
 import { formatRaceDay } from "../../format.ts";
 import { raceTone, raceType } from "../../labels.ts";
+import { racePage } from "../../urls.ts";
 import { raceIcon } from "../parts/icons.ts";
 import { Badge } from "../parts/Page.tsx";
 import { PANEL } from "../parts/styles.ts";
@@ -24,11 +25,14 @@ export function RaceState({ status }: { status: string | undefined }) {
 /** One race in a list. */
 export function RaceCard({
   race,
+  section,
   going,
   badges,
   children,
 }: {
   race: Card;
+  /** The section whose place in the season the link opens. */
+  section?: string | null;
   going?: number;
   badges?: ReactNode;
   children?: ReactNode;
@@ -46,7 +50,7 @@ export function RaceCard({
         </div>
         <h3 className="font-semibold break-words">
           <Link
-            to={`/equipas/${team.id}/provas/${race.id}`}
+            to={racePage(team.id, race.id, section)}
             className="text-ink underline-offset-4 hover:underline"
           >
             {race.name}

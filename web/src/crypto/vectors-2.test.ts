@@ -8,12 +8,13 @@ import { oldPair } from "../test/people.ts";
 import { concat, fromBase64, toBase64, utf8, type Bytes } from "./bytes.ts";
 import {
   fingerprint,
-  giveTeamKey,
+  giveKey,
   KeyMismatch,
   openEnvelope,
   sealEnvelope,
-  takeTeamKey,
+  takeKey,
   userFingerprint,
+  ofTeam,
 } from "./envelope.ts";
 import {
   kemPairOf,
@@ -57,7 +58,7 @@ const pairOf = (keys: Keys): KeyPair => ({
 });
 const adminPair = pairOf(admin);
 const teamPair = pairOf(team);
-const info = { id: ids.team, version: ids.team_key_version, ...teamPair };
+const info = { ...ofTeam(ids.team), version: ids.team_key_version, ...teamPair };
 
 /** A context that only protocol 2 may ask for. */
 const only2 = (message: Message) => (protocol: Protocol) => {
@@ -90,8 +91,8 @@ test("the published messages are sealed to the same bytes, and open", async () =
 
 test("the published fingerprints cover both keys", async () => {
   assert.equal(await userFingerprint(ids.admin, adminPair), admin.fingerprint);
-  assert.equal(await fingerprint(ids.team, teamPair), team.fingerprint);
-  assert.notEqual(await fingerprint(ids.team, oldPair(teamPair)), team.fingerprint);
+  assert.equal(await fingerprint(ofTeam(ids.team), teamPair), team.fingerprint);
+  assert.notEqual(await fingerprint(ofTeam(ids.team), oldPair(teamPair)), team.fingerprint);
   assert.equal(kemPairOf(fromBase64(team.kem_seed)).kemPublicKey, team.kem_public_key);
 });
 
@@ -119,7 +120,7 @@ test("without its second part a message is one of protocol 1, and does not open"
 });
 
 test("the published team key opens, and both of its keys have to be the listed ones", async () => {
-  const taken = await takeTeamKey(adminPair, messages.team_key.sealed, info, ids.admin);
+  const taken = await takeKey(adminPair, messages.team_key.sealed, info, ids.admin);
   assert.deepEqual(taken, teamPair);
   for (const lie of [
     { kemPublicKey: admin.kem_public_key },
@@ -127,7 +128,7 @@ test("the published team key opens, and both of its keys have to be the listed o
     { publicKey: admin.public_key },
   ]) {
     await assert.rejects(
-      takeTeamKey(adminPair, messages.team_key.sealed, { ...info, ...lie }, ids.admin),
+      takeKey(adminPair, messages.team_key.sealed, { ...info, ...lie }, ids.admin),
       KeyMismatch,
     );
   }
@@ -135,19 +136,29 @@ test("the published team key opens, and both of its keys have to be the listed o
 
 test("a copy has the protocol of the team key, and never a weaker one", async () => {
   await assert.rejects(
-    giveTeamKey(teamPair, { id: ids.admin, ...oldPair(adminPair) }, ids.team, 2),
+    giveKey(teamPair, { id: ids.admin, ...oldPair(adminPair) }, ofTeam(ids.team), 2),
     /no key of protocol 2/,
   );
-  const wrap = await giveTeamKey(teamPair, { id: ids.admin, ...adminPair }, ids.team, 2);
+  const wrap = await giveKey(teamPair, { id: ids.admin, ...adminPair }, ofTeam(ids.team), 2);
   assert.ok(wrap.kem_ciphertext);
   const second = { ...info, version: 2 };
-  assert.deepEqual(await takeTeamKey(adminPair, wrap, second, ids.admin), teamPair);
-  await assert.rejects(takeTeamKey(adminPair, wrap, second, ids.team), "it is for one admin");
+  assert.deepEqual(await takeKey(adminPair, wrap, second, ids.admin), teamPair);
+  await assert.rejects(takeKey(adminPair, wrap, second, ids.team), "it is for one admin");
   // A key of protocol 1 stays one, also for an admin who has both keys.
-  const old = await giveTeamKey(oldPair(teamPair), { id: ids.admin, ...adminPair }, ids.team, 1);
+  const old = await giveKey(
+    oldPair(teamPair),
+    { id: ids.admin, ...adminPair },
+    ofTeam(ids.team),
+    1,
+  );
   assert.equal("kem_ciphertext" in old, false);
-  const listed = { id: ids.team, version: 1, publicKey: team.public_key, kemPublicKey: null };
-  assert.deepEqual(await takeTeamKey(adminPair, old, listed, ids.admin), oldPair(teamPair));
+  const listed = {
+    ...ofTeam(ids.team),
+    version: 1,
+    publicKey: team.public_key,
+    kemPublicKey: null,
+  };
+  assert.deepEqual(await takeKey(adminPair, old, listed, ids.admin), oldPair(teamPair));
 });
 
 test("a damaged private key is refused, wherever the damage is", async () => {

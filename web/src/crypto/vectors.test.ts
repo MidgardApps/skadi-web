@@ -15,12 +15,13 @@ import {
 } from "./bytes.ts";
 import {
   fingerprint,
-  giveTeamKey,
+  giveKey,
   newKeyPair,
   openEnvelope,
   sealEnvelope,
-  takeTeamKey,
+  takeKey,
   type Envelope,
+  ofTeam,
 } from "./envelope.ts";
 import { oldPair } from "../test/people.ts";
 import { seal, unseal, type Sealed } from "./primitives.ts";
@@ -170,14 +171,14 @@ test("the team key opens for its admin only", async () => {
     publicKey: team.admin_public_key,
     privateKey: team.admin_private_key,
   });
-  const info = { id: ids.team, version: team.version, ...teamKey };
-  const opened = await takeTeamKey(admin, team.sealed, info, ids.admin);
+  const info = { ...ofTeam(ids.team), version: team.version, ...teamKey };
+  const opened = await takeKey(admin, team.sealed, info, ids.admin);
   assert.equal(opened.privateKey, team.private_key);
-  await assert.rejects(takeTeamKey(admin, team.sealed, info, ids.athlete));
-  const given = await giveTeamKey(teamKey, { id: ids.admin, ...admin }, ids.team, 3);
-  const taken = await takeTeamKey(admin, given, { ...info, version: 3 }, ids.admin);
+  await assert.rejects(takeKey(admin, team.sealed, info, ids.athlete));
+  const given = await giveKey(teamKey, { id: ids.admin, ...admin }, ofTeam(ids.team), 3);
+  const taken = await takeKey(admin, given, { ...info, version: 3 }, ids.admin);
   assert.equal(taken.privateKey, team.private_key);
-  assert.equal(await fingerprint(ids.team, teamKey), team.fingerprint);
+  assert.equal(await fingerprint(ofTeam(ids.team), teamKey), team.fingerprint);
 });
 
 test("sealing gives the known bytes", async () => {

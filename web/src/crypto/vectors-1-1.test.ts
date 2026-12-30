@@ -15,9 +15,11 @@ import {
   checkAddress,
   KeyMismatch,
   sealEnvelope,
-  takeTeamKey,
+  takeKey,
   userFingerprint,
   type Envelope,
+  ofTeam,
+  type Expected,
 } from "./envelope.ts";
 import { oldPair } from "../test/people.ts";
 import { holds, publicKeyOf, newKeyPair } from "./primitives.ts";
@@ -30,7 +32,7 @@ interface V1 {
     string
   > & {
     version: number;
-    sealed: Parameters<typeof takeTeamKey>[1];
+    sealed: Parameters<typeof takeKey>[1];
   };
   envelope: { expires_at: string };
 }
@@ -79,15 +81,15 @@ test("a team key matches only the public key that its scalar makes", async () =>
 });
 
 test("opening a team key refuses a listed key that is not its own", async () => {
-  const info = { id: ids.team, version: team.version, ...teamKeys };
-  assert.equal((await takeTeamKey(admin, team.sealed, info, ids.admin)).publicKey, team.public_key);
+  const info = { ...ofTeam(ids.team), version: team.version, ...teamKeys };
+  assert.equal((await takeKey(admin, team.sealed, info, ids.admin)).publicKey, team.public_key);
   await assert.rejects(
-    takeTeamKey(admin, team.sealed, { ...info, publicKey: team.admin_public_key }, ids.admin),
+    takeKey(admin, team.sealed, { ...info, publicKey: team.admin_public_key }, ids.admin),
     KeyMismatch,
   );
   const stranger = await newKeyPair();
   await assert.rejects(
-    takeTeamKey(admin, team.sealed, { ...info, publicKey: stranger.publicKey }, ids.admin),
+    takeKey(admin, team.sealed, { ...info, publicKey: stranger.publicKey }, ids.admin),
     KeyMismatch,
   );
 });
@@ -102,9 +104,10 @@ const base = {
   fields: ["full_name"] as Envelope["fields"],
   expires_at: envelope.expires_at,
 };
-const asked = {
+const asked: Expected = {
   teamId: ids.team,
-  teamKeyVersion: team.version,
+  sectionId: null,
+  keyVersion: team.version,
   raceId: ids.race,
   athleteId: ids.athlete,
   distanceId: ids.distance,
@@ -116,7 +119,8 @@ test("an envelope is checked against what was asked, before it is opened", async
   assert.equal(checkAddress(sealed, asked), true);
   const wrong: Partial<typeof asked>[] = [
     { teamId: ids.race },
-    { teamKeyVersion: team.version + 1 },
+    { keyVersion: team.version + 1 },
+    { sectionId: ids.team },
     { raceId: ids.distance },
     { athleteId: ids.admin },
     { distanceId: ids.race },

@@ -15,6 +15,7 @@ import { Badge, Page, Section } from "../parts/Page.tsx";
 import { Empty, Failure, Loaded } from "../parts/States.tsx";
 import { buttonClass, PANEL } from "../parts/styles.ts";
 import { useDecides, useLeads, useMe, useTeam } from "../session.tsx";
+import { KeyPanel } from "../team/KeyPanel.tsx";
 import { useMembership } from "../team/membership.ts";
 import { AddAdmin } from "./AddAdmin.tsx";
 
@@ -184,6 +185,7 @@ function OneSection({ row }: { row: TeamSection }) {
           </>
         )}
       </Loaded>
+      <KeyPanel section={row.id} />
       {team.admin ? <Edit row={row} /> : null}
     </Page>
   );
@@ -210,7 +212,7 @@ function Admins({ row, people }: PeopleProps) {
     <Section
       title="Administração"
       icon={ICONS.people}
-      intro="Decide as provas, as inscrições e os resultados desta secção. Não abre os dados pessoais."
+      intro="Decide as provas, as inscrições e os resultados desta secção. Só abre dados pessoais quando a secção tem uma chave própria."
     >
       {admins.length > 0 ? (
         <ul className="divide-y divide-line">

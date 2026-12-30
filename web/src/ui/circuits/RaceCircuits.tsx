@@ -8,7 +8,7 @@ import { Action, Form, TextArea, value } from "../parts/Form.tsx";
 import { ICONS } from "../parts/icons.ts";
 import { Section } from "../parts/Page.tsx";
 import { buttonClass } from "../parts/styles.ts";
-import { sectionOf, useDecides, useTeam } from "../session.tsx";
+import { useDecidesAny, useTeam } from "../session.tsx";
 
 const MOST = 6;
 
@@ -22,7 +22,7 @@ export function RaceCircuits({
 }) {
   const { read } = useServices();
   const team = useTeam();
-  const decides = useDecides(sectionOf(entry));
+  const decides = useDecidesAny(entry);
   const found = useQuery(read.raceCircuits(team.id, raceId)).data;
   const [editing, setEditing] = useState(false);
   if (!found) {

@@ -1,19 +1,23 @@
-/** The second factor of the account: set it up, get new recovery codes, and turn it off. */
+/** The second factor of the account: its methods, new recovery codes, and the way to turn it off. */
 
 import { useQuery } from "@tanstack/react-query";
 import { useState, type ReactNode } from "react";
 
 import { ask, type Schemas } from "../../api/client.ts";
+import { formatDay } from "../../format.ts";
+import { passkeysExist } from "../../vault/passkey.ts";
 import { useAction, useServices } from "../context.tsx";
-import { CopyButton, CopyState, useCopy } from "../parts/CopyButton.tsx";
-import { download } from "../parts/download.ts";
-import { Action, Form, Input, value } from "../parts/Form.tsx";
+import { Choices } from "../parts/Choices.tsx";
+import { Action, Form } from "../parts/Form.tsx";
 import { ICONS } from "../parts/icons.ts";
-import { Badge, Facts, Section } from "../parts/Page.tsx";
+import { Badge, Section } from "../parts/Page.tsx";
 import { Loaded, Message } from "../parts/States.tsx";
-import { buttonClass } from "../parts/styles.ts";
-import { CodeInput, Proof, proofOf } from "./Proof.tsx";
-import { QrCode } from "./QrCode.tsx";
+import { AppSetup } from "./FactorApp.tsx";
+import { PasskeySetup } from "./FactorPasskey.tsx";
+import { Proof, useProve } from "./Proof.tsx";
+import { RecoveryCodes } from "./RecoveryCodes.tsx";
+
+type View = Schemas["FactorView"];
 
 // With so few recovery codes it is time for new ones.
 const FEW = 2;
@@ -22,180 +26,63 @@ const FEW = 2;
 export function Factor() {
   const { read } = useServices();
   const query = useQuery(read.factor());
-  const [codes, setCodes] = useState<readonly string[] | null>(null);
+  const [codes, setCodes] = useState<readonly string[]>([]);
   return (
     <Section
       title="Segundo fator"
       icon={ICONS.factor}
-      intro="Um código do teu telemóvel, além da palavra-passe. Quem descobrir a tua palavra-passe não entra sem ele. Quem administra uma equipa ou uma secção precisa dele."
+      intro="Um código do teu telemóvel ou uma chave de acesso, além da palavra-passe. Quem descobrir a tua palavra-passe não entra sem ele. Quem administra uma equipa ou uma secção precisa dele."
     >
-      {codes ? (
-        <RecoveryCodes codes={codes} onKept={() => setCodes(null)} />
+      {codes.length > 0 ? (
+        <RecoveryCodes codes={codes} onKept={() => setCodes([])} />
       ) : (
         <Loaded query={query}>
-          {({ on, recovery_codes_left }) =>
-            on ? <On left={recovery_codes_left} onCodes={setCodes} /> : <Off onCodes={setCodes} />
-          }
+          {(view) => (view.on ? <On view={view} onCodes={setCodes} /> : <Off onCodes={setCodes} />)}
         </Loaded>
       )}
     </Section>
   );
 }
 
+/** A second method comes without codes, because the account keeps the ones that it has. */
 type OnCodes = (codes: readonly string[]) => void;
 
+const METHODS = [
+  { value: "app", label: "Aplicação de códigos", icon: ICONS.factor },
+  { value: "passkey", label: "Chave de acesso", icon: ICONS.finger },
+] as const;
+
 function Off({ onCodes }: { onCodes: OnCodes }) {
-  const { api } = useServices();
-  const [setup, setSetup] = useState<Schemas["FactorSetup"] | null>(null);
-  const start = useAction(
-    (form: FormData) =>
-      ask(
-        api.POST("/api/v1/auth/factor/setup", { body: { password: String(form.get("password")) } }),
-      ),
-    setSetup,
-  );
-  if (setup) {
-    return <Confirm setup={setup} onCodes={onCodes} onCancel={() => setSetup(null)} />;
-  }
+  const [method, setMethod] = useState<"app" | "passkey">("app");
   return (
-    <Form
-      icon={ICONS.factor}
-      onSubmit={start.act}
-      submit="Ligar o segundo fator"
-      busy={start.busy}
-      error={start.error}
-    >
-      <p className="text-sm text-soft">
-        Precisas de uma aplicação de códigos no telemóvel, como o Aegis, o Google Authenticator ou o
-        gestor de palavras-passe que já usas.
-      </p>
-      <Input
-        label="A tua palavra-passe"
-        name="password"
-        type="password"
-        autoComplete="current-password"
-        required
-      />
-    </Form>
+    <>
+      {passkeysExist() ? (
+        <Choices
+          label="Como queres confirmar"
+          options={METHODS}
+          value={method}
+          onChange={setMethod}
+        />
+      ) : null}
+      {method === "app" ? <AppSetup onCodes={onCodes} /> : <PasskeySetup onCodes={onCodes} />}
+    </>
   );
 }
 
-function Confirm({
-  setup,
-  onCodes,
-  onCancel,
-}: {
-  setup: Schemas["FactorSetup"];
-  onCodes: OnCodes;
-  onCancel: () => void;
-}) {
-  const { api } = useServices();
-  const confirm = useAction(
-    (form: FormData) =>
-      ask(api.POST("/api/v1/auth/factor/confirm", { body: { code: value(form, "code") } })),
-    ({ codes }) => onCodes(codes),
-  );
-  return (
-    <Form
-      icon={ICONS.check}
-      onSubmit={confirm.act}
-      submit="Confirmar"
-      busy={confirm.busy}
-      error={confirm.error}
-      extra={<Action onClick={onCancel}>Cancelar</Action>}
-    >
-      <ol className="list-decimal space-y-3 pl-5 text-sm text-ink">
-        <li className="space-y-2">
-          <p>Lê esta imagem com a aplicação de códigos.</p>
-          <QrCode text={setup.address} label="Imagem para a aplicação de códigos" />
-          <p className="text-soft">
-            Estás no telemóvel?{" "}
-            <a href={setup.address} className={buttonClass("link")}>
-              Abrir na aplicação
-            </a>
-          </p>
-          <TypedKey setup={setup} />
-        </li>
-        <li>Escreve o código de seis algarismos que ela mostra.</li>
-      </ol>
-      <CodeInput label="Código da aplicação" inputMode="numeric" maxLength={7} />
-      <p className="text-xs text-soft">As sessões nos teus outros dispositivos terminam.</p>
-    </Form>
-  );
-}
+/** What the page asks for now. An object names the passkey to take away. */
+type Step = "codes" | "off" | "app" | "no-app" | "passkey" | { passkey: string; name: string };
 
-/** The key for an app that reads no picture, such as one on the same phone or on a computer. */
-function TypedKey({ setup }: { setup: Schemas["FactorSetup"] }) {
-  // Groups of four are easier to type. The app wants no spaces.
-  const key = setup.key.replaceAll(" ", "");
-  const copy = useCopy(key);
-  const account = decodeURIComponent(new URL(setup.address).pathname).split("/").at(-1);
-  return (
-    <div className="-ml-5 space-y-2 rounded-lg bg-muted p-3">
-      <p className="font-medium">Sem câmara? Escreve a chave na aplicação.</p>
-      <p>
-        <code aria-label="Chave" className="font-mono text-base break-words select-all">
-          {key.match(/.{1,4}/g)?.join(" ")}
-        </code>
-      </p>
-      <CopyButton copy={copy}>Copiar a chave</CopyButton>
-      <CopyState copy={copy} done="A chave está copiada. Não a guardes noutro sítio." />
-      <Facts
-        rows={[
-          ["Conta", account],
-          ["Tipo", "Baseado no tempo (TOTP)"],
-          ["Código", "6 algarismos, a cada 30 segundos"],
-        ]}
-      />
-      <p className="text-soft">Os espaços não contam.</p>
-    </div>
-  );
-}
-
-function RecoveryCodes({ codes, onKept }: { codes: readonly string[]; onKept: () => void }) {
-  const text = `${codes.join("\n")}\n`;
-  const copy = useCopy(text);
-  return (
-    <div className="space-y-4">
-      <Message tone="warn">
-        <p className="font-semibold">Guarda estes códigos de recuperação agora.</p>
-        <p>
-          Só aparecem aqui uma vez. Sem o telemóvel, cada um serve para entrar uma vez. Guarda-os
-          fora do telemóvel, por exemplo em papel.
-        </p>
-      </Message>
-      <ul
-        aria-label="Códigos de recuperação"
-        className="grid gap-x-6 gap-y-1 font-mono text-sm text-ink sm:grid-cols-2"
-      >
-        {codes.map((code) => (
-          <li key={code}>{code}</li>
-        ))}
-      </ul>
-      <div className="flex flex-wrap gap-2">
-        <CopyButton copy={copy} />
-        <Action
-          icon={ICONS.download}
-          onClick={() =>
-            download(new Blob([text], { type: "text/plain" }), "skadi-codigos-de-recuperacao.txt")
-          }
-        >
-          Guardar num ficheiro
-        </Action>
-        <Action icon={ICONS.check} look="main" onClick={onKept}>
-          Já os guardei
-        </Action>
-      </div>
-      <CopyState copy={copy} done="Os códigos estão copiados." />
-    </div>
-  );
-}
-
-type Step = "codes" | "off";
-
-function On({ left, onCodes }: { left: number; onCodes: OnCodes }) {
+function On({ view, onCodes }: { view: View; onCodes: OnCodes }) {
   const [step, setStep] = useState<Step | null>(null);
-  const cancel = <Action onClick={() => setStep(null)}>Cancelar</Action>;
+  const left = view.recovery_codes_left;
+  const end = () => setStep(null);
+  if (step !== null) {
+    const kept = (codes: readonly string[]) => {
+      end();
+      onCodes(codes);
+    };
+    return <StepForm step={step} onCodes={kept} onEnd={end} />;
+  }
   return (
     <div className="space-y-4">
       <p className="flex flex-wrap items-center gap-2 text-sm text-ink">
@@ -205,27 +92,100 @@ function On({ left, onCodes }: { left: number; onCodes: OnCodes }) {
       {left <= FEW ? (
         <Message tone="warn">Pede códigos novos antes de ficares sem nenhum.</Message>
       ) : null}
-      {step === "codes" ? <NewCodes onCodes={onCodes} cancel={cancel} /> : null}
-      {step === "off" ? <TurnOff cancel={cancel} /> : null}
-      {step === null ? (
-        <div className="flex flex-wrap gap-2">
-          <Action icon={ICONS.again} onClick={() => setStep("codes")}>
-            Códigos de recuperação novos
+      <Methods view={view} onStep={setStep} />
+      <div className="flex flex-wrap gap-2">
+        {view.app ? null : (
+          <Action icon={ICONS.factor} onClick={() => setStep("app")}>
+            Juntar a aplicação de códigos
           </Action>
-          <Action icon={ICONS.leave} look="danger" onClick={() => setStep("off")}>
-            Desligar o segundo fator
+        )}
+        {passkeysExist() ? (
+          <Action icon={ICONS.finger} onClick={() => setStep("passkey")}>
+            Juntar uma chave de acesso
           </Action>
-        </div>
-      ) : null}
+        ) : null}
+        <Action icon={ICONS.again} onClick={() => setStep("codes")}>
+          Códigos de recuperação novos
+        </Action>
+        <Action icon={ICONS.leave} look="danger" onClick={() => setStep("off")}>
+          Desligar o segundo fator
+        </Action>
+      </div>
     </div>
   );
 }
 
+/** What the account has. The last one goes away only with the whole second factor. */
+function Methods({ view, onStep }: { view: View; onStep: (step: Step) => void }) {
+  const several = view.passkeys.length + Number(view.app) > 1;
+  return (
+    <ul className="divide-y divide-line" aria-label="O que tens ligado">
+      {view.app ? (
+        <Method
+          name="Aplicação de códigos"
+          detail="Um código de seis algarismos"
+          onRemove={several ? () => onStep("no-app") : null}
+        />
+      ) : null}
+      {view.passkeys.map((row) => (
+        <Method
+          key={row.id}
+          name={row.name}
+          detail={`Chave de acesso, criada a ${formatDay(row.created_at)}${row.last_used_at ? `, usada a ${formatDay(row.last_used_at)}` : ""}`}
+          onRemove={several ? () => onStep({ passkey: row.id, name: row.name }) : null}
+        />
+      ))}
+    </ul>
+  );
+}
+
+function Method({
+  name,
+  detail,
+  onRemove,
+}: {
+  name: string;
+  detail: string;
+  onRemove: (() => void) | null;
+}) {
+  return (
+    <li className="flex flex-wrap items-center justify-between gap-2 py-2 text-sm">
+      <span className="min-w-0">
+        <span className="block font-medium break-words text-ink">{name}</span>
+        <span className="block text-soft">{detail}</span>
+      </span>
+      {onRemove ? (
+        <Action icon={ICONS.remove} look="danger" label={`Tirar ${name}`} onClick={onRemove}>
+          Tirar
+        </Action>
+      ) : null}
+    </li>
+  );
+}
+
+function StepForm({ step, onCodes, onEnd }: { step: Step; onCodes: OnCodes; onEnd: () => void }) {
+  const cancel = <Action onClick={onEnd}>Cancelar</Action>;
+  if (typeof step === "object") {
+    return <Remove step={step} onEnd={onEnd} cancel={cancel} />;
+  }
+  switch (step) {
+    case "app":
+      return <AppSetup onCodes={onCodes} cancel={cancel} />;
+    case "passkey":
+      return <PasskeySetup onCodes={onCodes} cancel={cancel} />;
+    case "codes":
+      return <NewCodes onCodes={onCodes} cancel={cancel} />;
+    default:
+      return <Remove step={step} onEnd={onEnd} cancel={cancel} />;
+  }
+}
+
 function NewCodes({ onCodes, cancel }: { onCodes: OnCodes; cancel: ReactNode }) {
   const { api } = useServices();
+  const prove = useProve();
   const renew = useAction(
-    (form: FormData) =>
-      ask(api.POST("/api/v1/auth/factor/recovery-codes", { body: proofOf(form) })),
+    async (form: FormData) =>
+      ask(api.POST("/api/v1/auth/factor/recovery-codes", { body: await prove(form) })),
     ({ codes }) => onCodes(codes),
   );
   return (
@@ -243,24 +203,59 @@ function NewCodes({ onCodes, cancel }: { onCodes: OnCodes; cancel: ReactNode }) 
   );
 }
 
-function TurnOff({ cancel }: { cancel: ReactNode }) {
+/** The texts for what goes away. */
+function removal(step: Exclude<Step, "codes" | "app" | "passkey">): {
+  text: string;
+  submit: string;
+} {
+  if (step === "off") {
+    return {
+      text: "Voltas a entrar só com a palavra-passe, e deixas de poder administrar equipas e secções.",
+      submit: "Desligar",
+    };
+  }
+  const name = step === "no-app" ? "a aplicação de códigos" : `a chave de acesso ${step.name}`;
+  return {
+    text: `Deixas de poder confirmar com ${name}. O resto fica como está.`,
+    submit: "Tirar",
+  };
+}
+
+function Remove({
+  step,
+  onEnd,
+  cancel,
+}: {
+  step: Exclude<Step, "codes" | "app" | "passkey">;
+  onEnd: () => void;
+  cancel: ReactNode;
+}) {
   const { api } = useServices();
-  const off = useAction((form: FormData) =>
-    ask(api.POST("/api/v1/auth/factor/off", { body: proofOf(form) })),
-  );
+  const prove = useProve();
+  const { text, submit } = removal(step);
+  const remove = useAction(async (form: FormData) => {
+    const body = await prove(form);
+    if (typeof step === "object") {
+      const params = { path: { passkey_id: step.passkey } };
+      return ask(api.POST("/api/v1/auth/factor/passkeys/{passkey_id}/remove", { params, body }));
+    }
+    return ask(
+      step === "off"
+        ? api.POST("/api/v1/auth/factor/off", { body })
+        : api.POST("/api/v1/auth/factor/app/remove", { body }),
+    );
+  }, onEnd);
   return (
     <Form
       icon={ICONS.leave}
-      onSubmit={off.act}
-      submit="Desligar"
-      busy={off.busy}
-      error={off.error}
+      onSubmit={remove.act}
+      submit={submit}
+      busy={remove.busy}
+      error={remove.error}
       look="danger"
       extra={cancel}
     >
-      <p className="text-sm text-soft">
-        Voltas a entrar só com a palavra-passe, e deixas de poder administrar equipas e secções.
-      </p>
+      <p className="text-sm text-soft">{text}</p>
       <Proof />
     </Form>
   );

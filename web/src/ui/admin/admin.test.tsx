@@ -68,7 +68,7 @@ const chosen: Schemas["ModelView"] = {
 
 const routes = (change: Routes = {}): Routes => ({
   "GET /auth/me": ADMIN,
-  "GET /auth/factor": { on: true, recovery_codes_left: 8 },
+  "GET /auth/factor": { on: true, recovery_codes_left: 8, app: true, passkeys: [] },
   "GET /admin/state": service,
   "GET /admin/accounts": { accounts: [ana, rui], total: 2 },
   "GET /admin/invitations": [],

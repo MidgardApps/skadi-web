@@ -1,7 +1,7 @@
-/** Which keys of users and teams this vault trusts (protocol 1.1, section 7.3, and protocol 2, section 9). */
+/** Which keys of users, teams, and sections this vault trusts (protocol 1.1, 7.3; protocol 2, 9; 2.1, 10.2). */
 
 import type { Schemas } from "../api/client.ts";
-import { fingerprint, userFingerprint } from "../crypto/envelope.ts";
+import { fingerprint, userFingerprint, type KeyOwner } from "../crypto/envelope.ts";
 import type { PublicKeys } from "../crypto/primitives.ts";
 import { withContent, type Content, type OpenVault, type Person } from "./content.ts";
 import { keysOf } from "./keys.ts";
@@ -64,47 +64,59 @@ export function trustAdmin(open: OpenVault, admin: AdminKey): Promise<OpenVault>
   return withContent(open, { people });
 }
 
-/** What this vault remembers about the key of a team. `changed` needs an answer of the person. */
-export interface TeamPrint {
+/** What this vault remembers about a key. `changed` needs an answer of the person. */
+export interface KeyPrint {
   trust: "new" | "known" | "changed";
   fingerprint: string;
 }
 
-/** Compare the keys of a team with the ones that this person accepted. */
-export async function checkTeam(
+/** Return the fingerprint that this person accepted for a team or a section. */
+export const acceptedPrint = (content: Content, owner: KeyOwner): string | undefined =>
+  owner.sectionId === null
+    ? content.trusted[owner.teamId]
+    : content.trusted_sections?.[owner.sectionId];
+
+/** Tell whether a key of protocol 1 is a step back. A section never had one. */
+const hadSecond = (content: Content, owner: KeyOwner): boolean =>
+  owner.sectionId !== null || Boolean(content.kem_teams?.includes(owner.teamId));
+
+/** Compare the keys of a team or a section with the ones that this person accepted. */
+export async function checkOwner(
   { content }: OpenVault,
-  teamId: string,
+  owner: KeyOwner,
   keys: PublicKeys,
-): Promise<TeamPrint> {
-  if (keys.kemPublicKey === null && content.kem_teams?.includes(teamId)) {
+): Promise<KeyPrint> {
+  if (keys.kemPublicKey === null && hadSecond(content, owner)) {
     throw new Error(
-      "O servidor mostra para a equipa uma chave mais fraca do que a que já aceitaste. Não a uses, e avisa quem administra a equipa.",
+      "O servidor mostra uma chave mais fraca do que a que já aceitaste. Não a uses, e avisa quem administra a equipa.",
     );
   }
-  const print = await fingerprint(teamId, keys);
-  const known = content.trusted[teamId];
+  const print = await fingerprint(owner, keys);
+  const known = acceptedPrint(content, owner);
   const trust = known === undefined ? "new" : known === print ? "known" : "changed";
   return { trust, fingerprint: print };
 }
 
-/** The part of the content that records the accepted keys of a team. */
-export async function withTeam(
+/** The part of the content that records the accepted keys of a team or a section. */
+export async function withOwner(
   content: Content,
-  teamId: string,
+  owner: KeyOwner,
   keys: PublicKeys,
-): Promise<Pick<Content, "trusted" | "kem_teams">> {
+): Promise<Partial<Content>> {
+  const { teamId, sectionId } = owner;
+  const print = await fingerprint(owner, keys);
+  if (sectionId !== null) {
+    return { trusted_sections: { ...content.trusted_sections, [sectionId]: print } };
+  }
   const teams = new Set(content.kem_teams);
   if (keys.kemPublicKey !== null) {
     teams.add(teamId);
   }
-  return {
-    trusted: { ...content.trusted, [teamId]: await fingerprint(teamId, keys) },
-    kem_teams: [...teams],
-  };
+  return { trusted: { ...content.trusted, [teamId]: print }, kem_teams: [...teams] };
 }
 
-/** An edit of the vault that records the accepted keys of a team. */
-export function rememberTeam(teamId: string, keys: PublicKeys) {
+/** An edit of the vault that records the accepted keys of a team or a section. */
+export function rememberKey(owner: KeyOwner, keys: PublicKeys) {
   return async (open: OpenVault): Promise<OpenVault> =>
-    withContent(open, await withTeam(open.content, teamId, keys));
+    withContent(open, await withOwner(open.content, owner, keys));
 }

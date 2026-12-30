@@ -143,7 +143,7 @@ function Months({ view, cards }: { view: View; cards: readonly Card[] }) {
       </h2>
       <ul className="space-y-3">
         {rows.map((card) => (
-          <SeasonRow key={card.race.id} card={card} />
+          <SeasonRow key={card.entry_id} card={card} />
         ))}
       </ul>
     </section>
@@ -172,7 +172,7 @@ function SeasonRow({ card: { race, terms, mine, going } }: { card: Card }) {
     </>
   );
   return (
-    <RaceCard race={race} going={going} badges={badges}>
+    <RaceCard race={race} section={terms.section_id} going={going} badges={badges}>
       {race.start_date >= today() ? (
         <>
           {terms.deadline ? (

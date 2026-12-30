@@ -20,7 +20,7 @@ export function ReviewCards() {
   const now = useQuery(read.season(id, year)).data ?? [];
   const before = useQuery(read.season(id, year - 1)).data ?? [];
   const due = [...before, ...now].filter((card) => card.review_due);
-  return due.map(({ race }) => <ReviewCard key={race.id} race={race} />);
+  return due.map((card) => <ReviewCard key={card.entry_id} race={card.race} />);
 }
 
 function ReviewCard({ race }: { race: Schemas["RaceCard"] }) {

@@ -1,6 +1,6 @@
 /** Vaults and team keys for tests. */
 
-import { giveTeamKey, newKeyPair } from "../crypto/envelope.ts";
+import { giveKey, newKeyPair, ofTeam, type KeyOwner } from "../crypto/envelope.ts";
 import type { CurvePair, KeyPair, PublicKeys } from "../crypto/primitives.ts";
 import type { Schemas } from "../api/client.ts";
 import type { FieldName, Profile } from "../crypto/vault.ts";
@@ -80,14 +80,15 @@ export function serverVault(open: OpenVault, backup = true): Schemas["VaultView"
   };
 }
 
-/** Create a team key with a copy for one admin. */
+/** Create the key of a team, or of a section, with a copy for one admin. */
 export async function teamKeyFor(
   admin: PublicKeys & { id: string },
   version = 1,
   pair?: KeyPair,
+  owner: KeyOwner = ofTeam(ids.team),
 ): Promise<{ pair: KeyPair; view: Schemas["KeyView"] }> {
   const made = pair ?? (await newKeyPair());
-  const own_wrap = await giveTeamKey(made, admin, ids.team, version);
+  const own_wrap = await giveKey(made, admin, owner, version);
   return {
     pair: made,
     view: {
@@ -96,6 +97,7 @@ export async function teamKeyFor(
       kem_public_key: made.kemPublicKey,
       usable: true,
       own_wrap,
+      holders: [{ user_id: admin.id, alias: "Ana" }],
       admins: [adminKey(admin.id, "Ana", admin, true)],
     },
   };

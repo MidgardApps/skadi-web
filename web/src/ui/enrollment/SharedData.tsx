@@ -4,6 +4,7 @@ import { ask, type Schemas } from "../../api/client.ts";
 import { registrationTable } from "../../enrollments.ts";
 import { tableFile } from "../../files.ts";
 import { count } from "../../labels.ts";
+import type { KeyOwner } from "../../crypto/envelope.ts";
 import type { OpenVault } from "../../vault/content.ts";
 import { openShared, type Opened } from "../../vault/openShared.ts";
 import { useAction, useServices } from "../context.tsx";
@@ -19,7 +20,7 @@ import { VaultGate } from "../vault/Gate.tsx";
 type Enrollment = Schemas["EnrollmentView"];
 
 /** Open what athletes shared. The data exists only on this page, and goes away with it. */
-export function SharedData({ rows }: { rows: readonly Enrollment[] }) {
+export function SharedData({ rows, owner }: { rows: readonly Enrollment[]; owner: KeyOwner }) {
   if (rows.length === 0) {
     return null;
   }
@@ -29,17 +30,24 @@ export function SharedData({ rows }: { rows: readonly Enrollment[] }) {
       title="Dados partilhados"
       intro={`${count(rows.length, "atleta partilhou", "atletas partilharam")} dados. Abrem-se só neste dispositivo. Abrir e exportar ficam no registo de cada atleta.`}
     >
-      <VaultGate>{(open) => <Opener rows={rows} open={open} />}</VaultGate>
+      <VaultGate>{(open) => <Opener rows={rows} owner={owner} open={open} />}</VaultGate>
     </Section>
   );
 }
 
-function Opener({ rows, open }: { rows: readonly Enrollment[]; open: OpenVault }) {
+function Opener({
+  rows,
+  owner,
+  open,
+}: {
+  rows: readonly Enrollment[];
+  owner: KeyOwner;
+  open: OpenVault;
+}) {
   const { api } = useServices();
-  const team = useTeam();
   const raceId = useRaceId();
   const [opened, setOpened] = useState<Opened | null>(null);
-  const read = useAction(() => openShared(api, open, team.id, raceId, rows), setOpened);
+  const read = useAction(() => openShared(api, open, owner, raceId, rows), setOpened);
   if (!opened) {
     return (
       <div className="space-y-3">

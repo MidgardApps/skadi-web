@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 
 import type { Schemas } from "../api/client.ts";
-import { fingerprint } from "../crypto/envelope.ts";
+import { fingerprint, ofTeam } from "../crypto/envelope.ts";
 import { newKeyPair } from "../crypto/primitives.ts";
 import { fakeApi } from "../test/fakeApi.ts";
 import { ids } from "../test/data.ts";
@@ -36,7 +36,7 @@ test("a vault without people gets the admins that have a key, not compared, and 
     [ids.ana]: person(ownKeys(open), true),
     [ids.rui]: person(rui, false),
   });
-  assert.equal(next.content.trusted[ids.team], await fingerprint(ids.team, pair));
+  assert.equal(next.content.trusted[ids.team], await fingerprint(ofTeam(ids.team), pair));
   assert.equal(next.document.revision, open.document.revision + 1);
 });
 

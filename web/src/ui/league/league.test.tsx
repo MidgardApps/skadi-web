@@ -66,6 +66,7 @@ const boards: Schemas["Board"][] = [
   { key: "later", places: [{ rank: 1, user_id: ids.ana, alias: "Ana", value: 5 }] },
 ];
 const mine: Schemas["SeasonCard"] = {
+  entry_id: ids.entry,
   race: { ...card, start_date: DAY },
   terms,
   mine: { ...enrollment, status: "confirmed" },

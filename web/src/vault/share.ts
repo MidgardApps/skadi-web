@@ -1,12 +1,12 @@
-/** Share some fields for one race: check the team key, seal, and send. */
+/** Share some fields for one race: check the key of the team or the section, seal, and send. */
 
 import { ask, type Api, type Schemas } from "../api/client.ts";
-import { sealEnvelope } from "../crypto/envelope.ts";
+import { sealEnvelope, type KeyOwner } from "../crypto/envelope.ts";
 import type { PublicKeys } from "../crypto/primitives.ts";
 import type { FieldName } from "../crypto/vault.ts";
 import type { OpenVault } from "./content.ts";
 import { keysOf } from "./keys.ts";
-import { checkTeam, type TeamPrint } from "./trust.ts";
+import { checkOwner, type KeyPrint } from "./trust.ts";
 
 const HOUR = 3_600_000;
 const ANSWER_HOURS = 72;
@@ -25,27 +25,31 @@ export function answerExpiry(hours: number, now = Date.now()): Date {
   return new Date(now + hours * HOUR - MARGIN);
 }
 
-/** A team key with the state of the athlete's trust in it. */
-export interface TeamTrust extends PublicKeys, TeamPrint {
+/** A key with the state of the athlete's trust in it. */
+export interface KeyTrust extends PublicKeys, KeyPrint {
+  owner: KeyOwner;
   version: number;
+  /** The names of everybody who can hold the key. */
+  holders: string[];
 }
 
-/** Compare the key of a team with the one the athlete accepted. */
-export async function readTeam(
+/** Compare the key of a team or a section with the one the athlete accepted. */
+export async function readKey(
   open: OpenVault,
-  teamId: string,
+  owner: KeyOwner,
   key: Schemas["KeyView"],
-): Promise<TeamTrust | null> {
+): Promise<KeyTrust | null> {
   const keys = keysOf(key);
   if (!key.usable || !keys) {
     return null;
   }
-  return { version: key.version, ...keys, ...(await checkTeam(open, teamId, keys)) };
+  const holders = key.holders.map((holder) => holder.alias);
+  const print = await checkOwner(open, owner, keys);
+  return { owner, version: key.version, holders, ...keys, ...print };
 }
 
 /** What an envelope is for. */
 export interface Target {
-  teamId: string;
   raceId: string;
   /** Empty while the race has no distances. */
   distanceId: string | null;
@@ -57,15 +61,18 @@ export interface Target {
 export async function share(
   api: Api,
   open: OpenVault,
-  team: TeamTrust,
+  key: KeyTrust,
   target: Target,
 ): Promise<void> {
+  const { teamId, sectionId } = key.owner;
   const envelope = await sealEnvelope(
-    team,
+    key,
     {
       id: crypto.randomUUID(),
-      team_id: target.teamId,
-      team_key_version: team.version,
+      team_id: teamId,
+      // The API of a team without such keys never sees the member.
+      ...(sectionId === null ? {} : { section_id: sectionId }),
+      team_key_version: key.version,
       race_id: target.raceId,
       distance_id: target.distanceId ?? target.raceId,
       athlete_id: open.document.user_id,

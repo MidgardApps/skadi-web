@@ -4,7 +4,7 @@ import { useId, useState } from "react";
 import { ask, type Schemas } from "../../api/client.ts";
 import { formatMoment } from "../../format.ts";
 import { aiProvider } from "../../labels.ts";
-import { proofOf } from "../account/Proof.tsx";
+import { useProve } from "../account/Proof.tsx";
 import { useAction, useServices } from "../context.tsx";
 import { Action, Input, numeric, Select, value } from "../parts/Form.tsx";
 import { ICONS } from "../parts/icons.ts";
@@ -117,8 +117,9 @@ function Chosen({ model, provider }: { model: Model; provider: string }) {
 
 function Forget({ onCancel }: { onCancel: () => void }) {
   const { api } = useServices();
-  const forget = useAction((form: FormData) =>
-    ask(api.POST("/api/v1/admin/model/forget", { body: proofOf(form) })),
+  const prove = useProve();
+  const forget = useAction(async (form: FormData) =>
+    ask(api.POST("/api/v1/admin/model/forget", { body: await prove(form) })),
   );
   return (
     <ProofForm
@@ -134,12 +135,13 @@ function Forget({ onCancel }: { onCancel: () => void }) {
 function Choice({ model }: { model: Model }) {
   const { api } = useServices();
   const [provider, setProvider] = useState(model.provider ?? "gemini");
-  const save = useAction((form: FormData) => {
+  const prove = useProve();
+  const save = useAction(async (form: FormData) => {
     const key = value(form, "api_key");
     return ask(
       api.PUT("/api/v1/admin/model", {
         body: {
-          ...proofOf(form),
+          ...(await prove(form)),
           provider: provider as Schemas["Provider"],
           model: value(form, "model"),
           daily_calls: numeric(form, "daily_calls") ?? 0,
