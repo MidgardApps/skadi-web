@@ -18,7 +18,7 @@ export const PASSPHRASE = "uma frase so do cofre";
 export const MARKED = {
   name: "Zulmira Marcador Quintanilha",
   birth: "1987-03-29",
-  document: "98765432ZX1",
+  document: "987654322",
   tax: "259876542",
   phone: "+351937654821",
   emergency: "Hermenegilda 918273645",
@@ -71,7 +71,7 @@ export async function signIn(page: Page, email: string): Promise<void> {
   await page.getByLabel("E-mail").fill(email);
   await page.getByLabel("Palavra-passe").fill(PASSWORD);
   await press(page, "Entrar");
-  await expect(page.getByRole("link", { name: "Conta", exact: true })).toBeVisible();
+  await expect(page.getByRole("link", { name: "Perfil", exact: true })).toBeVisible();
 }
 
 /** Create an account, confirm the address, and sign in. */
@@ -95,8 +95,8 @@ export async function signUp(page: Page, email: string, alias: string): Promise<
 export async function createVault(page: Page): Promise<void> {
   await page.goto("/cofre");
   const create = section(page, "Criar o cofre");
-  await create.getByLabel("Frase-passe nova").fill(PASSPHRASE);
-  await create.getByLabel("Repete a frase-passe").fill(PASSPHRASE);
+  await create.getByLabel("Nova palavra-passe do cofre").fill(PASSPHRASE);
+  await create.getByLabel("Repete a palavra-passe do cofre").fill(PASSPHRASE);
   await create.getByLabel(/Percebo que ninguém/).check();
   await press(create, "Criar cofre");
   await expect(section(page, "Dados de inscrição")).toBeVisible();
@@ -105,18 +105,35 @@ export async function createVault(page: Page): Promise<void> {
 /** Open the vault if a reload closed it. */
 export async function unlock(page: Page): Promise<void> {
   const locked = section(page, "Abrir o cofre");
-  await locked.getByLabel("Frase-passe do cofre").fill(PASSPHRASE);
+  await locked.getByLabel("Palavra-passe do cofre").fill(PASSPHRASE);
   await press(locked, "Abrir");
   await expect(locked).toBeHidden();
+}
+
+/** Choose a date by its parts, and the time when the value has one. */
+export async function chooseDate(
+  scope: Page | Locator,
+  label: string,
+  value: string,
+): Promise<void> {
+  const [date = "", hour] = value.split("T");
+  const [year = "", month = "", day = ""] = date.split("-");
+  await scope.getByLabel(`${label}: ano`).selectOption(year);
+  await scope.getByLabel(`${label}: mês`).selectOption(month);
+  await scope.getByLabel(`${label}: dia`).selectOption(day);
+  if (hour !== undefined) {
+    await scope.getByLabel(`${label}: hora`).fill(hour);
+  }
 }
 
 export async function fillVault(page: Page): Promise<void> {
   const data = section(page, "Dados de inscrição");
   await data.getByLabel("Nome completo").fill(MARKED.name);
-  await data.getByLabel("Data de nascimento").fill(MARKED.birth);
+  await chooseDate(data, "Data de nascimento", MARKED.birth);
   await data.getByLabel("Género").selectOption("F");
   await data.getByLabel("Nacionalidade").fill("PT");
-  await data.getByLabel("Cartão de Cidadão ou BI").fill(MARKED.document);
+  // The whole number of a card. Only its nine digits are kept.
+  await data.getByLabel("Cartão de Cidadão ou BI").fill(`${MARKED.document} ZX1`);
   await data.getByLabel("NIF").fill(MARKED.tax);
   await data.getByLabel("Telemóvel").fill(MARKED.phone);
   await data.getByLabel("Contacto de emergência").fill(MARKED.emergency);
@@ -132,8 +149,8 @@ export async function createTeam(page: Page, name: string): Promise<string> {
   await page.goto("/");
   await page.getByLabel("Nome da equipa").fill(name);
   await press(page, "Criar equipa");
-  await expect(page.getByRole("heading", { level: 1, name })).toBeVisible();
-  const home = new URL(page.url()).pathname.replace("/membros", "");
+  await expect(page.getByRole("heading", { level: 1, name: "Definições" })).toBeVisible();
+  const home = new URL(page.url()).pathname.replace("/gerir/definicoes", "");
   const key = section(page, "Chave da equipa");
   await unlock(page);
   await press(key, "Criar chave da equipa");
@@ -142,11 +159,11 @@ export async function createTeam(page: Page, name: string): Promise<string> {
 }
 
 export async function invite(page: Page, home: string, email: string): Promise<void> {
-  await page.goto(`${home}/membros`);
-  const invitations = section(page, "Convites");
-  await invitations.getByLabel("E-mail").fill(email);
-  await press(invitations, "Convidar");
-  await expect(invitations.getByText("O convite já vai a caminho.")).toBeVisible();
+  await page.goto(`${home}/gerir/convites`);
+  const box = section(page, "Convidar para a equipa");
+  await box.getByLabel("E-mail").fill(email);
+  await press(box, "Convidar");
+  await expect(box.getByText("O convite já vai a caminho.")).toBeVisible();
 }
 
 /** Create an account with an invitation, and sign in. */
@@ -169,14 +186,20 @@ export async function unfold(page: Page, title: string): Promise<void> {
   }
 }
 
-/** Find a race in the list and add it to the season. Return the address of its page. */
-export async function choose(page: Page, home: string, race: string): Promise<string> {
-  await page.goto(`${home}/descobrir`);
+/** Find a race in the list and add it to the season, or put it to the vote. Return the address of its page. */
+export async function choose(
+  page: Page,
+  home: string,
+  race: string,
+  stage: "selected" | "candidate" = "selected",
+): Promise<string> {
+  await page.goto(`${home}/gerir/provas`);
   await unfold(page, "Filtros");
   await page.getByLabel("Procurar").fill(race);
   await page.getByRole("link", { name: race }).click();
   await expect(page.getByRole("heading", { level: 1, name: race })).toBeVisible();
   const terms = section(page, "Decisão da equipa");
+  await terms.getByLabel("Estado").selectOption(stage);
   await press(terms, "Juntar à época");
   await expect(terms.getByRole("button", { name: "Tirar da época" })).toBeVisible();
   return new URL(page.url()).pathname;

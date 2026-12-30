@@ -506,12 +506,14 @@ export interface paths {
         /**
          * List Invitations
          * @description List the invitations that nobody has accepted, also the expired ones of the last 30 days.
+         *
+         *     An admin of a section sees those into it.
          */
         get: operations["list_invitations_api_v1_teams__team_id__invitations_get"];
         put?: never;
         /**
          * Create Invitation
-         * @description Invite somebody by mail.
+         * @description Invite somebody by mail, into the team or into one of its sections.
          */
         post: operations["create_invitation_api_v1_teams__team_id__invitations_post"];
         delete?: never;
@@ -655,7 +657,7 @@ export interface paths {
         put?: never;
         /**
          * Add Section
-         * @description Add a section.
+         * @description Add a section. It starts with the criteria of the team.
          */
         post: operations["add_section_api_v1_teams__team_id__sections_post"];
         delete?: never;
@@ -1266,7 +1268,9 @@ export interface paths {
         get?: never;
         /**
          * Vote
-         * @description Vote, change the vote, or take it back.
+         * @description Vote on a candidate, change the vote, or take it back.
+         *
+         *     The candidates of a section are for its members, and the others for the whole team.
          */
         put: operations["vote_api_v1_teams__team_id__races__race_id__vote_put"];
         post?: never;
@@ -1306,7 +1310,7 @@ export interface paths {
         get?: never;
         /**
          * Rate
-         * @description Rate a race that is over.
+         * @description Rate a race that is over, and say whether you would come back. Only for who took part.
          */
         put: operations["rate_api_v1_teams__team_id__races__race_id__ratings_me_put"];
         post?: never;
@@ -1315,6 +1319,26 @@ export interface paths {
          * @description Delete the own rating.
          */
         delete: operations["unrate_api_v1_teams__team_id__races__race_id__ratings_me_delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/teams/{team_id}/reviews": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Reviews
+         * @description List the chosen races of a year that are over, the most wanted first.
+         */
+        get: operations["reviews_api_v1_teams__team_id__reviews_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
         options?: never;
         head?: never;
         patch?: never;
@@ -1485,12 +1509,12 @@ export interface paths {
         };
         /**
          * Get Scoring
-         * @description Return how the team ranks races.
+         * @description Return how the team ranks races. A new section starts with this.
          */
         get: operations["get_scoring_api_v1_teams__team_id__scoring_get"];
         /**
          * Put Scoring
-         * @description Change how the team ranks races.
+         * @description Change how the team ranks races. The sections keep their own settings.
          */
         put: operations["put_scoring_api_v1_teams__team_id__scoring_put"];
         post?: never;
@@ -1534,6 +1558,72 @@ export interface paths {
          * @description Score the next 500 races with settings that are not saved, a page at a time.
          */
         post: operations["preview_api_v1_teams__team_id__ranking_preview_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/teams/{team_id}/sections/{section_id}/scoring": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Section Scoring
+         * @description Return how a section ranks races.
+         */
+        get: operations["get_section_scoring_api_v1_teams__team_id__sections__section_id__scoring_get"];
+        /**
+         * Put Section Scoring
+         * @description Change how a section ranks races.
+         */
+        put: operations["put_section_scoring_api_v1_teams__team_id__sections__section_id__scoring_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/teams/{team_id}/sections/{section_id}/ranking": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Section Ranking
+         * @description Return the races from today on, or of a period, as a section ranks them.
+         *
+         *     Only the votes of its members count, and the races chosen for other sections do not clash.
+         */
+        get: operations["section_ranking_api_v1_teams__team_id__sections__section_id__ranking_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/teams/{team_id}/sections/{section_id}/ranking/preview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Section Preview
+         * @description Score the next 500 races for a section with settings that are not saved.
+         */
+        post: operations["section_preview_api_v1_teams__team_id__sections__section_id__ranking_preview_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -3305,6 +3395,10 @@ export interface components {
             email: string;
             /** @default athlete */
             role?: components["schemas"]["Role"];
+            /** Section Id */
+            section_id?: string | null;
+            /** @default athlete */
+            section_role?: components["schemas"]["Role"];
         };
         /**
          * InvitationPreview
@@ -3317,6 +3411,10 @@ export interface components {
             email: string;
             /** Role */
             role: string;
+            /** Section */
+            section: string | null;
+            /** Section Role */
+            section_role: string | null;
         };
         /**
          * InvitationToken
@@ -3340,6 +3438,10 @@ export interface components {
             email: string;
             /** Role */
             role: string;
+            /** Section Id */
+            section_id: string | null;
+            /** Section Role */
+            section_role: string | null;
             /**
              * Expires At
              * Format: date-time
@@ -4141,6 +4243,10 @@ export interface components {
             climb_m: number;
             /** Seconds */
             seconds: number;
+            /** Moving Seconds */
+            moving_seconds?: number | null;
+            /** Descent M */
+            descent_m?: number | null;
             /** Best 1K */
             best_1k?: number | null;
             /** Best 5K */
@@ -4236,6 +4342,8 @@ export interface components {
         RatingBody: {
             /** Overall */
             overall: number;
+            /** Again */
+            again?: number | null;
             /** Course */
             course?: number | null;
             /** Aid Stations */
@@ -4257,6 +4365,8 @@ export interface components {
         RatingView: {
             /** Overall */
             overall: number;
+            /** Again */
+            again?: number | null;
             /** Course */
             course?: number | null;
             /** Aid Stations */
@@ -4473,6 +4583,36 @@ export interface components {
             /** Confirmed */
             confirmed: boolean;
         };
+        /**
+         * Review
+         * @description What the team thinks of a race that is over. No name is in it.
+         */
+        Review: {
+            /**
+             * Race Id
+             * Format: uuid
+             */
+            race_id: string;
+            /** Name */
+            name: string;
+            /**
+             * Start Date
+             * Format: date
+             */
+            start_date: string;
+            /** Section Id */
+            section_id: string | null;
+            /** Runners */
+            runners: number;
+            /** Yes */
+            yes: number;
+            /** Maybe */
+            maybe: number;
+            /** No */
+            no: number;
+            /** Average */
+            average: number | null;
+        };
         /** @enum {string} */
         Role: "admin" | "athlete";
         /**
@@ -4514,6 +4654,10 @@ export interface components {
             climb_m: number;
             /** Seconds */
             seconds: number;
+            /** Moving Seconds */
+            moving_seconds: number | null;
+            /** Descent M */
+            descent_m: number | null;
             /** Hidden Reason */
             hidden_reason: string | null;
         };
@@ -4631,6 +4775,8 @@ export interface components {
             /** Going */
             going: number;
             mine: components["schemas"]["EnrollmentView"] | null;
+            /** Review Due */
+            review_due: boolean;
         };
         /**
          * SeasonRace
@@ -5004,6 +5150,10 @@ export interface components {
             climb_m: number;
             /** Seconds */
             seconds: number;
+            /** Moving Seconds */
+            moving_seconds?: number | null;
+            /** Descent M */
+            descent_m?: number | null;
             /** Best 1K */
             best_1k?: number | null;
             /** Best 5K */
@@ -7794,6 +7944,39 @@ export interface operations {
             };
         };
     };
+    reviews_api_v1_teams__team_id__reviews_get: {
+        parameters: {
+            query: {
+                year: number;
+            };
+            header?: never;
+            path: {
+                team_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Review"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     trips_api_v1_teams__team_id__season__race_id__trips_get: {
         parameters: {
             query?: never;
@@ -8248,6 +8431,154 @@ export interface operations {
             };
             header?: never;
             path: {
+                team_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Scoring"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Ranking"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_section_scoring_api_v1_teams__team_id__sections__section_id__scoring_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                section_id: string;
+                team_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Scoring"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    put_section_scoring_api_v1_teams__team_id__sections__section_id__scoring_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                section_id: string;
+                team_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Scoring"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Scoring"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    section_ranking_api_v1_teams__team_id__sections__section_id__ranking_get: {
+        parameters: {
+            query?: {
+                first?: string | null;
+                last?: string | null;
+                /** @description Items on the page. */
+                limit?: number;
+                /** @description Where the page starts, from the page before. */
+                cursor?: string | null;
+            };
+            header?: never;
+            path: {
+                section_id: string;
+                team_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Ranking"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    section_preview_api_v1_teams__team_id__sections__section_id__ranking_preview_post: {
+        parameters: {
+            query?: {
+                /** @description Items on the page. */
+                limit?: number;
+                /** @description Where the page starts, from the page before. */
+                cursor?: string | null;
+            };
+            header?: never;
+            path: {
+                section_id: string;
                 team_id: string;
             };
             cookie?: never;

@@ -15,6 +15,7 @@ import { count, ROAD_DISTANCES } from "../../labels.ts";
 import { useServices } from "../context.tsx";
 import { Bars } from "../parts/Bars.tsx";
 import { Select } from "../parts/Form.tsx";
+import { ICONS } from "../parts/icons.ts";
 import { Page, Section } from "../parts/Page.tsx";
 import { Empty, Loaded } from "../parts/States.tsx";
 import { buttonClass, choiceClass, PANEL } from "../parts/styles.ts";
@@ -71,7 +72,7 @@ export function StatisticsPage() {
               <Years years={years} />
             </>
           ) : (
-            <Empty title="Ainda não há números">
+            <Empty icon={ICONS.statistics} title="Ainda não há números">
               <p>Depois de uma prova, escreve o teu resultado na página dela.</p>
             </Empty>
           )
@@ -121,7 +122,7 @@ function Leaders({ athletes }: { athletes: readonly Athlete[] }) {
     text: chosen.show(chosen.read(row)),
   }));
   return (
-    <Section title="Por atleta">
+    <Section icon={ICONS.team} title="Por atleta">
       <div role="group" aria-label="O que comparar" className="flex flex-wrap gap-2">
         {MEASURES.map((item) => (
           <button
@@ -156,7 +157,11 @@ function Bests({ bests }: { bests: readonly Best[] }) {
   }
   const groups = new Map(groupBy(bests, (best) => best.distance));
   return (
-    <Section title="Melhores marcas em estrada" intro="Desde sempre, nas distâncias oficiais.">
+    <Section
+      icon={ICONS.medal}
+      title="Melhores marcas em estrada"
+      intro="Desde sempre, nas distâncias oficiais."
+    >
       <div className="grid gap-5 sm:grid-cols-2">
         {Object.entries(ROAD_DISTANCES).map(([code, name]) => {
           const rows = groups.get(code) ?? [];
@@ -200,7 +205,7 @@ function Years({ years }: { years: readonly Year[] }) {
     { caption: "Gasto da equipa", read: (row: Year) => row.team_cents, show: formatCents },
   ].filter((chart) => years.some((row) => chart.read(row) !== null));
   return years.length > 0 ? (
-    <Section title="Ano a ano">
+    <Section icon={ICONS.statistics} title="Ano a ano">
       <div className="grid gap-6 md:grid-cols-3">
         {charts.map(({ caption, read, show }) => (
           <Bars

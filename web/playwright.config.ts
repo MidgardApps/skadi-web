@@ -19,10 +19,10 @@ export default defineConfig({
   },
   projects: [
     { name: "desktop", use: { ...devices["Desktop Chrome"], ...visitor("203.0.113.1") } },
-    // The test of the pages sets its own widths.
+    // The tests of the pages set their own widths.
     {
       name: "mobile",
-      testIgnore: /pages\.spec\.ts/,
+      testIgnore: /pages.*\.spec\.ts/,
       use: { ...devices["Pixel 7"], ...visitor("203.0.113.2") },
     },
   ],

@@ -8,7 +8,9 @@ import { courseOf } from "../../league/course.ts";
 import { measure, type Measures } from "../../league/measure.ts";
 import { readActivity } from "../../league/read.ts";
 import { useAction, useServices } from "../context.tsx";
-import { Action, Form, Input, Select, value } from "../parts/Form.tsx";
+import { FilePicker } from "../parts/FilePicker.tsx";
+import { Action, Form, Select, value } from "../parts/Form.tsx";
+import { ICONS } from "../parts/icons.ts";
 import { Facts, Section } from "../parts/Page.tsx";
 import { Loaded, Message } from "../parts/States.tsx";
 import { useTeam } from "../session.tsx";
@@ -44,8 +46,8 @@ export function BringRun() {
     if (!file) {
       throw new Error("Escolhe um ficheiro.");
     }
-    const { points } = await readActivity(file);
-    setFound({ numbers: measure(points), course: courseOf(points) });
+    const { points, totals } = await readActivity(file);
+    setFound({ numbers: measure(points, totals), course: courseOf(points) });
     setDone(false);
   });
   const close = (sent: boolean) => {
@@ -56,6 +58,7 @@ export function BringRun() {
   return (
     <Section
       title="Juntar uma corrida"
+      icon={ICONS.add}
       intro="O ficheiro é lido neste dispositivo e não sai daqui. Antes de enviar, vês o que vai."
     >
       {done ? <Message tone="good">A corrida está na liga.</Message> : null}
@@ -65,16 +68,16 @@ export function BringRun() {
         <Form
           onSubmit={() => open.act()}
           submit={open.busy ? "A ler…" : "Ler ficheiro"}
+          icon={ICONS.runs}
           busy={open.busy}
           error={open.error}
         >
-          <Input
+          <FilePicker
             label="Ficheiro da corrida"
-            name="file"
-            type="file"
             accept=".gpx,.fit,.tcx,.gz"
             help="GPX, FIT ou TCX. Exporta-o do Strava, do Suunto, do Garmin Connect ou de outra aplicação."
-            onChange={(event) => setFile(event.target.files?.[0] ?? null)}
+            file={file}
+            onFile={setFile}
           />
         </Form>
       )}
@@ -105,21 +108,49 @@ function ran({ race, mine }: Card, day: string): boolean {
 }
 
 /** The numbers of a run, as the member reads them before sending. */
-function Numbers({ numbers, race }: { numbers: Measures; race: boolean }) {
-  const { day, distance_m, climb_m, moving, elapsed, bests } = numbers;
-  const seconds = race ? elapsed : moving;
+function Numbers({ numbers }: { numbers: Measures }) {
+  const { day, distance_m, climb_m, descent_m, moving, elapsed, bests, splits } = numbers;
+  const pace = (seconds: number) => formatPace(seconds / (distance_m / 1000));
   return (
-    <Facts
-      rows={[
-        ["Dia", formatDay(day)],
-        ["Distância", formatKm(distance_m / 1000)],
-        ["Subida", formatMetres(climb_m)],
-        [race ? "Tempo total" : "Tempo em movimento", formatTime(seconds)],
-        ["Ritmo", formatPace(seconds / (distance_m / 1000))],
-        ...BESTS.map(([key, label]) => [label, best(bests[key])] as const),
-      ]}
-    />
+    <>
+      <Facts
+        rows={[
+          ["Dia", formatDay(day)],
+          ["Distância", formatKm(distance_m / 1000)],
+          ["Tempo total", `${formatTime(elapsed)}, ${pace(elapsed)}`],
+          ["Tempo em movimento", `${formatTime(moving)}, ${pace(moving)}`],
+          ["Subida", formatMetres(climb_m)],
+          ["Descida", formatMetres(descent_m)],
+          ...BESTS.map(([key, label]) => [label, best(bests[key])] as const),
+        ]}
+      />
+      <Splits seconds={splits} />
+    </>
   );
+}
+
+/** The time of each kilometre. A shorter bar is a faster one. */
+function Splits({ seconds }: { seconds: readonly number[] }) {
+  const slowest = Math.max(...seconds, 1);
+  return seconds.length > 0 ? (
+    <details className="rounded-lg border border-line p-3 text-sm">
+      <summary className="font-medium text-ink">Tempo de cada quilómetro</summary>
+      <ol className="space-y-1 pt-3">
+        {seconds.map((split, index) => (
+          <li key={index} className="flex items-center gap-3 text-ink tabular-nums">
+            <span className="w-10 shrink-0 text-soft">{index + 1} km</span>
+            <span aria-hidden="true" className="h-2 flex-1 overflow-hidden rounded-full bg-strong">
+              <span
+                className="block h-full rounded-full bg-accent"
+                style={{ width: `${(split / slowest) * 100}%` }}
+              />
+            </span>
+            <span className="w-20 shrink-0 text-right">{formatPace(split)}</span>
+          </li>
+        ))}
+      </ol>
+    </details>
+  ) : null;
 }
 
 /** Return the time over a distance, or nothing for a run that is shorter. */
@@ -146,18 +177,20 @@ function ReviewForm({
     <Form
       onSubmit={send.act}
       submit="Enviar para a liga"
+      icon={ICONS.send}
       busy={send.busy}
       error={send.error}
       extra={
-        <Action look="link" onClick={() => onClose(false)}>
+        <Action icon={ICONS.upload} look="link" onClick={() => onClose(false)}>
           Escolher outro ficheiro
         </Action>
       }
     >
-      <Numbers numbers={numbers} race={!training} />
+      <Numbers numbers={numbers} />
       <div className="grid gap-4 sm:grid-cols-2">
         <Select
           label="O que foi"
+          icon={ICONS.medal}
           value={race}
           onChange={(event) => setRace(event.target.value)}
           options={[
@@ -168,16 +201,17 @@ function ReviewForm({
         {training ? (
           <Select
             label="Piso"
+            icon={ICONS.type}
             name="surface"
             defaultValue={hilly ? "trail" : "road"}
             options={Object.entries(SECTIONS)}
           />
         ) : null}
       </div>
-      <p className="max-w-prose text-sm text-soft">
+      <p className="text-sm text-soft">
         {training
-          ? "Enviamos só estes números e o piso. O mapa e a hora ficam neste dispositivo."
-          : "Enviamos estes números e o mapa do percurso, que a equipa pode ver."}
+          ? "Enviamos os números de cima e o piso. O tempo de cada quilómetro, o mapa e a hora ficam neste dispositivo."
+          : "Enviamos os números de cima e o mapa do percurso, que a equipa pode ver. O tempo de cada quilómetro fica neste dispositivo."}
       </p>
     </Form>
   );
@@ -185,27 +219,35 @@ function ReviewForm({
 
 /** Send a training without its course, or the run of a race with it. */
 function useSend(
-  { day, distance_m, climb_m, moving, elapsed, bests }: Measures,
+  { day, distance_m, climb_m, descent_m, moving, elapsed, bests }: Measures,
   track: Found["course"],
   race: string,
   onDone: () => void,
 ) {
   const { api } = useServices();
   const team_id = useTeam().id;
-  const body = { day, distance_m, climb_m, ...bests };
+  const body = {
+    day,
+    distance_m,
+    climb_m,
+    descent_m,
+    seconds: elapsed,
+    moving_seconds: moving,
+    ...bests,
+  };
   return useAction(
     (form: FormData) =>
       race === TRAINING
         ? ask(
             api.POST("/api/v1/teams/{team_id}/league/runs", {
               params: { path: { team_id } },
-              body: { ...body, seconds: moving, surface: value(form, "surface") as Surface },
+              body: { ...body, surface: value(form, "surface") as Surface },
             }),
           )
         : ask(
             api.PUT("/api/v1/teams/{team_id}/league/races/{race_id}/me", {
               params: { path: { team_id, race_id: race } },
-              body: { ...body, seconds: elapsed, track },
+              body: { ...body, track },
             }),
           ),
     onDone,

@@ -4,6 +4,7 @@ import { formatCents, formatDay, formatMoment } from "../../format.ts";
 import { enrollmentStatus, options, PAYMENTS, statusTone } from "../../labels.ts";
 import { useAction, useServices } from "../context.tsx";
 import { Form, Input, numeric, Select, value } from "../parts/Form.tsx";
+import { ICONS } from "../parts/icons.ts";
 import { Badge } from "../parts/Page.tsx";
 import { useTeam } from "../session.tsx";
 
@@ -130,7 +131,14 @@ function ChangeForm({ row }: { row: Enrollment }) {
     ),
   );
   return (
-    <Form onSubmit={save.act} submit="Guardar" look="quiet" busy={save.busy} error={save.error}>
+    <Form
+      icon={ICONS.save}
+      onSubmit={save.act}
+      submit="Guardar"
+      look="quiet"
+      busy={save.busy}
+      error={save.error}
+    >
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         <Select
           label="Estado"

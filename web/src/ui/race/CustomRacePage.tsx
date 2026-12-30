@@ -3,10 +3,13 @@ import { useState } from "react";
 import { useNavigate } from "react-router";
 
 import { ask, type Schemas } from "../../api/client.ts";
-import { fromLocalInput, toLocalInput } from "../../format.ts";
+import { raceYears } from "../../dateParts.ts";
+import { fromLocalInput, toLocalInput, today } from "../../format.ts";
 import { DISTRICTS, options, RACE_TYPES } from "../../labels.ts";
 import { useAction, useServices } from "../context.tsx";
+import { DateField } from "../parts/DateField.tsx";
 import { Action, Form, Input, numeric, Select, value } from "../parts/Form.tsx";
+import { ICONS } from "../parts/icons.ts";
 import { Page, Section } from "../parts/Page.tsx";
 import { Failure, Loaded } from "../parts/States.tsx";
 import { useTeam } from "../session.tsx";
@@ -14,6 +17,8 @@ import { useRaceId } from "./RacePage.tsx";
 
 type Facts = Schemas["RaceView"]["facts"];
 type Body = Schemas["CustomRace"];
+
+const YEARS = raceYears(Number(today().slice(0, 4)));
 
 const LINKS = [
   ["registration_url", "Inscrições"],
@@ -88,7 +93,7 @@ export function NewRacePage() {
   return (
     <Page
       title="Acrescentar prova"
-      back={{ to: `/equipas/${id}/descobrir`, label: "Descobrir provas" }}
+      back={{ to: `/equipas/${id}/gerir/provas`, label: "Provas" }}
       intro="Só a tua equipa a vê."
     >
       <RaceForm facts={null} raceId={null} />
@@ -118,6 +123,7 @@ export function EditRacePage() {
       <Failure text={remove.error} />
       <Action
         look="danger"
+        icon={ICONS.remove}
         busy={remove.busy}
         confirm="Apagar esta prova?"
         onClick={() => remove.act()}
@@ -147,11 +153,17 @@ function RaceForm({ facts, raceId }: { facts: Facts | null; raceId: string | nul
     (race) => void navigate(`/equipas/${id}/provas/${race.id}`),
   );
   return (
-    <Form onSubmit={save.act} submit="Guardar prova" busy={save.busy} error={save.error}>
+    <Form
+      onSubmit={save.act}
+      submit="Guardar prova"
+      icon={ICONS.save}
+      busy={save.busy}
+      error={save.error}
+    >
       <Basics facts={facts} />
       <DistanceRows facts={facts} />
       <PhaseRows facts={facts} />
-      <Section title="Ligações">
+      <Section title="Ligações" icon={ICONS.shares}>
         <div className="grid gap-4 sm:grid-cols-2">
           {LINKS.map(([key, label]) => (
             <Input
@@ -173,7 +185,7 @@ const NEW: Partial<Facts> = { event_type: "trail", district: "Lisboa", status: "
 function Basics({ facts }: { facts: Facts | null }) {
   const known = facts ?? NEW;
   return (
-    <Section title="A prova">
+    <Section title="A prova" icon={ICONS.races}>
       <div className="grid gap-4 sm:grid-cols-2">
         <Input label="Nome" name="name" required maxLength={80} defaultValue={known.name} />
         <Select
@@ -182,10 +194,10 @@ function Basics({ facts }: { facts: Facts | null }) {
           defaultValue={known.event_type}
           options={options(RACE_TYPES)}
         />
-        <Input
+        <DateField
           label="Data"
           name="start_date"
-          type="date"
+          years={YEARS}
           required
           defaultValue={known.start_date}
         />
@@ -245,7 +257,15 @@ function DistanceRows({ facts }: { facts: Facts | null }) {
   const known = facts?.distances ?? [];
   const { numbers, add, remove } = useRows(Math.max(known.length, 1));
   return (
-    <Section title="Distâncias" actions={<Action onClick={add}>Acrescentar distância</Action>}>
+    <Section
+      title="Distâncias"
+      icon={ICONS.distance}
+      actions={
+        <Action icon={ICONS.add} onClick={add}>
+          Acrescentar distância
+        </Action>
+      }
+    >
       {numbers.map((number) => (
         <div
           key={number}
@@ -277,6 +297,7 @@ function DistanceRows({ facts }: { facts: Facts | null }) {
             defaultValue={known[number]?.elevation_gain_m ?? ""}
           />
           <Action
+            icon={ICONS.remove}
             busy={numbers.length === 1}
             label={`Tirar a distância ${number + 1}`}
             onClick={() => remove(number)}
@@ -295,9 +316,17 @@ function PhaseRows({ facts }: { facts: Facts | null }) {
   const known = facts?.enrollment_windows ?? [];
   const { numbers, add, remove } = useRows(known.length);
   return (
-    <Section title="Preços" actions={<Action onClick={add}>Acrescentar fase</Action>}>
+    <Section
+      title="Preços"
+      icon={ICONS.refund}
+      actions={
+        <Action icon={ICONS.add} onClick={add}>
+          Acrescentar fase
+        </Action>
+      }
+    >
       {numbers.map((number) => (
-        <div key={number} className="grid grid-cols-2 items-end gap-3 sm:grid-cols-3">
+        <div key={number} className="grid items-end gap-4 border-t border-line pt-4 sm:grid-cols-2">
           <Input
             label="Nome da fase"
             name={`phase-${number}-name`}
@@ -305,30 +334,40 @@ function PhaseRows({ facts }: { facts: Facts | null }) {
             maxLength={80}
             defaultValue={known[number]?.phase_name}
           />
-          <Input
+          <div className="flex items-end gap-3">
+            <div className="flex-1">
+              <Input
+                label="Preço (€)"
+                name={`phase-${number}-price`}
+                inputMode="decimal"
+                required
+                defaultValue={known[number]?.price_eur}
+              />
+            </div>
+            <Action
+              icon={ICONS.remove}
+              label={`Tirar a fase ${number + 1}`}
+              onClick={() => remove(number)}
+            >
+              Tirar
+            </Action>
+          </div>
+          <DateField
             label="Abre"
             name={`phase-${number}-opens`}
-            type="datetime-local"
+            years={YEARS}
+            withTime
             required
             defaultValue={local(known[number]?.opens_at)}
           />
-          <Input
+          <DateField
             label="Fecha"
             name={`phase-${number}-closes`}
-            type="datetime-local"
+            years={YEARS}
+            withTime
             required
             defaultValue={local(known[number]?.closes_at)}
           />
-          <Input
-            label="Preço (€)"
-            name={`phase-${number}-price`}
-            inputMode="decimal"
-            required
-            defaultValue={known[number]?.price_eur}
-          />
-          <Action label={`Tirar a fase ${number + 1}`} onClick={() => remove(number)}>
-            Tirar
-          </Action>
         </div>
       ))}
     </Section>

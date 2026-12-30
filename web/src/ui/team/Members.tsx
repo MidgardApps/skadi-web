@@ -6,6 +6,7 @@ import { ROLES } from "../../labels.ts";
 import { useAction, useServices } from "../context.tsx";
 import { Proof, proofOf, useFactorOn } from "../account/Proof.tsx";
 import { Action, Form } from "../parts/Form.tsx";
+import { ICONS } from "../parts/icons.ts";
 import { Badge, Section } from "../parts/Page.tsx";
 import { Failure, Loaded } from "../parts/States.tsx";
 import { useMe, useTeam } from "../session.tsx";
@@ -14,13 +15,21 @@ import { Face } from "./Face.tsx";
 type Member = Schemas["MemberView"];
 
 /** The people of the team, with the names and photos that they chose to show. */
-export function Members({ owner }: { owner: boolean }) {
+export function Members({
+  owner,
+  decides = false,
+}: {
+  /** Whether this account owns the team. */
+  owner: boolean;
+  /** Whether to offer what an admin of the team decides about others. */
+  decides?: boolean;
+}) {
   const { read } = useServices();
   const team = useTeam();
   const query = useQuery(read.members(team.id));
   const shown = useQuery(read.profiles(team.id)).data ?? [];
   return (
-    <Section title="Pessoas">
+    <Section title="Pessoas" icon={ICONS.team}>
       <Loaded query={query}>
         {(members) => (
           <ul className="divide-y divide-line">
@@ -30,6 +39,7 @@ export function Members({ owner }: { owner: boolean }) {
                 member={member}
                 profile={shown.find((row) => row.user_id === member.user_id)}
                 owner={owner}
+                decides={decides}
               />
             ))}
           </ul>
@@ -43,26 +53,28 @@ function Row({
   member,
   profile,
   owner,
+  decides,
 }: {
   member: Member;
   profile?: Schemas["ProfileView"];
   owner: boolean;
+  decides: boolean;
 }) {
-  const team = useTeam();
+  const team = useTeam().id;
   const other = useMe().id !== member.user_id;
   // Only the owner decides about another admin.
-  const decides = team.admin && other && (owner || member.role !== "admin");
+  const changes = decides && other && (owner || member.role !== "admin");
   return (
     <li className="flex flex-wrap items-center justify-between gap-2 py-3 text-sm">
       <div className="flex min-w-0 items-center gap-3">
-        <Face alias={member.alias} profile={profile} />
+        <Face team={team} alias={member.alias} profile={profile} />
         <div className="min-w-0">
           <Title member={member} />
           {profile ? <p className="break-words text-ink">{profile.name}</p> : null}
           {member.email ? <p className="break-all text-soft">{member.email}</p> : null}
         </div>
       </div>
-      {decides ? <MemberActions member={member} /> : null}
+      {changes ? <MemberActions member={member} /> : null}
     </li>
   );
 }
@@ -106,6 +118,7 @@ function MemberActions({ member }: { member: Member }) {
     <div className="flex flex-wrap gap-2">
       {member.role === "admin" ? <PassOn member={member} /> : null}
       <Action
+        icon={ICONS.people}
         busy={change.busy}
         confirm={confirm}
         onClick={() => change.act()}
@@ -115,6 +128,7 @@ function MemberActions({ member }: { member: Member }) {
       </Action>
       <Action
         look="danger"
+        icon={ICONS.remove}
         busy={remove.busy}
         confirm={`Remover ${member.alias} da equipa?`}
         onClick={() => remove.act()}
@@ -163,6 +177,7 @@ function PassOn({ member }: { member: Member }) {
   return (
     <>
       <Action
+        icon={ICONS.send}
         busy={pass.busy}
         confirm={guarded ? undefined : `${label}? ${warning}`}
         onClick={() => (guarded ? setAsking(true) : pass.act({}))}

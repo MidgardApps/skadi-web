@@ -36,6 +36,8 @@ const training: Schemas["RunView"] = {
   distance_m: 10_000,
   climb_m: 500,
   seconds: 4000,
+  moving_seconds: 3900,
+  descent_m: 480,
   race_id: null,
   race_name: null,
   hidden_reason: null,
@@ -68,6 +70,7 @@ const mine: Schemas["SeasonCard"] = {
   terms,
   mine: { ...enrollment, status: "confirmed" },
   going: 1,
+  review_due: false,
 };
 const routes = {
   [`GET ${L}`]: league(true),
@@ -83,18 +86,29 @@ test("the boards show the first places, by kind, time, and section", async () =>
     [`GET ${L}/boards`]: boards,
   });
   const box = section("Classificações");
-  for (const text of [
-    "120,5 km",
-    /^2\s?500 m$/,
-    "0:45:00",
-    "5:30 /km",
-    "1 corrida",
-    "3 semanas",
-    "70 m/km",
-  ]) {
-    assert.ok(within(box).getByText(text), String(text));
+  const places = () => within(box).getAllByRole("listitem");
+  for (const [key, text] of [
+    ["distance", "120,5 km"],
+    ["climb", /^2\s?500 m$/],
+    ["fastest_10k", "0:45:00"],
+    ["trail_short", "5:30 /km"],
+    ["runs", "1 corrida"],
+    ["weeks", "3 semanas"],
+    ["steepest", "70 m/km"],
+    ["later", "5"],
+  ] as const) {
+    fill({ Classificação: key }, box);
+    const list = [...box.querySelectorAll("ol")];
+    assert.equal(list.length, 1, "one board at a time");
+    assert.ok(within(list[0]!).getByText(text), key);
   }
   assert.ok(within(box).getByRole("heading", { name: "later" }));
+  // The own best places are first, and each of them opens its board.
+  const own = within(box).getByRole("list", { name: "Os teus melhores lugares" });
+  assert.equal(within(own).getAllByRole("button").length, 4);
+  await press(/^Rei ou rainha da montanha/, own);
+  assert.match(app.place(), /quadro=climb/);
+  assert.ok(places().some((item) => item.textContent?.includes("Ana (tu)")));
   const year = today().slice(0, 4);
   await press("Provas");
   fill({ Período: year, Secção: ids.long });
@@ -143,7 +157,7 @@ test("a training sends its numbers, and no course, hour, or heart rate", async (
   await press("Ler ficheiro");
   await see("Melhores 5 km:");
   fill({ "O que foi": "" });
-  await see(/O mapa e a hora ficam neste dispositivo/);
+  await see(/o mapa e a hora ficam neste dispositivo/);
   await press("Enviar para a liga");
   await see("A corrida está na liga.");
   const [body] = app.sent(`POST ${L}/runs`) as [Schemas["TrainingBody"]];
@@ -152,7 +166,9 @@ test("a training sends its numbers, and no course, hour, or heart rate", async (
     "best_5k",
     "climb_m",
     "day",
+    "descent_m",
     "distance_m",
+    "moving_seconds",
     "seconds",
     "surface",
   ]);

@@ -1,24 +1,13 @@
 /** The top bar, and the bar of the team. */
 
 import { useQuery } from "@tanstack/react-query";
-import {
-  Bell,
-  CalendarDays,
-  ChartNoAxesColumn,
-  CircleUser,
-  Compass,
-  Lock,
-  LockOpen,
-  MountainSnow,
-  Trophy,
-  Users,
-  type LucideIcon,
-} from "lucide-react";
+import { Bell, CircleUser, Lock, LockOpen, MountainSnow } from "lucide-react";
 import { Link, NavLink, Outlet, useLocation, useNavigate } from "react-router";
 
 import { useServices } from "../context.tsx";
 import { useRouteFocus } from "../parts/Live.tsx";
-import { useMaybeTeam, useMe } from "../session.tsx";
+import { ICONS, type Icon } from "../parts/icons.ts";
+import { useManages, useMaybeTeam, useMe } from "../session.tsx";
 import { useVault } from "../vault/VaultProvider.tsx";
 import { Crash } from "./Crash.tsx";
 import { Footer } from "./Footer.tsx";
@@ -96,29 +85,42 @@ function VaultLink() {
   );
 }
 
-const PLACES: readonly { path: string; label: string; icon: LucideIcon; end?: boolean }[] = [
-  { path: "", label: "Época", icon: CalendarDays, end: true },
-  { path: "/descobrir", label: "Descobrir", icon: Compass },
-  { path: "/liga", label: "Liga", icon: Trophy },
-  { path: "/estatisticas", label: "Estatísticas", icon: ChartNoAxesColumn },
-  { path: "/membros", label: "Equipa", icon: Users },
+interface Place {
+  path: string;
+  label: string;
+  icon: Icon;
+  end?: boolean;
+}
+
+const PLACES: readonly Place[] = [
+  { path: "", label: "Época", icon: ICONS.season, end: true },
+  { path: "/liga", label: "Liga", icon: ICONS.league },
+  { path: "/estatisticas", label: "Estatísticas", icon: ICONS.statistics },
+  { path: "/membros", label: "Equipa", icon: ICONS.team },
 ];
+const MANAGE: Place = { path: "/gerir", label: "Gerir", icon: ICONS.manage };
 
 function TeamBar() {
   const team = useMaybeTeam();
-  if (!team) {
-    return null;
-  }
+  return team ? <TeamPlaces id={team.id} /> : null;
+}
+
+/** The places of a team. Who runs it, or a section of it, also gets the pages to manage it. */
+function TeamPlaces({ id }: { id: string }) {
+  const manages = useManages();
+  const places = manages ? [...PLACES, MANAGE] : PLACES;
   return (
     <nav
       aria-label="Equipa"
       className="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-surface pb-[env(safe-area-inset-bottom)] md:static md:border-t-0 md:pb-0"
     >
-      <ul className="mx-auto grid max-w-6xl grid-cols-5 md:flex md:gap-1 md:px-4">
-        {PLACES.map(({ path, label, icon: Icon, end }) => (
+      <ul
+        className={`mx-auto grid max-w-6xl md:flex md:gap-1 md:px-4 ${manages ? "grid-cols-5" : "grid-cols-4"}`}
+      >
+        {places.map(({ path, label, icon: Icon, end }) => (
           <li key={label}>
             <NavLink
-              to={`/equipas/${team.id}${path}`}
+              to={`/equipas/${id}${path}`}
               end={end}
               className="flex min-h-14 flex-col items-center justify-center gap-0.5 border-accent text-xs font-medium max-[359px]:text-[0.65rem] text-soft hover:text-ink aria-[current=page]:text-accent md:min-h-11 md:flex-row md:gap-2 md:border-b-2 md:border-transparent md:px-3 md:text-sm md:aria-[current=page]:border-accent"
             >
@@ -146,7 +148,7 @@ export function Frame() {
           </div>
           <NoticeLink />
           <VaultLink />
-          <NavLink to="/conta" aria-label="Conta" className={ICON}>
+          <NavLink to="/perfil" aria-label="Perfil" className={ICON}>
             <CircleUser aria-hidden="true" className="size-5" />
           </NavLink>
           <ThemeToggle />

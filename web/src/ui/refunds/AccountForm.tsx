@@ -7,7 +7,9 @@ import { redraw } from "../../picture.ts";
 import type { OpenVault } from "../../vault/content.ts";
 import type { TeamTrust } from "../../vault/share.ts";
 import { useAction } from "../context.tsx";
+import { FilePicker } from "../parts/FilePicker.tsx";
 import { Form, Input, value } from "../parts/Form.tsx";
+import { ICONS } from "../parts/icons.ts";
 import { useTeam } from "../session.tsx";
 import { useTrust } from "../vault/Trust.tsx";
 
@@ -69,7 +71,13 @@ export function AccountForm({
     await remember();
   }, onDone);
   return (
-    <Form onSubmit={save.act} submit={submit} busy={save.busy || !team} error={save.error}>
+    <Form
+      icon={ICONS.send}
+      onSubmit={save.act}
+      submit={submit}
+      busy={save.busy || !team}
+      error={save.error}
+    >
       {around(
         <div className="grid gap-4 sm:grid-cols-2">
           {children}
@@ -81,14 +89,15 @@ export function AccountForm({
             required
           />
           <Input label="IBAN" name="iban" autoComplete="off" maxLength={50} required />
-          <Input
-            label="Recibo"
-            name="receipt"
-            type="file"
-            accept="image/*,application/pdf"
-            help="Opcional. Uma fotografia perde o local e a câmara. Um PDF segue como está."
-            onChange={(event) => setFile(event.target.files?.[0] ?? null)}
-          />
+          <div className="sm:col-span-2">
+            <FilePicker
+              label="Recibo"
+              accept="image/*,application/pdf"
+              help="Opcional. Uma fotografia perde o local e a câmara. Um PDF segue como está."
+              file={file}
+              onFile={setFile}
+            />
+          </div>
         </div>,
       )}
       <p className="text-xs text-soft">

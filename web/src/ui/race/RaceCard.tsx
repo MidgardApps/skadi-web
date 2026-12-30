@@ -5,6 +5,7 @@ import { Link } from "react-router";
 import type { Schemas } from "../../api/client.ts";
 import { formatMetres, formatNumber, formatRaceDay } from "../../format.ts";
 import { raceTone, raceType } from "../../labels.ts";
+import { raceIcon } from "../parts/icons.ts";
 import { Badge } from "../parts/Page.tsx";
 import { PANEL } from "../parts/styles.ts";
 import { useTeam } from "../session.tsx";
@@ -51,7 +52,9 @@ export function RaceCard({
     <li className={`${PANEL} space-y-3 p-4`}>
       <div className="space-y-2">
         <div className="flex flex-wrap items-center gap-1.5">
-          <Badge tone={raceTone(race.event_type)}>{raceType(race.event_type)}</Badge>
+          <Badge tone={raceTone(race.event_type)} icon={raceIcon(race.event_type)}>
+            {raceType(race.event_type)}
+          </Badge>
           <RaceState status={race.status} />
           {badges}
         </div>

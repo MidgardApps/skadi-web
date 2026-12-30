@@ -8,6 +8,7 @@ import { count } from "../../labels.ts";
 import { EMPTY_DRAFT, pastBody, readDrafts, type Draft } from "../../pastRaces.ts";
 import { useAction, useServices } from "../context.tsx";
 import { Action } from "../parts/Form.tsx";
+import { ICONS } from "../parts/icons.ts";
 import { Badge, Page, Section } from "../parts/Page.tsx";
 import { Empty, Failure, Loaded, Message } from "../parts/States.tsx";
 import { TableInput } from "../parts/TableInput.tsx";
@@ -25,7 +26,6 @@ export function HistoryPage() {
     <Page
       title="Histórico"
       width="wide"
-      back={{ to: `/equipas/${team.id}/membros`, label: "Equipa" }}
       intro="As provas onde a equipa já foi contam para a ordem das próximas."
     >
       <Import />
@@ -36,7 +36,7 @@ export function HistoryPage() {
             {rows.length > 0 ? (
               <Years rows={rows} />
             ) : (
-              <Empty title="Ainda não há provas de anos anteriores" />
+              <Empty icon={ICONS.history} title="Ainda não há provas de anos anteriores" />
             )}
           </>
         )}
@@ -61,6 +61,7 @@ function Import() {
   );
   return (
     <Section
+      icon={ICONS.upload}
       title="Importar"
       intro="Uma linha por prova: ano, prova, número de atletas, distâncias, avaliação de 1 a 5 e notas. Uma prova com o mesmo ano e nome é substituída."
     >
@@ -81,7 +82,7 @@ function Import() {
             formats="CSV, XLSX ou JSON."
             onTable={(table) => setDrafts(readDrafts(table))}
           />
-          <Action look="link" onClick={() => setDrafts([EMPTY_DRAFT])}>
+          <Action icon={ICONS.edit} look="link" onClick={() => setDrafts([EMPTY_DRAFT])}>
             Escrever à mão
           </Action>
         </>
@@ -107,6 +108,7 @@ function Questions({ rows }: { rows: readonly Past[] }) {
   }
   return (
     <Section
+      icon={ICONS.maybe}
       title="Que prova é esta?"
       intro="O nome não chega para ter a certeza. Escolhe a prova do calendário."
     >
@@ -152,6 +154,7 @@ function Years({ rows }: { rows: readonly Past[] }) {
   );
   return groupBy(rows, (row) => String(row.year)).map(([year, races]) => (
     <Section
+      icon={ICONS.season}
       key={year}
       title={year}
       actions={<span className="text-sm text-soft">{count(races.length, "prova", "provas")}</span>}
@@ -171,6 +174,7 @@ function Years({ rows }: { rows: readonly Past[] }) {
               <p className="text-soft">{pastSummary(row)}</p>
             </div>
             <Action
+              icon={ICONS.remove}
               look="link"
               busy={remove.busy}
               confirm={`Apagar ${row.name} de ${row.year}?`}

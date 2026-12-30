@@ -5,6 +5,7 @@ import { Link, useNavigate, useSearchParams } from "react-router";
 import { ask } from "../../api/client.ts";
 import { useAction, useServices } from "../context.tsx";
 import { Action, Form, Input, value } from "../parts/Form.tsx";
+import { ICONS } from "../parts/icons.ts";
 import { Page } from "../parts/Page.tsx";
 import { buttonClass } from "../parts/styles.ts";
 import { CodeInput } from "./Proof.tsx";
@@ -58,6 +59,7 @@ function PasswordStep({ onChallenge }: { onChallenge: (challenge: string) => voi
   return (
     <Page title="Entrar" width="narrow">
       <Form
+        icon={ICONS.enter}
         onSubmit={login.act}
         submit="Entrar"
         busy={login.busy}
@@ -110,6 +112,7 @@ function CodeStep({ challenge, onBack }: { challenge: string; onBack: () => void
       }
     >
       <Form
+        icon={ICONS.enter}
         onSubmit={login.act}
         submit="Entrar"
         busy={login.busy}

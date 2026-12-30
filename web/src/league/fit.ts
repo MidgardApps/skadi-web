@@ -1,10 +1,10 @@
 /**
  * Read the points of a FIT file, the format of Garmin, Suunto, Coros, and Polar watches. It reads the
- * place, the height, the distance, the time, and the sport. The heart rate and all other fields are
- * skipped and never leave this function.
+ * place, the height, the distance, the time, the sport, and the totals of the run. The heart rate and all
+ * other fields are skipped and never leave this function.
  */
 
-import { MOST_POINTS, NOT_READABLE, type Activity, type Point } from "./points.ts";
+import { MOST_POINTS, NOT_READABLE, type Activity, type Point, type Totals } from "./points.ts";
 
 /** FIT counts seconds from the last day of 1989. */
 const EPOCH = 631_065_600;
@@ -65,13 +65,18 @@ function readShape(view: DataView, at: number, extra: boolean): { shape: Shape; 
   return { shape: { message: view.getUint16(at + 2, little), little, fields, size }, end };
 }
 
-function readPoint(view: DataView, at: number, shape: Shape, last: number): Point {
-  const read = (number: number, signed = false) => {
+/** Return a function that reads the fields of one message by their numbers. */
+function fieldsOf(view: DataView, at: number, shape: Shape) {
+  return (number: number, signed = false) => {
     const field = shape.fields.find((item) => item.number === number);
     return field
       ? whole(view, at + field.at, signed ? -field.size : field.size, shape.little)
       : null;
   };
+}
+
+function readPoint(view: DataView, at: number, shape: Shape, last: number): Point {
+  const read = fieldsOf(view, at, shape);
   const degrees = (value: number | null) => (value === null ? null : value * SEMICIRCLES);
   const height = read(78) ?? read(2);
   const metres = read(5);
@@ -84,8 +89,21 @@ function readPoint(view: DataView, at: number, shape: Shape, last: number): Poin
   };
 }
 
+/** Read what the watch added up. It counts milliseconds and centimetres. */
+function readTotals(read: ReturnType<typeof fieldsOf>): Totals {
+  const [time, metres] = [read(7), read(9)];
+  return {
+    seconds: time === null ? null : time / 1000,
+    metres: metres === null ? null : metres / 100,
+    climb: read(22),
+    descent: read(23),
+  };
+}
+
 class Reader {
   readonly points: Point[] = [];
+  /** One for each session. A file of several sports has more than one. */
+  readonly totals: Totals[] = [];
   sport: number | null = null;
   private readonly shapes = new Map<number, Shape>();
   private last = 0;
@@ -120,8 +138,12 @@ class Reader {
       this.last = point.time;
       this.points.push({ ...point, time: point.time + EPOCH });
     } else if (shape.message === SESSION) {
-      const field = shape.fields.find((item) => item.number === 5);
-      this.sport ??= field ? whole(this.view, at + field.at, field.size, shape.little) : null;
+      const read = fieldsOf(this.view, at, shape);
+      this.sport ??= read(5);
+      const totals = readTotals(read);
+      if (Object.values(totals).some((value) => value !== null)) {
+        this.totals.push(totals);
+      }
     }
   }
 }
@@ -147,5 +169,10 @@ export function readFit(data: ArrayBuffer): Activity {
       throw new Error(NOT_READABLE);
     }
   }
-  return { points: reader.points, onFoot: ON_FOOT.has(reader.sport ?? 1) };
+  const [totals = null, second] = reader.totals;
+  return {
+    points: reader.points,
+    totals: second ? null : totals,
+    onFoot: ON_FOOT.has(reader.sport ?? 1),
+  };
 }

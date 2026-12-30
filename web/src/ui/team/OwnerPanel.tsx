@@ -4,6 +4,7 @@ import { ask } from "../../api/client.ts";
 import { useAction, useServices } from "../context.tsx";
 import { Proof, proofOf } from "../account/Proof.tsx";
 import { Form } from "../parts/Form.tsx";
+import { ICONS } from "../parts/icons.ts";
 import { Section } from "../parts/Page.tsx";
 import { useTeam } from "../session.tsx";
 
@@ -29,10 +30,12 @@ export function OwnerPanel() {
   };
   return (
     <Section
+      icon={ICONS.remove}
       title="Apagar a equipa"
       intro="Apaga a época, as inscrições, os resultados e as partilhas de todos. Não há volta atrás."
     >
       <Form
+        icon={ICONS.remove}
         onSubmit={send}
         submit="Apagar a equipa"
         busy={remove.busy}

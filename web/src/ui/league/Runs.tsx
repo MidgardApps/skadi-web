@@ -7,6 +7,7 @@ import { formatDay, formatKm, formatMetres, formatTime } from "../../format.ts";
 import { sectionKind } from "../../labels.ts";
 import { useAction, useServices } from "../context.tsx";
 import { Action, Form, Input, Select, value } from "../parts/Form.tsx";
+import { ICONS } from "../parts/icons.ts";
 import { Badge, Section } from "../parts/Page.tsx";
 import { Failure, Loaded } from "../parts/States.tsx";
 import { useYear, YearSwitch } from "../parts/Year.tsx";
@@ -25,11 +26,16 @@ export function Runs() {
   const members = useQuery({ ...read.members(id), enabled: admin }).data ?? [];
   const query = useQuery(read.runs(id, year, person));
   return (
-    <Section title={admin ? "Corridas" : "As minhas corridas"} actions={<YearSwitch />}>
+    <Section
+      title={admin ? "Corridas" : "As minhas corridas"}
+      icon={ICONS.runs}
+      actions={<YearSwitch />}
+    >
       {admin ? (
         <div className="max-w-xs">
           <Select
             label="Atleta"
+            icon={ICONS.name}
             value={person}
             onChange={(event) => setPerson(event.target.value)}
             options={[
@@ -91,12 +97,16 @@ function RunRow({ run, own, admin }: { run: Run; own: boolean; admin: boolean })
               formatKm(run.distance_m / 1000),
               `${formatMetres(run.climb_m)} de subida`,
               formatTime(run.seconds),
+              // A run from before 1.13.0 has only one time.
+              ...(run.moving_seconds === null
+                ? []
+                : [`${formatTime(run.moving_seconds)} em movimento`]),
             ].join(" · ")}
           </p>
         </div>
         {own ? (
           <Action
-            look="quiet"
+            icon={ICONS.remove}
             busy={remove.busy}
             confirm="Apagar esta corrida da liga?"
             label={`Apagar ${name}, ${formatDay(run.day)}`}
@@ -139,7 +149,7 @@ function Decide({ run, name }: { run: Run; name: string }) {
     return (
       <>
         <Failure text={show.error} />
-        <Action look="link" busy={show.busy} onClick={() => show.act()}>
+        <Action icon={ICONS.again} look="link" busy={show.busy} onClick={() => show.act()}>
           Voltar a contar
         </Action>
       </>
@@ -147,6 +157,7 @@ function Decide({ run, name }: { run: Run; name: string }) {
   }
   return asking ? (
     <Form
+      icon={ICONS.remove}
       onSubmit={hide.act}
       submit="Tirar das classificações"
       busy={hide.busy}

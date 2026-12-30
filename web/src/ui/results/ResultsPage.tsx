@@ -8,6 +8,7 @@ import { safeHref } from "../../urls.ts";
 import { useAction, useServices } from "../context.tsx";
 import { Courses } from "../league/Courses.tsx";
 import { Action } from "../parts/Form.tsx";
+import { ICONS } from "../parts/icons.ts";
 import { Badge, Page, Section } from "../parts/Page.tsx";
 import { Empty, Failure, Loaded } from "../parts/States.tsx";
 import { useRaceId } from "../race/RacePage.tsx";
@@ -35,7 +36,7 @@ export function ResultsPage() {
       <Loaded query={race}>
         {(found) =>
           found.facts.start_date > today() ? (
-            <Empty title="A prova ainda não aconteceu" />
+            <Empty icon={ICONS.next} title="A prova ainda não aconteceu" />
           ) : (
             <Loaded query={results}>
               {(rows) => (
@@ -68,6 +69,7 @@ function Results({
     <>
       {doubtful.length > 0 ? (
         <Section
+          icon={ICONS.maybe}
           title="Por confirmar"
           intro="Estas linhas parecem ser da equipa, mas o nome não é igual."
         >
@@ -79,7 +81,7 @@ function Results({
         </Section>
       ) : null}
       {sure.length > 0 ? (
-        <Section title="Resultados da equipa">
+        <Section icon={ICONS.medal} title="Resultados da equipa">
           <ul className="divide-y divide-line">
             {sure.map((row) => (
               <ResultRow key={row.id} row={row} decides={decides} />
@@ -87,7 +89,7 @@ function Results({
           </ul>
         </Section>
       ) : (
-        <Empty title="Ainda não há resultados" />
+        <Empty icon={ICONS.medal} title="Ainda não há resultados" />
       )}
       <EntryForm
         key={rows.find((row) => row.user_id === me.id)?.id}
@@ -169,6 +171,7 @@ function ResultActions({ row }: { row: Result }) {
     <div className="flex flex-wrap items-center gap-2">
       {row.confirmed ? null : (
         <Action
+          icon={ICONS.check}
           busy={confirm.busy}
           label={`Confirmar o resultado de ${row.alias}`}
           onClick={() => confirm.act()}

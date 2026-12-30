@@ -3,6 +3,7 @@ import { useCallback } from "react";
 import type { Schemas } from "../../api/client.ts";
 import { safeHref } from "../../urls.ts";
 import { AskedMap } from "../parts/AskedMap.tsx";
+import { ICONS } from "../parts/icons.ts";
 import { Section } from "../parts/Page.tsx";
 import { buttonClass } from "../parts/styles.ts";
 
@@ -23,6 +24,7 @@ export function Spot({ facts }: { facts: Schemas["RaceView"]["facts"] }) {
   const route = safeHref(`https://www.openstreetmap.org/directions?to=${latitude}%2C${longitude}`)!;
   return (
     <Section
+      icon={ICONS.district}
       title="Local"
       intro={
         exact

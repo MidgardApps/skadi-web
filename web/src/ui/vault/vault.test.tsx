@@ -36,7 +36,7 @@ type VaultBody = Schemas["VaultBody"];
 afterEach(() => forgetVault(ids.ana));
 
 async function unlock(): Promise<void> {
-  fill({ "Frase-passe do cofre": PHRASE });
+  fill({ "Palavra-passe do cofre": PHRASE });
   await press("Abrir");
   await see("Fechar o cofre");
 }
@@ -44,17 +44,17 @@ async function unlock(): Promise<void> {
 test("a new vault is created, filled in, and stored only as ciphertext", async () => {
   const app = await open("/cofre", vaultRoutes(null));
   fill({
-    "Frase-passe nova": PHRASE,
-    "Repete a frase-passe": "outra coisa qualquer",
+    "Nova palavra-passe do cofre": PHRASE,
+    "Repete a palavra-passe do cofre": "outra coisa qualquer",
     "Percebo que ninguém": true,
   });
   await press("Criar cofre");
-  await see("As duas frases-passe são diferentes.");
-  control("Frase-passe nova").minLength = 1;
-  fill({ "Frase-passe nova": "curta", "Repete a frase-passe": "curta" });
+  await see("As duas palavras-passe são diferentes.");
+  control("Nova palavra-passe do cofre").minLength = 1;
+  fill({ "Nova palavra-passe do cofre": "curta", "Repete a palavra-passe do cofre": "curta" });
   await press("Criar cofre");
   await see(/precisa de pelo menos 12/);
-  fill({ "Frase-passe nova": PHRASE, "Repete a frase-passe": PHRASE });
+  fill({ "Nova palavra-passe do cofre": PHRASE, "Repete a palavra-passe do cofre": PHRASE });
   await press("Criar cofre");
   await see("Dados de inscrição");
   // WCAG 1.3.5: a select names its purpose as an input does.
@@ -66,6 +66,7 @@ test("a new vault is created, filled in, and stored only as ciphertext", async (
   fill({ NIF: "123 456 789" });
   await press("Guardar");
   await see("Dados guardados.");
+  assert.equal(control("NIF").value, "123456789");
   await see("3 de 13");
   const sent = app.sent("PUT /me/vault") as VaultBody[];
   assert.deepEqual(
@@ -92,9 +93,9 @@ test("another device opens the backup, and a wrong passphrase does not", async (
     profile: { ...PROFILE, medical_expiry: inDays(10).slice(0, 10), license_expiry: "2020-01-01" },
   });
   await open("/cofre", vaultRoutes(server));
-  fill({ "Frase-passe do cofre": "não é esta de certeza" });
+  fill({ "Palavra-passe do cofre": "não é esta de certeza" });
   await press("Abrir");
-  await see("A frase-passe não abre este cofre.");
+  await see("A palavra-passe não abre este cofre.");
   await unlock();
   assert.equal(control("Nome completo").value, PROFILE.full_name);
   await see(/Validade da licença: caducou a 01\/01\/2020/);
@@ -131,7 +132,7 @@ test("another account in the same browser does not get the open vault or the ans
     "PATCH /auth/me": () => me(),
   });
   await unlock();
-  await press("Conta");
+  await press("Perfil");
   assert.equal(control("Um nome por linha").value, "Ana Silva");
   // Rui signs in on another tab, and this tab reads again who is signed in.
   account = { ...me(), id: ids.rui, alias: "Rui", email: "rui@example.org" };
@@ -149,13 +150,24 @@ test("consent, copies, and a new passphrase", async () => {
   await unlock();
   fill({ "Aprovar quando me inscrevo": true });
   await see("Como partilhar");
-  fill({ "Guardar uma cópia cifrada no servidor": false }, section("Cópias"));
+  await settle();
+  await press("Segurança e cópias");
+  const said = window.confirm;
+  window.confirm = () => false;
+  fill({ "Guardar uma cópia cifrada no servidor": false });
+  await settle();
+  // The copy stays until the person says that losing it is fine.
+  assert.equal(control("Guardar uma cópia cifrada no servidor").checked, true);
+  window.confirm = () => true;
+  fill({ "Guardar uma cópia cifrada no servidor": false });
+  await see(/O cofre só está neste dispositivo/);
+  window.confirm = said;
   fill({
-    "Frase-passe nova": "seis palavras ainda mais soltas",
-    "Repete a frase-passe": "seis palavras ainda mais soltas",
+    "Nova palavra-passe do cofre": "seis palavras ainda mais soltas",
+    "Repete a palavra-passe do cofre": "seis palavras ainda mais soltas",
   });
-  await press("Mudar frase-passe");
-  await see("A frase-passe mudou.");
+  await press("Mudar a palavra-passe do cofre");
+  await see("A palavra-passe do cofre mudou.");
   const last = (app.sent("PUT /me/vault") as VaultBody[]).at(-1);
   assert.equal(last?.backup, null);
   const kept = await readVault(ids.ana);
@@ -174,16 +186,21 @@ test("consent, copies, and a new passphrase", async () => {
 
 test("changes that overlap all count, in their order", async () => {
   const { server } = await vaultOf();
-  const app = await open("/cofre", vaultRoutes(server));
+  const app = await open("/cofre/seguranca", vaultRoutes(server));
   await unlock();
+  window.confirm = () => true;
   fill({
-    "Frase-passe nova": "seis palavras ainda mais soltas",
-    "Repete a frase-passe": "seis palavras ainda mais soltas",
+    "Nova palavra-passe do cofre": "seis palavras ainda mais soltas",
+    "Repete a palavra-passe do cofre": "seis palavras ainda mais soltas",
   });
   // Nothing waits for the change before it.
-  fireEvent.click(screen.getByRole("button", { name: "Mudar frase-passe" }));
+  fireEvent.click(screen.getByRole("button", { name: "Mudar a palavra-passe do cofre" }));
+  app.jump("/cofre");
+  await until(() => control("Aprovar quando me inscrevo"));
   fill({ "Aprovar quando me inscrevo": true });
-  fill({ "Guardar uma cópia cifrada no servidor": false }, section("Cópias"));
+  app.jump("/cofre/seguranca");
+  await until(() => control("Guardar uma cópia cifrada no servidor"));
+  fill({ "Guardar uma cópia cifrada no servidor": false });
   await until(() => assert.equal(app.sent("PUT /me/vault").length, 3));
   await until(() => assert.equal(control("Guardar uma cópia cifrada no servidor").checked, false));
   const sent = app.sent("PUT /me/vault") as VaultBody[];
@@ -229,7 +246,7 @@ test("a passkey opens the vault, also one that gives its secret only on use", as
   for (const kind of ["at once", "on use"] as const) {
     authenticator(kind);
     const { server } = await vaultOf();
-    const app = await open("/cofre", vaultRoutes(server));
+    const app = await open("/cofre/seguranca", vaultRoutes(server));
     await unlock();
     await press("Criar chave de acesso");
     await until(() => assert.equal(app.sent("PUT /me/vault").length, 1));
@@ -244,7 +261,7 @@ test("a passkey opens the vault, also one that gives its secret only on use", as
 test("a passkey without a secret cannot open a vault", async () => {
   authenticator("never");
   const { server } = await vaultOf();
-  await open("/cofre", vaultRoutes(server));
+  await open("/cofre/seguranca", vaultRoutes(server));
   await unlock();
   await press("Criar chave de acesso");
   await see(/não consegue abrir o cofre/);
@@ -256,9 +273,12 @@ test("a device without a copy imports the file", async () => {
   const app = await open("/cofre", vaultRoutes({ ...server, revision: 9, backup: null }));
   await see("O teu cofre está noutro dispositivo.");
   const text = await vaultFile(vault.document).text();
-  const scope = section("Trazer um cofre");
+  const scope = section("Importar um cofre");
   fill(
-    { "Ficheiro .vault": new File(["{}"], "a.vault"), "Frase-passe do ficheiro": PHRASE },
+    {
+      "Ficheiro .vault": new File(["{}"], "a.vault"),
+      "Palavra-passe do cofre no ficheiro": PHRASE,
+    },
     scope,
   );
   await press("Importar");
@@ -269,13 +289,13 @@ test("a device without a copy imports the file", async () => {
   fill(
     {
       "Ficheiro .vault": new File([text], "a.vault"),
-      "Frase-passe do ficheiro": "errada errada errada",
+      "Palavra-passe do cofre no ficheiro": "errada errada errada",
     },
     scope,
   );
   await press("Importar");
-  await see("A frase-passe não abre este ficheiro.");
-  fill({ "Frase-passe do ficheiro": PHRASE }, scope);
+  await see("A palavra-passe não abre este ficheiro.");
+  fill({ "Palavra-passe do cofre no ficheiro": PHRASE }, scope);
   await press("Importar");
   await see("Dados de inscrição");
   assert.deepEqual(
@@ -320,7 +340,7 @@ test("a question is answered with the chosen fields", async () => {
       return {};
     },
   });
-  fill({ "Frase-passe do cofre": PHRASE });
+  fill({ "Palavra-passe do cofre": PHRASE });
   await press("Abrir");
   await see("Pedido da equipa Lebres");
   await see(/Falta no teu cofre: Licença FPA ou ATRP/);
@@ -363,7 +383,7 @@ test("a changed team key needs an answer, and a team without a key cannot receiv
     [`DELETE /me/questions/${ids.other}`]: undefined,
     "POST /me/envelopes": {},
   });
-  fill({ "Frase-passe do cofre": PHRASE });
+  fill({ "Palavra-passe do cofre": PHRASE });
   await press("Abrir");
   await see("A chave da equipa mudou desde a última partilha.");
   const button = () =>
@@ -379,7 +399,7 @@ test("a changed team key needs an answer, and a team without a key cannot receiv
     ...routes,
     [`GET /teams/${ids.team}/key`]: { ...view, usable: false },
   });
-  fill({ "Frase-passe do cofre": PHRASE });
+  fill({ "Palavra-passe do cofre": PHRASE });
   await press("Abrir");
   await see(/ainda não tem uma chave para receber dados/);
 });
@@ -460,7 +480,7 @@ test("the access log is checked, kept, and compared", async () => {
     },
   };
   await open("/cofre/registo", routes);
-  fill({ "Frase-passe do cofre": PHRASE });
+  fill({ "Palavra-passe do cofre": PHRASE });
   await press("Abrir");
   await see("Rui: abriu os teus dados");
   await see("pediu os teus dados");
@@ -490,13 +510,13 @@ test("the access log is checked, kept, and compared", async () => {
       ...vaultRoutes(serverVault(kept)),
       "GET /me/audit": page,
     });
-    fill({ "Frase-passe do cofre": PHRASE });
+    fill({ "Palavra-passe do cofre": PHRASE });
     await press("Abrir");
     await see(text);
   }
   honest = false;
   await open("/cofre/registo", { ...routes, ...vaultRoutes(serverVault(kept)) });
-  fill({ "Frase-passe do cofre": PHRASE });
+  fill({ "Palavra-passe do cofre": PHRASE });
   await press("Abrir");
   await see("O registo do servidor não continua a tua cópia.");
 });
@@ -507,9 +527,9 @@ test("an empty log, and an action that fails to be kept", async () => {
     ...vaultRoutes(server),
     "GET /me/audit": { public_key: "", items: [], more: false },
   });
-  fill({ "Frase-passe do cofre": PHRASE });
+  fill({ "Palavra-passe do cofre": PHRASE });
   await press("Abrir");
-  await see("Ainda não há acessos");
+  await see("Ainda ninguém pediu nem abriu os teus dados.");
 });
 
 test("an edit after another device saved is rebased on its backup, and keeps both changes", async () => {
@@ -561,7 +581,7 @@ test("a sign-out that fails still locks the vault", async () => {
     "POST /auth/logout": new Reply(500, "down", "Não deu."),
   });
   await unlock();
-  await press("Conta");
+  await press("Perfil");
   await press("Sair");
   await see("Não deu.");
   await press("Cofre, fechado");

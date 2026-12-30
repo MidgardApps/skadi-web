@@ -13,6 +13,7 @@ import { readAccount } from "../../vault/refund.ts";
 import { useAction, useServices } from "../context.tsx";
 import { download } from "../parts/download.ts";
 import { Action, Form, Input, value } from "../parts/Form.tsx";
+import { ICONS } from "../parts/icons.ts";
 import { Badge, Facts, Page } from "../parts/Page.tsx";
 import { Empty, Failure, Loaded } from "../parts/States.tsx";
 import { PANEL } from "../parts/styles.ts";
@@ -32,7 +33,6 @@ export function RefundsPage() {
     <Page
       title="Reembolsos"
       intro="Os pedidos abertos, e os que fecharam no ano. Abrir os dados da conta fica no registo do atleta."
-      back={{ to: `/equipas/${team.id}/membros`, label: "Equipa" }}
       actions={<YearSwitch />}
     >
       <Loaded query={query}>
@@ -44,7 +44,7 @@ export function RefundsPage() {
               ))}
             </ul>
           ) : (
-            <Empty title="Sem pedidos de reembolso" />
+            <Empty icon={ICONS.refund} title="Sem pedidos de reembolso" />
           )
         }
       </Loaded>
@@ -97,7 +97,11 @@ function Documents({
   }
   if (!looking) {
     return (
-      <Action label={`Ver a conta de ${refund.alias}`} onClick={() => onLook(true)}>
+      <Action
+        icon={ICONS.visible}
+        label={`Ver a conta de ${refund.alias}`}
+        onClick={() => onLook(true)}
+      >
         Ver dados da conta
       </Action>
     );
@@ -136,11 +140,13 @@ function Opener({
           {account.receipt ? <ShownReceipt receipt={account.receipt} /> : null}
         </>
       ) : (
-        <Action look="main" busy={read.busy} onClick={() => read.act()}>
+        <Action icon={ICONS.unlock} look="main" busy={read.busy} onClick={() => read.act()}>
           Abrir
         </Action>
       )}
-      <Action onClick={onClose}>Fechar dados</Action>
+      <Action icon={ICONS.lock} onClick={onClose}>
+        Fechar dados
+      </Action>
     </div>
   );
 }
@@ -164,6 +170,7 @@ function ShownReceipt({ receipt }: { receipt: Receipt }) {
         <img src={address(receipt)} alt="Recibo" className="max-h-96 rounded-lg" />
       )}
       <Action
+        icon={ICONS.download}
         confirm="O recibo guardado não fica cifrado. Continuar?"
         onClick={() => download(new Blob([file], { type }), `recibo.${ENDINGS[type]}`)}
       >
@@ -211,6 +218,7 @@ function Decide({ refund }: { refund: Refund }) {
       <div className="flex flex-wrap gap-2">
         {approved ? (
           <Action
+            icon={ICONS.check}
             look="main"
             busy={decide.busy}
             confirm={`Já transferiste ${formatCents(refund.amount_cents)} para ${refund.alias}?`}
@@ -219,7 +227,12 @@ function Decide({ refund }: { refund: Refund }) {
             Marcar como pago
           </Action>
         ) : (
-          <Action look="main" busy={decide.busy} onClick={() => decide.act({ state: "approved" })}>
+          <Action
+            icon={ICONS.check}
+            look="main"
+            busy={decide.busy}
+            onClick={() => decide.act({ state: "approved" })}
+          >
             Aprovar
           </Action>
         )}

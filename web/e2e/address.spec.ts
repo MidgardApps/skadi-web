@@ -38,7 +38,7 @@ test("a member without a name shows the address to the admins, and hides it agai
   expect(before).toContain("Atleta ");
   expect(before).not.toContain(address);
 
-  await athlete.goto(`${home}/membros`);
+  await athlete.goto("/perfil/visibilidade");
   const box = section(athlete, "O meu e-mail");
   await box.getByLabel("Li e aceito mostrar o e-mail").check();
   await expectAccessible(athlete, "address");

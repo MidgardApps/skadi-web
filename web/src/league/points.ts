@@ -11,9 +11,20 @@ export interface Point {
   metres: number | null;
 }
 
+/** What the watch itself added up at the end of a run. */
+export interface Totals {
+  /** Seconds from the start to the end, with the pauses. */
+  seconds: number | null;
+  metres: number | null;
+  climb: number | null;
+  descent: number | null;
+}
+
 /** A file, read. Nothing else of it is kept. */
 export interface Activity {
   points: Point[];
+  /** Only a FIT file of one run has them. */
+  totals: Totals | null;
   /** False for a ride, a swim, and everything else that nobody does on foot. */
   onFoot: boolean;
 }

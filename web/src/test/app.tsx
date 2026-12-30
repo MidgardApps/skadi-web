@@ -102,6 +102,8 @@ export async function open(path: string, routes: Routes = {}) {
   return {
     server,
     place: () => place.current,
+    /** Go to a page and wait for nothing, so that work from the page before still runs. */
+    jump: (path: string) => act(() => place.go?.(path)),
     /** Follow a link inside the app, so an open vault stays open. */
     go: async (path: string) => {
       act(() => place.go?.(path));
@@ -113,19 +115,31 @@ export async function open(path: string, routes: Routes = {}) {
   };
 }
 
-/** Wait until nothing is loading and no action runs. Encryption can take long on a busy computer. */
-export async function settle(): Promise<void> {
+const busy = () =>
+  client.isFetching() + client.isMutating() > 0 || screen.queryByText("A carregar…") !== null;
+
+/** Let the timers and the answers that are ready run. */
+async function tick(): Promise<void> {
   await act(async () => {
     await new Promise((resolve) => setTimeout(resolve, 5));
   });
-  await waitFor(
-    () => {
-      if (client.isFetching() + client.isMutating() > 0 || screen.queryByText("A carregar…")) {
-        throw new Error("still loading");
-      }
-    },
-    { timeout: 10_000 },
-  );
+}
+
+/** Wait until nothing is loading and no action runs. Encryption can take long on a busy computer. */
+export async function settle(): Promise<void> {
+  do {
+    await tick();
+    await waitFor(
+      () => {
+        if (busy()) {
+          throw new Error("still loading");
+        }
+      },
+      { timeout: 10_000 },
+    );
+    // An answer can show a part that asks for more, so the page has to stay quiet.
+    await tick();
+  } while (busy());
 }
 
 /** Press a button, or follow a link. */
@@ -166,6 +180,24 @@ export function fill(
       fireEvent.change(field, { target: { value } });
     }
   }
+}
+
+/** Choose a date by its parts, and the time when the value has one. */
+export function chooseDate(label: string, value: string, scope: HTMLElement = document.body): void {
+  const [date = "", hour] = value.split("T");
+  const [year = "", month = "", day = ""] = date.split("-");
+  fill({ [`${label}: ano`]: year }, scope);
+  fill({ [`${label}: mês`]: month }, scope);
+  fill({ [`${label}: dia`]: day }, scope);
+  if (hour !== undefined) {
+    fill({ [`${label}: hora`]: hour }, scope);
+  }
+}
+
+/** Return the value that the form gets from a date. */
+export function dateOf(label: string, scope: HTMLElement = document.body): string {
+  const box = within(scope).getByRole("group", { name: label });
+  return box.querySelector<HTMLInputElement>("input[type=hidden]")!.value;
 }
 
 /** Wait until a check passes, such as for work that takes the device a moment. */

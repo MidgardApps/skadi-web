@@ -3,9 +3,12 @@ import { BedDouble, Car } from "lucide-react";
 import { useState } from "react";
 
 import { ask, type Schemas } from "../../api/client.ts";
-import { formatMoment, fromLocalInput } from "../../format.ts";
+import { raceYears } from "../../dateParts.ts";
+import { formatMoment, fromLocalInput, today } from "../../format.ts";
 import { useAction, useServices } from "../context.tsx";
+import { DateField } from "../parts/DateField.tsx";
 import { Action, Form, Input, numeric, Select, value } from "../parts/Form.tsx";
+import { ICONS } from "../parts/icons.ts";
 import { Section } from "../parts/Page.tsx";
 import { Failure, Loaded } from "../parts/States.tsx";
 import { useMe, useTeam } from "../session.tsx";
@@ -20,8 +23,13 @@ export function Trips({ raceId }: { raceId: string }) {
   return (
     <Section
       title="Boleias e alojamento"
+      icon={Car}
       actions={
-        offering ? null : <Action onClick={() => setOffering(true)}>Oferecer lugares</Action>
+        offering ? null : (
+          <Action icon={ICONS.add} onClick={() => setOffering(true)}>
+            Oferecer lugares
+          </Action>
+        )
       }
     >
       {offering ? <Offer raceId={raceId} onDone={() => setOffering(false)} /> : null}
@@ -65,6 +73,7 @@ function Offer({ raceId, onDone }: { raceId: string; onDone: () => void }) {
     <Form
       onSubmit={offer.act}
       submit="Publicar"
+      icon={ICONS.send}
       busy={offer.busy}
       error={offer.error}
       extra={<Action onClick={onDone}>Cancelar</Action>}
@@ -85,7 +94,12 @@ function Offer({ raceId, onDone }: { raceId: string; onDone: () => void }) {
           maxLength={80}
           help="Local de saída, ou onde fica o alojamento."
         />
-        <Input label="Quando" name="starts_at" type="datetime-local" />
+        <DateField
+          label="Quando"
+          name="starts_at"
+          years={raceYears(Number(today().slice(0, 4)))}
+          withTime
+        />
         <Input
           label="Lugares para outros"
           name="places"
@@ -147,7 +161,7 @@ function Place({ trip }: { trip: Trip }) {
   );
   return going || trip.guests.length < trip.places ? (
     <>
-      <Action busy={take.busy} onClick={() => take.act()}>
+      <Action icon={ICONS.join} busy={take.busy} onClick={() => take.act()}>
         {going ? "Deixar o lugar" : "Ocupar um lugar"}
       </Action>
       <Failure text={take.error} />
@@ -164,6 +178,7 @@ function Withdraw({ trip }: { trip: Trip }) {
   return (
     <>
       <Action
+        icon={ICONS.remove}
         look="danger"
         busy={withdraw.busy}
         confirm="Retirar esta oferta?"

@@ -3,15 +3,16 @@ import { Link } from "react-router";
 import { ask } from "../../api/client.ts";
 import { useAction, useServices } from "../context.tsx";
 import { Form, Input, value } from "../parts/Form.tsx";
+import { ICONS } from "../parts/icons.ts";
 import { Page } from "../parts/Page.tsx";
 import { Message } from "../parts/States.tsx";
 import { buttonClass } from "../parts/styles.ts";
 
 /** The fields for a new password. */
-export function NewPassword() {
+export function NewPassword({ label = "Palavra-passe" }: { label?: string }) {
   return (
     <Input
-      label="Palavra-passe"
+      label={label}
       name="password"
       type="password"
       autoComplete="new-password"
@@ -70,7 +71,13 @@ export function SignUp() {
           </p>
         </Message>
       ) : (
-        <Form onSubmit={signUp.act} submit="Criar conta" busy={signUp.busy} error={signUp.error}>
+        <Form
+          icon={ICONS.join}
+          onSubmit={signUp.act}
+          submit="Criar conta"
+          busy={signUp.busy}
+          error={signUp.error}
+        >
           <Input label="E-mail" name="email" type="email" autoComplete="username" required />
           <Alias />
           <NewPassword />

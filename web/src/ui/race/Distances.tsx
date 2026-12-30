@@ -6,6 +6,7 @@ import { CHART, drawProfile, sampleAt } from "../../elevation.ts";
 import { formatKm, formatMetres, formatMoment } from "../../format.ts";
 import { safeHref } from "../../urls.ts";
 import { useServices } from "../context.tsx";
+import { ICONS } from "../parts/icons.ts";
 import { Badge, Facts, Section } from "../parts/Page.tsx";
 import { buttonClass, choiceClass } from "../parts/styles.ts";
 import { useTeam } from "../session.tsx";
@@ -27,7 +28,7 @@ export function Distances({ race }: { race: Race }) {
     return null;
   }
   return (
-    <Section title="Distâncias">
+    <Section icon={ICONS.distance} title="Distâncias">
       {distances.length > 1 ? (
         <div role="group" aria-label="Distância" className="flex flex-wrap gap-2">
           {distances.map((item) => (

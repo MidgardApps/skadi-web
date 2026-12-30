@@ -1,14 +1,17 @@
 import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 
-import { ask } from "../../api/client.ts";
 import type { Criterion, Scoring } from "../../ranking.ts";
-import { useAction, useServices } from "../context.tsx";
+import { useServices } from "../context.tsx";
+import { InScope, type Scope } from "../manage/Scope.tsx";
+import { Choices } from "../parts/Choices.tsx";
 import { Action, Check, Form } from "../parts/Form.tsx";
+import { ICONS } from "../parts/icons.ts";
 import { Page, Section } from "../parts/Page.tsx";
 import { Loaded, Message } from "../parts/States.tsx";
 import { useTeam } from "../session.tsx";
 import { NumberInput, RuleEditor } from "./RuleEditor.tsx";
+import { useSaveScoring } from "./saveScoring.ts";
 
 const PRESETS: Readonly<Record<string, string>> = {
   trail: "Trail",
@@ -18,26 +21,30 @@ const PRESETS: Readonly<Record<string, string>> = {
   own: "Próprias",
 };
 
-/** How the team ranks races, with every number. */
+/** How the team, or one of its sections, ranks races. Every number can change. */
 export function ScoringPage() {
-  const { read } = useServices();
-  const id = useTeam().id;
-  const ranking = useQuery(read.ranking(id));
-  const presets = useQuery(read.presets());
   return (
     <Page
-      title="Pontuação"
-      back={{ to: `/equipas/${id}/descobrir`, label: "Descobrir provas" }}
-      intro="Cada critério dá a cada prova uma nota de 0 a 100 %, e o peso diz quantos pontos ela vale."
+      title="Critérios"
+      intro="Cada critério dá a cada prova uma nota de 0 a 100 %, e o peso diz quantos pontos ela vale. Só quem administra vê os critérios e a pontuação."
     >
-      <Loaded query={presets}>
-        {(all) => (
-          <Loaded query={ranking}>
-            {({ scoring }) => <Editor saved={scoring} presets={all} />}
-          </Loaded>
-        )}
-      </Loaded>
+      <InScope>{(scope) => <Criteria key={scope.id ?? ""} scope={scope} />}</InScope>
     </Page>
+  );
+}
+
+function Criteria({ scope }: { scope: Scope }) {
+  const { read } = useServices();
+  const ranking = useQuery(read.ranking(useTeam().id, scope.id));
+  const presets = useQuery(read.presets());
+  return (
+    <Loaded query={presets}>
+      {(all) => (
+        <Loaded query={ranking}>
+          {({ scoring }) => <Editor saved={scoring} presets={all} scope={scope} />}
+        </Loaded>
+      )}
+    </Loaded>
   );
 }
 
@@ -51,46 +58,45 @@ function newRule(taken: readonly Criterion[]): Criterion {
   };
 }
 
-function Editor({ saved, presets }: { saved: Scoring; presets: Scoring[] }) {
-  const { api } = useServices();
-  const id = useTeam().id;
+function Editor({ saved, presets, scope }: { saved: Scoring; presets: Scoring[]; scope: Scope }) {
   const [draft, setDraft] = useState(saved);
   const edit = (change: Partial<Scoring>) => setDraft({ ...draft, preset: "own", ...change });
-  const save = useAction(() =>
-    ask(
-      api.PUT("/api/v1/teams/{team_id}/scoring", {
-        params: { path: { team_id: id } },
-        body: draft,
-      }),
-    ),
-  );
+  const save = useSaveScoring(scope.id);
   const { criteria } = draft;
   const whole = criteria.reduce((sum, rule) => sum + rule.weight, 0);
   return (
     <Form
-      onSubmit={() => save.act()}
-      submit="Guardar pontuação"
+      onSubmit={() => save.act(draft)}
+      submit="Guardar critérios"
+      icon={ICONS.save}
       busy={save.busy}
       error={save.error}
     >
-      {save.done ? <Message tone="good">Pontuação guardada.</Message> : null}
+      {save.done ? <Message tone="good">Critérios guardados.</Message> : null}
       <Section
         title="Ponto de partida"
-        intro={`Agora: ${PRESETS[draft.preset] ?? draft.preset}. Escolher outro substitui todas as regras.`}
+        icon={ICONS.races}
+        intro={`${scope.id ? "" : "Uma secção nova começa com estes critérios. "}Agora: ${PRESETS[draft.preset] ?? draft.preset}. Escolher outro substitui todas as regras.`}
       >
-        <div className="flex flex-wrap gap-2">
-          {presets.map((preset) => (
-            <Action key={preset.preset} onClick={() => setDraft(preset)}>
-              {PRESETS[preset.preset]}
-            </Action>
-          ))}
-        </div>
+        <Choices
+          label="Ponto de partida"
+          options={presets.map(({ preset }) => ({
+            value: preset,
+            label: PRESETS[preset] ?? preset,
+          }))}
+          value={draft.preset}
+          onChange={(name) => setDraft(presets.find(({ preset }) => preset === name) ?? draft)}
+        />
       </Section>
       <Section
-        title="Critérios"
+        title={scope.id ? `Critérios de ${scope.name}` : "Critérios da equipa"}
+        icon={ICONS.criteria}
         intro={`Os pesos somam ${Math.round(whole * 10) / 10}.`}
         actions={
-          <Action onClick={() => edit({ criteria: [...criteria, newRule(criteria)] })}>
+          <Action
+            icon={ICONS.add}
+            onClick={() => edit({ criteria: [...criteria, newRule(criteria)] })}
+          >
             Acrescentar critério
           </Action>
         }
@@ -113,7 +119,7 @@ function Editor({ saved, presets }: { saved: Scoring; presets: Scoring[] }) {
 
 function General({ draft, edit }: { draft: Scoring; edit: (change: Partial<Scoring>) => void }) {
   return (
-    <Section title="Geral">
+    <Section title="Geral" icon={ICONS.settings}>
       <Check
         label="Mostrar a pontuação em 100"
         help="Mesmo que os pesos somem outro valor."

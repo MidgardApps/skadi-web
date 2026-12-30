@@ -95,11 +95,17 @@ test("a member brings a training and a race, and leaves", async ({ browser }, { 
       "best_5k",
       "climb_m",
       "day",
+      "descent_m",
       "distance_m",
+      "moving_seconds",
       "seconds",
       "surface",
     ]);
-    await expect(section(athlete, "Classificações").getByText("6 km")).toHaveCount(2);
+    const boards = section(athlete, "Classificações");
+    // One board at a time, and the own place on top of it.
+    await expect(boards.getByRole("listitem").filter({ hasText: "Zé (tu)" })).toContainText("6 km");
+    await press(boards, /^Quilómetro mais rápido/);
+    await expect(boards.getByRole("heading", { name: "Quilómetro mais rápido" })).toBeVisible();
   });
 
   await test.step("a race of today is proposed, and its course is for the team", async () => {

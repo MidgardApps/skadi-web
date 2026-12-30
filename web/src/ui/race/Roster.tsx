@@ -1,6 +1,7 @@
 import type { Schemas } from "../../api/client.ts";
 import { groupBy } from "../../group.ts";
 import { enrollmentStatus, statusTone } from "../../labels.ts";
+import { ICONS } from "../parts/icons.ts";
 import { Badge, Section } from "../parts/Page.tsx";
 
 /** Who goes, by distance. */
@@ -8,7 +9,10 @@ export function Roster({ entry }: { entry: Schemas["SeasonRace"] }) {
   const runners = entry.runners.filter((runner) => runner.status !== "cancelled");
   const groups = groupBy(runners, (runner) => runner.distance_name || "Distância por escolher");
   return (
-    <Section title={`Quem vai? ${runners.length > 0 ? `(${runners.length})` : ""}`.trim()}>
+    <Section
+      icon={ICONS.team}
+      title={`Quem vai? ${runners.length > 0 ? `(${runners.length})` : ""}`.trim()}
+    >
       {runners.length === 0 ? (
         <p className="text-sm text-soft">Ainda ninguém. Sê a primeira pessoa a inscrever-se.</p>
       ) : null}

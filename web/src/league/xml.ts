@@ -62,5 +62,9 @@ export function readXml(text: string): Activity {
   const points = found.flatMap(gpx.length > 0 ? gpxPoint : tcxPoint);
   const sport = sportOf(root);
   // Strava writes the kind as a number in older files. 9 is a run, and 10 a hike.
-  return { points, onFoot: !sport || ON_FOOT.test(sport) || sport === "9" || sport === "10" };
+  return {
+    points,
+    totals: null,
+    onFoot: !sport || ON_FOOT.test(sport) || sport === "9" || sport === "10",
+  };
 }

@@ -79,6 +79,20 @@ export function useLeads(): readonly string[] {
   return useQuery({ ...read.team(id), enabled: !admin }).data?.leads ?? NONE;
 }
 
+/** Tell whether a race of a section is for this member. Nothing means the whole team. */
+export function useMine(sectionId: string | null): boolean {
+  const { read } = useServices();
+  const { data } = useQuery({ ...read.sections(useTeam().id), enabled: sectionId !== null });
+  return sectionId === null || Boolean(data?.find((row) => row.id === sectionId)?.role);
+}
+
+/** Tell whether the account runs the team or one of its sections. */
+export function useManages(): boolean {
+  const { admin } = useTeam();
+  const leads = useLeads();
+  return admin || leads.length > 0;
+}
+
 /** Return the section of a race in the season. Nothing means the whole team. */
 export function sectionOf(entry: Schemas["SeasonRace"] | null | undefined): string | null {
   return entry?.terms.section_id ?? null;
@@ -91,7 +105,7 @@ export function useDecides(sectionId: string | null): boolean {
   return admin || (sectionId !== null && leads.includes(sectionId));
 }
 
-/** Show the pages below only to members, or only to admins. */
+/** Show the pages below only to members, or only to admins of the team. */
 export function InTeam({ admins = false }: { admins?: boolean }) {
   const team = useMaybeTeam();
   if (!team) {
@@ -103,7 +117,10 @@ export function InTeam({ admins = false }: { admins?: boolean }) {
 /** Show the pages below only to somebody who runs the team or one of its sections. */
 export function Leading() {
   const team = useMaybeTeam();
-  return team ? team.admin ? <Outlet /> : <WithoutRights id={team.id} leads /> : <NotFound />;
+  if (!team) {
+    return <NotFound />;
+  }
+  return team.admin ? <Outlet /> : <WithoutRights id={team.id} leads />;
 }
 
 /** Somebody who does not run the team. An admin without a second factor reads what is missing. */

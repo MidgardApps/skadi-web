@@ -15,7 +15,9 @@ function secretOf(credential: Credential | null): PasskeySecret {
   const found = credential as PublicKeyCredential | null;
   const first = found?.getClientExtensionResults().prf?.results?.first;
   if (!found || !first) {
-    throw new Error("Esta chave de acesso não consegue abrir o cofre. Usa a frase-passe.");
+    throw new Error(
+      "Esta chave de acesso não consegue abrir o cofre. Usa a palavra-passe do cofre.",
+    );
   }
   // A view into a larger buffer has its own offset and length.
   const bytes =

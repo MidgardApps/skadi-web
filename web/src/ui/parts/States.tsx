@@ -4,6 +4,7 @@ import type { UseQueryResult } from "@tanstack/react-query";
 import { CircleAlert, Info, LoaderCircle, TriangleAlert } from "lucide-react";
 import { useEffect, useRef, type ReactNode } from "react";
 
+import type { Icon } from "./icons.ts";
 import { useSayShown } from "./Live.tsx";
 
 import { buttonClass, PANEL, TONES } from "./styles.ts";
@@ -52,11 +53,24 @@ function ErrorText({ text }: { text: string }) {
 }
 
 /** Say that a list is empty, and what to do about it. */
-export function Empty({ title, children }: { title: string; children?: ReactNode }) {
+export function Empty({
+  title,
+  icon: Icon,
+  children,
+}: {
+  title: string;
+  icon?: Icon;
+  children?: ReactNode;
+}) {
   return (
     <div className={`${PANEL} flex flex-col items-center gap-3 px-6 py-10 text-center`}>
+      {Icon ? (
+        <span className="inline-flex size-12 items-center justify-center rounded-full bg-accent-soft text-accent">
+          <Icon aria-hidden="true" className="size-6" />
+        </span>
+      ) : null}
       <p className="font-semibold text-ink">{title}</p>
-      {children ? <div className="max-w-prose space-y-3 text-sm text-soft">{children}</div> : null}
+      {children ? <div className="space-y-3 text-sm text-soft">{children}</div> : null}
     </div>
   );
 }

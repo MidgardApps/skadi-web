@@ -3,6 +3,7 @@ import type { FieldName } from "../../crypto/vault.ts";
 import { FIELDS, USUAL } from "../../vault/fields.ts";
 import { useAction, useServices } from "../context.tsx";
 import { Check, Form } from "../parts/Form.tsx";
+import { ICONS } from "../parts/icons.ts";
 import { Section } from "../parts/Page.tsx";
 import { Message } from "../parts/States.tsx";
 import { useTeam } from "../session.tsx";
@@ -28,11 +29,13 @@ export function AskData({ rows }: { rows: readonly Schemas["EnrollmentView"][] }
   }
   return (
     <Section
+      icon={ICONS.data}
       title="Pedir dados"
       intro="Escolhe só o que o formulário da prova pede. Cada atleta decide se partilha, e tem 72 horas para responder."
     >
       {send.done ? <Message tone="good">Pedido enviado.</Message> : null}
       <Form
+        icon={ICONS.send}
         onSubmit={send.act}
         submit={`Pedir a ${rows.map((row) => row.alias).join(", ")}`}
         busy={send.busy}

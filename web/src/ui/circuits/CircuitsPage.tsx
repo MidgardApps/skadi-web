@@ -6,6 +6,7 @@ import { formatDay, formatTime } from "../../format.ts";
 import { count, OUTCOMES } from "../../labels.ts";
 import { useServices } from "../context.tsx";
 import { Select } from "../parts/Form.tsx";
+import { ICONS } from "../parts/icons.ts";
 import { Page, Section, Wide } from "../parts/Page.tsx";
 import { Empty, Loaded } from "../parts/States.tsx";
 import { useParam } from "../parts/useParam.ts";
@@ -32,7 +33,7 @@ export function CircuitsPage() {
           circuits.length > 0 ? (
             <Chosen circuits={circuits} />
           ) : (
-            <Empty title="Ainda não há circuitos">
+            <Empty icon={ICONS.distance} title="Ainda não há circuitos">
               Um circuito aparece aqui quando a equipa escolhe uma das suas provas. Um administrador
               pode juntar uma prova a um circuito, na página da prova.
             </Empty>
@@ -69,7 +70,7 @@ function Chosen({ circuits }: { circuits: Circuit[] }) {
       </div>
       <Loaded query={query}>
         {(season) => (
-          <Section title={`${circuit.name}, ${shown}`}>
+          <Section icon={ICONS.distance} title={`${circuit.name}, ${shown}`}>
             <Table season={season} />
           </Section>
         )}

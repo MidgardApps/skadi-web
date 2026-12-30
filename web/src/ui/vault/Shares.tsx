@@ -10,6 +10,7 @@ import { fieldLabel } from "../../vault/fields.ts";
 import { answerExpiry } from "../../vault/share.ts";
 import { useAction, useServices } from "../context.tsx";
 import { Action, Form, Select, value } from "../parts/Form.tsx";
+import { ICONS } from "../parts/icons.ts";
 import { Badge, Section } from "../parts/Page.tsx";
 import { Empty, Failure, Loaded } from "../parts/States.tsx";
 import { useMe } from "../session.tsx";
@@ -51,6 +52,7 @@ export function Shares() {
           rows.length > 0 ? (
             <Section
               title="Partilhado agora"
+              icon={ICONS.shares}
               intro="Cada partilha é apagada quando a inscrição fica feita, quando o prazo acaba, ou quando a retiras."
             >
               <ul className="divide-y divide-line">
@@ -60,7 +62,7 @@ export function Shares() {
               </ul>
             </Section>
           ) : (
-            <Empty title="Não estás a partilhar dados">
+            <Empty title="Não estás a partilhar dados" icon={ICONS.shares}>
               As partilhas aparecem aqui quando respondes a um pedido ou te inscreves numa prova.
             </Empty>
           )
@@ -94,6 +96,7 @@ function Question({ open, question }: { open: OpenVault; question: Schemas["Ques
   );
   return (
     <Section
+      icon={ICONS.data}
       title={`Pedido da equipa ${team}`}
       intro={
         <>
@@ -106,10 +109,11 @@ function Question({ open, question }: { open: OpenVault; question: Schemas["Ques
       <Form
         onSubmit={answer.act}
         submit="Partilhar estes campos"
+        icon={ICONS.shares}
         busy={answer.busy || !share.ready}
         error={answer.error}
         extra={
-          <Action look="danger" busy={refuse.busy} onClick={() => refuse.act()}>
+          <Action icon={ICONS.no} look="danger" busy={refuse.busy} onClick={() => refuse.act()}>
             Recusar
           </Action>
         }
@@ -159,6 +163,7 @@ function Shared({ row }: { row: Schemas["SharedView"] }) {
       <Failure text={revoke.error} />
       <div className="flex flex-wrap gap-3">
         <Action
+          icon={ICONS.remove}
           look="danger"
           busy={revoke.busy}
           confirm="Retirar esta partilha? A equipa deixa de poder abrir os dados."

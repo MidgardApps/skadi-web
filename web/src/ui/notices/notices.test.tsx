@@ -134,7 +134,7 @@ test("a sign-out ends push in this browser, also when the server does not answer
     });
     fill({ "Notificações neste dispositivo": true });
     await until(() => assert.equal(control("Notificações neste dispositivo").checked, true));
-    await app.go("/conta");
+    await app.go("/perfil");
     await press("Sair");
     await until(() => assert.ok(app.place().startsWith("/entrar")));
     assert.equal(app.sent("POST /me/notices/browsers/forget").length, 1);

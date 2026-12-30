@@ -214,15 +214,30 @@ export function reads(api: Api) {
         queryKey: ["presets"],
         queryFn: () => ask(api.GET("/api/v1/scoring/presets")),
       }),
-    ranking: (id: string) =>
+    reviews: (id: string, year: number) =>
       queryOptions({
-        queryKey: ["ranking", id],
+        queryKey: ["reviews", id, year],
+        queryFn: () =>
+          ask(
+            api.GET("/api/v1/teams/{team_id}/reviews", {
+              params: { path: { team_id: id }, query: { year } },
+            }),
+          ),
+      }),
+    ranking: (id: string, sectionId?: string) =>
+      queryOptions({
+        queryKey: ["ranking", id, sectionId],
         queryFn: async (): Promise<Schemas["Ranking"]> => {
           const { items, first } = await allPages(async (cursor) => {
+            const query = { cursor };
             const data = await ask(
-              api.GET("/api/v1/teams/{team_id}/ranking", {
-                params: { path: { team_id: id }, query: { cursor } },
-              }),
+              sectionId
+                ? api.GET("/api/v1/teams/{team_id}/sections/{section_id}/ranking", {
+                    params: { path: { team_id: id, section_id: sectionId }, query },
+                  })
+                : api.GET("/api/v1/teams/{team_id}/ranking", {
+                    params: { path: { team_id: id }, query },
+                  }),
             );
             return { items: data.items, next: data.next_cursor, whole: data };
           });

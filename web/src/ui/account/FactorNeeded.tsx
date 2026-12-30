@@ -16,8 +16,8 @@ export function FactorNeeded() {
       width="narrow"
       intro="Administras esta equipa ou uma secção dela. Para isso, a tua conta precisa de um segundo fator."
     >
-      <Link to="/conta" className={buttonClass()}>
-        Ligar na página da conta
+      <Link to="/perfil/segundo-fator" className={buttonClass()}>
+        Ligar no perfil
       </Link>
     </Page>
   );
@@ -30,8 +30,8 @@ export function FactorAlert({ team }: { team: string }) {
   return needed ? (
     <Message tone="warn">
       <p>Para administrares esta equipa ou uma secção dela, liga o segundo fator.</p>
-      <Link to="/conta" className="font-semibold underline">
-        Ligar na página da conta
+      <Link to="/perfil/segundo-fator" className="font-semibold underline">
+        Ligar no perfil
       </Link>
     </Message>
   ) : null;

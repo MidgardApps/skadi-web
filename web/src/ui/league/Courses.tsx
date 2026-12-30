@@ -6,6 +6,7 @@ import { formatKm, formatMetres, formatTime } from "../../format.ts";
 import { useServices } from "../context.tsx";
 import { AskedMap } from "../parts/AskedMap.tsx";
 import { Select } from "../parts/Form.tsx";
+import { ICONS } from "../parts/icons.ts";
 import { Facts, Section } from "../parts/Page.tsx";
 import { useTeam } from "../session.tsx";
 
@@ -19,7 +20,7 @@ export function Courses({ raceId }: { raceId: string }) {
   const [person, setPerson] = useState("");
   const shown = runs.find((run) => run.user_id === person) ?? runs[0];
   return shown ? (
-    <Section title="Percurso">
+    <Section title="Percurso" icon={ICONS.distance}>
       <div className="max-w-xs">
         <Select
           label="Corrida de"
@@ -33,7 +34,8 @@ export function Courses({ raceId }: { raceId: string }) {
   ) : null;
 }
 
-function Course({ run: { alias, track, distance_m, climb_m, seconds } }: { run: RaceRun }) {
+function Course({ run }: { run: RaceRun }) {
+  const { alias, track, distance_m, climb_m, seconds } = run;
   const draw = useCallback(
     (maps: typeof import("../../map.ts"), element: HTMLElement) =>
       maps.showCourse(element, track as [number, number][]),
@@ -45,7 +47,7 @@ function Course({ run: { alias, track, distance_m, climb_m, seconds } }: { run: 
         rows={[
           ["Distância", formatKm(distance_m / 1000)],
           ["Subida", formatMetres(climb_m)],
-          ["Tempo", formatTime(seconds)],
+          ["Tempo total", formatTime(seconds)],
         ]}
       />
       <AskedMap label={`Percurso de ${alias}`} draw={draw} />

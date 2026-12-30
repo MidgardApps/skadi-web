@@ -5,6 +5,7 @@ import { ask, type Schemas } from "../../api/client.ts";
 import { formatMoment } from "../../format.ts";
 import { useAction, useServices } from "../context.tsx";
 import { Action } from "../parts/Form.tsx";
+import { ICONS } from "../parts/icons.ts";
 import { Badge, Page } from "../parts/Page.tsx";
 import { Empty, Failure, Loaded } from "../parts/States.tsx";
 import { PANEL } from "../parts/styles.ts";
@@ -23,7 +24,7 @@ export function NoticesPage() {
       title="Avisos"
       actions={
         query.data?.unread && newest ? (
-          <Action busy={seen.busy} onClick={() => seen.act(newest)}>
+          <Action icon={ICONS.check} busy={seen.busy} onClick={() => seen.act(newest)}>
             Marcar tudo como lido
           </Action>
         ) : null
@@ -39,7 +40,7 @@ export function NoticesPage() {
               ))}
             </ul>
           ) : (
-            <Empty title="Sem avisos" />
+            <Empty icon={ICONS.notice} title="Sem avisos" />
           )
         }
       </Loaded>
@@ -54,7 +55,7 @@ function placeOf({ kind, team_id, race_id }: Schemas["NoticeView"]): string {
     return "/cofre/partilhas";
   }
   return kind === "refund_requested"
-    ? `/equipas/${team_id}/reembolsos`
+    ? `/equipas/${team_id}/gerir/reembolsos`
     : `/equipas/${team_id}/provas/${race_id}`;
 }
 

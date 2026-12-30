@@ -126,7 +126,7 @@ function useLockWhenIdle(open: boolean, lock: () => void): void {
 
 async function tryOpen(attempt: Promise<OpenVault>): Promise<OpenVault> {
   return attempt.catch(() => {
-    throw new Error("A frase-passe não abre este cofre.");
+    throw new Error("A palavra-passe não abre este cofre.");
   });
 }
 

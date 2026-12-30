@@ -53,7 +53,7 @@ test("an error is said in a region that was there before it", async () => {
 test("every page links the source code, also before the login", async () => {
   for (const [path, account] of [
     ["/entrar", new Reply(401, "unauthenticated")],
-    ["/conta", undefined],
+    ["/perfil", undefined],
   ] as const) {
     await open(path, account ? { "GET /auth/me": account } : {});
     const link = screen.getByRole("link", { name: "Código-fonte (AGPL-3.0)" });

@@ -10,7 +10,7 @@ const invitation = { team: "Lebres", email: "rui@example.org", role: "athlete" }
 
 test("somebody who is signed out signs in and gets back to the page", async () => {
   let account: unknown = signedOut;
-  const app = await open("/conta?a=1", {
+  const app = await open("/perfil?a=1", {
     "GET /auth/me": () => account,
     "POST /auth/login": ({ body }: { body: unknown }) => {
       if ((body as { password: string }).password === "errada") {
@@ -24,14 +24,14 @@ test("somebody who is signed out signs in and gets back to the page", async () =
       return { tokens: null };
     },
   });
-  assert.equal(app.place(), `/entrar?from=${encodeURIComponent("/conta?a=1")}`);
+  assert.equal(app.place(), `/entrar?from=${encodeURIComponent("/perfil?a=1")}`);
   fill({ "E-mail": "ana@example.org", "Palavra-passe": "errada" });
   await press("Entrar");
   await see("O e-mail ou a palavra-passe não estão certos.");
   fill({ "Palavra-passe": "três palavras soltas" });
   await press("Entrar");
   await see("ana@example.org");
-  assert.equal(app.place(), "/conta?a=1");
+  assert.equal(app.place(), "/perfil?a=1");
 });
 
 test("a new account gets a mail", async () => {
@@ -73,7 +73,7 @@ test("the name is optional in a new account, an invitation, and the account page
     { token: "abc", alias: null, password: "três palavras soltas" },
   ]);
 
-  app = await open("/conta", { "GET /auth/me": none, "PATCH /auth/me": none });
+  app = await open("/perfil", { "GET /auth/me": none, "PATCH /auth/me": none });
   await see("Não escolheste um nome. Os outros veem-te como Atleta 48213.");
   assert.equal(screen.getByLabelText<HTMLInputElement>("Nome na equipa (opcional)").value, "");
   await press("Guardar nome");
@@ -163,7 +163,7 @@ test("the account page changes names, password, and devices", async () => {
     last_seen_at: inDays(-1),
     current: false,
   };
-  const app = await open("/conta", {
+  const app = await open("/perfil", {
     "GET /auth/sessions": [
       session,
       { ...session, id: ids.rui, client: "mobile" },
@@ -178,14 +178,17 @@ test("the account page changes names, password, and devices", async () => {
   await press("Guardar nome");
   fill({ "Um nome por linha": "Ana Silva\n\n A. Silva" });
   await press("Guardar nomes");
+  await press("Palavra-passe");
   fill(
-    { "Palavra-passe atual": "a antiga", "Palavra-passe": "três palavras soltas" },
-    section("Palavra-passe"),
+    { "Palavra-passe atual": "a antiga", "Nova palavra-passe": "três palavras soltas" },
+    section("Palavra-passe da conta"),
   );
   await press("Mudar palavra-passe");
   await see("A palavra-passe mudou.");
+  await press("Dispositivos");
   await see("Telemóvel");
   fireFirst("Terminar sessão");
+  await until(() => assert.equal(app.sent(`DELETE /auth/sessions/${ids.other}`).length, 1));
   assert.deepEqual(app.sent("PATCH /auth/me"), [{ alias: "Aninhas" }]);
   assert.deepEqual(app.sent("PUT /me/result-names"), [{ names: ["Ana Silva", "A. Silva"] }]);
 });
@@ -204,11 +207,11 @@ test("leaving and deleting the account", async () => {
     "POST /auth/logout": gone,
     "POST /auth/me/delete": gone,
   };
-  const app = await open("/conta", routes);
+  const app = await open("/perfil", routes);
   await press("Sair");
   await until(() => assert.ok(app.place().startsWith("/entrar")));
   account = me();
-  const again = await open("/conta", routes);
+  const again = await open("/perfil", routes);
   await press("Apagar a conta");
   fill({ "A tua palavra-passe": "três palavras soltas" }, section("Apagar a conta"));
   await press("Apagar para sempre");
@@ -225,7 +228,7 @@ test("the first page without a team creates one", async () => {
   await see("Olá, Ana");
   fill({ "Nome da equipa": "Lebres" });
   await press("Criar equipa");
-  assert.equal(app.place(), `${teamPath}/membros`);
+  assert.equal(app.place(), `${teamPath}/gerir/definicoes`);
 });
 
 test("the first page says who may create a team", async () => {
@@ -251,7 +254,7 @@ test("the first page lists several teams, and opens the only one", async () => {
 test("unknown pages and a server without an answer", async () => {
   await open("/nada");
   await see("Página não encontrada");
-  await open("/conta", { "GET /auth/me": () => Promise.reject(new Error("down")) });
+  await open("/perfil", { "GET /auth/me": () => Promise.reject(new Error("down")) });
   await see(/Sem ligação ao servidor/);
   await press("Tentar outra vez");
   await see(/Sem ligação ao servidor/);

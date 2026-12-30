@@ -6,6 +6,7 @@ import { forgetBrowser } from "../../api/queries.ts";
 import { pushAddress, pushExists, startPush, stopPush } from "../../push.ts";
 import { useAction, useServices } from "../context.tsx";
 import { Action, Check, Input } from "../parts/Form.tsx";
+import { ICONS } from "../parts/icons.ts";
 import { Section } from "../parts/Page.tsx";
 import { Failure, Loaded } from "../parts/States.tsx";
 
@@ -16,7 +17,7 @@ export function Channels() {
   const { read } = useServices();
   const query = useQuery(read.channels());
   return (
-    <Section title="Como queres saber">
+    <Section icon={ICONS.settings} title="Como queres saber">
       <Loaded query={query}>
         {(view) => (
           <div className="divide-y divide-line">
@@ -102,10 +103,11 @@ function Calendar({ view: { calendar_url: address } }: { view: View }) {
         <>
           <Input label="Endereço do calendário" readOnly value={address} />
           <div className="flex flex-wrap gap-2">
-            <Action busy={copy.busy} onClick={() => copy.act()}>
+            <Action icon={ICONS.copy} busy={copy.busy} onClick={() => copy.act()}>
               {copied ? "Copiado" : "Copiar"}
             </Action>
             <Action
+              icon={ICONS.again}
               look="link"
               busy={create.busy}
               confirm="Criar um endereço novo? O atual deixa de funcionar."
@@ -113,13 +115,13 @@ function Calendar({ view: { calendar_url: address } }: { view: View }) {
             >
               Trocar endereço
             </Action>
-            <Action look="link" busy={remove.busy} onClick={() => remove.act()}>
+            <Action icon={ICONS.remove} look="link" busy={remove.busy} onClick={() => remove.act()}>
               Desligar
             </Action>
           </div>
         </>
       ) : (
-        <Action busy={create.busy} onClick={() => create.act()}>
+        <Action icon={ICONS.add} busy={create.busy} onClick={() => create.act()}>
           Criar endereço
         </Action>
       )}

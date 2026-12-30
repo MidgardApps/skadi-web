@@ -7,6 +7,7 @@ import { refundState, refundTone } from "../../labels.ts";
 import { askRefund, sendAgain } from "../../vault/refund.ts";
 import { useAction, useServices } from "../context.tsx";
 import { Action, Input, numeric } from "../parts/Form.tsx";
+import { ICONS } from "../parts/icons.ts";
 import { Badge, Section } from "../parts/Page.tsx";
 import { Failure, Message } from "../parts/States.tsx";
 import { useTeam } from "../session.tsx";
@@ -35,7 +36,7 @@ export function RefundPanel({ raceId, mine }: { raceId: string; mine: Enrollment
   const own = every.filter((row) => row.team_id === id && row.race_id === raceId);
   const canAsk = isOwed(mine) && own.every((row) => row.state === "refused");
   return canAsk || own.length > 0 ? (
-    <Section title="Reembolso">
+    <Section icon={ICONS.refund} title="Reembolso">
       {own.length > 0 ? (
         <ul className="divide-y divide-line">
           {own.map((row) => (
@@ -61,7 +62,9 @@ function AskPanel({ raceId, mine }: { raceId: string; mine: Enrollment }) {
         <p className="text-sm text-soft">
           Pagaste a inscrição? Pede à equipa a parte que ela suporta.
         </p>
-        <Action onClick={() => setAsking(true)}>Pedir reembolso</Action>
+        <Action icon={ICONS.refund} onClick={() => setAsking(true)}>
+          Pedir reembolso
+        </Action>
       </div>
     );
   }
@@ -118,6 +121,7 @@ function Own({ refund }: { refund: Refund }) {
       <Failure text={back.error} />
       {open ? (
         <Action
+          icon={ICONS.remove}
           look="link"
           busy={back.busy}
           confirm="Retirar este pedido? Os dados da conta são apagados."
@@ -150,7 +154,9 @@ function Again({ refund }: { refund: Refund }) {
         A equipa já não consegue abrir os dados da conta, porque a chave dela mudou ou o prazo
         acabou.
       </p>
-      <Action onClick={() => setSending(true)}>Voltar a enviar</Action>
+      <Action icon={ICONS.again} onClick={() => setSending(true)}>
+        Voltar a enviar
+      </Action>
     </Message>
   );
 }

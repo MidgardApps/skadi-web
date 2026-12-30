@@ -9,6 +9,7 @@ import {
 } from "../../pastRaces.ts";
 import { count } from "../../labels.ts";
 import { Action } from "../parts/Form.tsx";
+import { ICONS } from "../parts/icons.ts";
 import { Failure, Message } from "../parts/States.tsx";
 import { CONTROL } from "../parts/styles.ts";
 
@@ -77,7 +78,12 @@ export function DraftTable({ drafts, onChange, onSend, onCancel, busy, error }: 
       </div>
       <Failure text={error} />
       <div className="flex flex-wrap gap-2">
-        <Action look="main" busy={busy || wrong > 0 || drafts.length === 0} onClick={onSend}>
+        <Action
+          icon={ICONS.upload}
+          look="main"
+          busy={busy || wrong > 0 || drafts.length === 0}
+          onClick={onSend}
+        >
           Importar {count(drafts.length, "prova", "provas")}
         </Action>
         <Action onClick={() => onChange([...drafts, EMPTY_DRAFT])}>

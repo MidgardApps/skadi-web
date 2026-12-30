@@ -1,9 +1,8 @@
-/** Every page: accessibility, width, and errors of the browser, on three screens and in both themes. */
+/** The pages of an admin: accessibility, width, and errors of the browser, on four screens and in both themes. */
 
-import { type Page } from "@playwright/test";
 import writeExcel from "write-excel-file/universal";
 
-import { expect, expectAccessible, test } from "./fixtures.ts";
+import { expect, test } from "./fixtures.ts";
 import {
   choose,
   createTeam,
@@ -15,9 +14,7 @@ import {
   signUp,
   unlock,
 } from "./people.ts";
-
-const WIDTHS = [320, 360, 768, 1440];
-const SHOTS = process.env.SHOTS;
+import { review } from "./review.ts";
 
 /** A small PDF with two columns: a year and a race. */
 function racePdf(): Buffer {
@@ -41,30 +38,6 @@ function racePdf(): Buffer {
   );
 }
 
-/** Check the page as it is, at every width and in both themes. */
-async function review(page: Page, name: string): Promise<void> {
-  for (const colorScheme of ["light", "dark"] as const) {
-    await page.emulateMedia({ colorScheme, reducedMotion: "reduce" });
-    for (const width of WIDTHS) {
-      await page.setViewportSize({ width, height: 900 });
-      const where = `${name} ${width} ${colorScheme}`;
-      // The page stays where the last click left it. The bar on top hides a link of a page that is half scrolled.
-      await page.evaluate(() => window.scrollTo(0, 0));
-      const wide = await page.evaluate(
-        () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
-      );
-      expect.soft(wide, `${where}: wider than the screen`).toBeLessThanOrEqual(0);
-      await expectAccessible(page, where);
-      if (SHOTS) {
-        await page.screenshot({
-          path: `${SHOTS}/${name}-${width}-${colorScheme}.png`,
-          fullPage: true,
-        });
-      }
-    }
-  }
-}
-
 test("every page fits, is accessible, and breaks no rule of the browser", async ({ browser }) => {
   test.setTimeout(600_000);
   const page = await person(browser);
@@ -84,10 +57,16 @@ test("every page fits, is accessible, and breaks no rule of the browser", async 
   await fillVault(page);
   await review(page, "cofre");
   const home = await createTeam(page, "Trilhos da Serra");
-  await review(page, "equipa");
+  await review(page, "gerir-definicoes");
+  await page.goto(`${home}/gerir/seccoes`);
+  await press(page, "Criar secção");
+  await page.getByLabel("Nome da secção").fill("Serra");
+  await press(section(page, "Secção nova"), "Criar secção");
+  await press(section(page, "Administração"), "Acrescentar administrador");
+  await review(page, "gerir-seccao");
 
   await test.step("a PDF is read on the device", async () => {
-    await page.goto(`${home}/historico`);
+    await page.goto(`${home}/gerir/historico`);
     await page
       .getByLabel("Ficheiro")
       .setInputFiles({ name: "lista.pdf", mimeType: "application/pdf", buffer: racePdf() });
@@ -98,7 +77,7 @@ test("every page fits, is accessible, and breaks no rule of the browser", async 
   });
 
   await test.step("a spreadsheet is read on the device", async () => {
-    await page.goto(`${home}/historico`);
+    await page.goto(`${home}/gerir/historico`);
     const blob = await writeExcel(
       [
         ["Ano", "Prova", "Atletas", "Avaliação"],
@@ -116,10 +95,10 @@ test("every page fits, is accessible, and breaks no rule of the browser", async 
     await expect(page.getByRole("textbox", { name: /Prova/ }).first()).toHaveValue(
       "Trail da Serra Alta",
     );
-    await review(page, "historico-tabela");
+    await review(page, "gerir-historico-tabela");
     await press(page, /^Importar/);
     await expect(page.locator("#content").getByText("Importação concluída.")).toBeVisible();
-    await review(page, "historico");
+    await review(page, "gerir-historico");
   });
 
   const race = await choose(page, home, "Trail da Serra Alta");
@@ -147,12 +126,17 @@ test("every page fits, is accessible, and breaks no rule of the browser", async 
   // The race of the calendar is in 60 days.
   const raceYear = new Date(Date.now() + 60 * 86_400_000).getFullYear();
   await visit(home, "epoca", "Trail da Serra Alta");
-  await visit(`${home}/descobrir`, "descobrir", /\d+ provas/);
-  await visit(`${home}/pontuacao`, "pontuacao", "Guardar");
-  await visit(`${home}/orcamento?ano=${raceYear}`, "orcamento", "Trail da Serra Alta");
+  await visit(`${home}/gerir/provas`, "gerir-provas", /\d+ provas/);
+  await visit(`${home}/gerir/provas?tipo=trail&perto=60`, "gerir-provas-filtros", "Limpar tudo");
+  await visit(`${home}/gerir/provas/proxima-epoca`, "gerir-opinioes", /Sem provas feitas/);
+  await visit(`${home}/gerir/criterios`, "gerir-criterios", "Guardar critérios");
+  await visit(`${home}/gerir/seccoes`, "gerir-seccoes", "Serra");
+  await visit(`${home}/gerir/pessoas`, "gerir-pessoas", "Dono da equipa");
+  await visit(`${home}/gerir/convites`, "gerir-convites", "Convidar para a equipa");
+  await visit(`${home}/gerir/orcamento?ano=${raceYear}`, "gerir-orcamento", "Trail da Serra Alta");
   await visit(`${home}/estatisticas`, "estatisticas", "Estatísticas");
   await visit(`${home}/circuitos`, "circuitos", "Ainda não há circuitos");
-  await visit(`${home}/reembolsos`, "reembolsos", "Sem pedidos de reembolso");
+  await visit(`${home}/gerir/reembolsos`, "gerir-reembolsos", "Sem pedidos de reembolso");
   await visit(`${home}/liga`, "liga", "Entrar na liga");
   await visit(`${home}/provas/nova`, "prova-nova", "Nome");
   await visit("/cofre/partilhas", "partilhas", "Partilhado agora");
@@ -161,7 +145,10 @@ test("every page fits, is accessible, and breaks no rule of the browser", async 
   await expect(page.locator("#content").getByText("O registo está completo")).toBeVisible();
   await review(page, "registo");
   await visit("/avisos", "avisos", "Avisos");
-  await visit("/conta", "conta", "Conta");
+  await page.goto("/cofre/seguranca");
+  await unlock(page);
+  await expect(section(page, "A tua impressão")).toBeVisible();
+  await review(page, "cofre-seguranca");
   await visit("/nao-existe", "nao-existe", "Página não encontrada");
   expect(race).toContain("/provas/");
 });

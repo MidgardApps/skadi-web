@@ -7,6 +7,7 @@ import { ask, type Schemas } from "../../api/client.ts";
 import { useAction, useServices } from "../context.tsx";
 import { download } from "../parts/download.ts";
 import { Action, Form, Input, value } from "../parts/Form.tsx";
+import { ICONS } from "../parts/icons.ts";
 import { Badge, Section } from "../parts/Page.tsx";
 import { Loaded, Message } from "../parts/States.tsx";
 import { buttonClass } from "../parts/styles.ts";
@@ -16,7 +17,7 @@ import { QrCode } from "./QrCode.tsx";
 // With so few recovery codes it is time for new ones.
 const FEW = 2;
 
-/** The section of the account page. */
+/** The page of the second factor in the profile. */
 export function Factor() {
   const { read } = useServices();
   const query = useQuery(read.factor());
@@ -24,6 +25,7 @@ export function Factor() {
   return (
     <Section
       title="Segundo fator"
+      icon={ICONS.factor}
       intro="Um código do teu telemóvel, além da palavra-passe. Quem descobrir a tua palavra-passe não entra sem ele. Quem administra uma equipa ou uma secção precisa dele."
     >
       {codes ? (
@@ -55,8 +57,14 @@ function Off({ onCodes }: { onCodes: OnCodes }) {
     return <Confirm setup={setup} onCodes={onCodes} onCancel={() => setSetup(null)} />;
   }
   return (
-    <Form onSubmit={start.act} submit="Ligar o segundo fator" busy={start.busy} error={start.error}>
-      <p className="max-w-prose text-sm text-soft">
+    <Form
+      icon={ICONS.factor}
+      onSubmit={start.act}
+      submit="Ligar o segundo fator"
+      busy={start.busy}
+      error={start.error}
+    >
+      <p className="text-sm text-soft">
         Precisas de uma aplicação de códigos no telemóvel, como o Aegis, o Google Authenticator ou o
         gestor de palavras-passe que já usas.
       </p>
@@ -88,6 +96,7 @@ function Confirm({
   );
   return (
     <Form
+      icon={ICONS.check}
       onSubmit={confirm.act}
       submit="Confirmar"
       busy={confirm.busy}
@@ -142,15 +151,18 @@ function RecoveryCodes({ codes, onKept }: { codes: readonly string[]; onKept: ()
         ))}
       </ul>
       <div className="flex flex-wrap gap-2">
-        <Action onClick={() => void copy()}>Copiar</Action>
+        <Action icon={ICONS.copy} onClick={() => void copy()}>
+          Copiar
+        </Action>
         <Action
+          icon={ICONS.download}
           onClick={() =>
             download(new Blob([text], { type: "text/plain" }), "skadi-codigos-de-recuperacao.txt")
           }
         >
           Guardar num ficheiro
         </Action>
-        <Action look="main" onClick={onKept}>
+        <Action icon={ICONS.check} look="main" onClick={onKept}>
           Já os guardei
         </Action>
       </div>
@@ -177,8 +189,10 @@ function On({ left, onCodes }: { left: number; onCodes: OnCodes }) {
       {step === "off" ? <TurnOff cancel={cancel} /> : null}
       {step === null ? (
         <div className="flex flex-wrap gap-2">
-          <Action onClick={() => setStep("codes")}>Códigos de recuperação novos</Action>
-          <Action look="danger" onClick={() => setStep("off")}>
+          <Action icon={ICONS.again} onClick={() => setStep("codes")}>
+            Códigos de recuperação novos
+          </Action>
+          <Action icon={ICONS.leave} look="danger" onClick={() => setStep("off")}>
             Desligar o segundo fator
           </Action>
         </div>
@@ -196,6 +210,7 @@ function NewCodes({ onCodes, cancel }: { onCodes: OnCodes; cancel: ReactNode }) 
   );
   return (
     <Form
+      icon={ICONS.again}
       onSubmit={renew.act}
       submit="Criar códigos novos"
       busy={renew.busy}
@@ -215,6 +230,7 @@ function TurnOff({ cancel }: { cancel: ReactNode }) {
   );
   return (
     <Form
+      icon={ICONS.leave}
       onSubmit={off.act}
       submit="Desligar"
       busy={off.busy}

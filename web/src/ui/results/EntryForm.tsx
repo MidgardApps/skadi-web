@@ -6,6 +6,7 @@ import { options, OUTCOMES } from "../../labels.ts";
 import { courseOf, readTime, type Course } from "../../resultEntry.ts";
 import { useAction, useServices } from "../context.tsx";
 import { Form, Input, numeric, Select, value } from "../parts/Form.tsx";
+import { ICONS } from "../parts/icons.ts";
 import { Section } from "../parts/Page.tsx";
 import { useTeam } from "../session.tsx";
 
@@ -97,8 +98,9 @@ export function EntryForm({ race, own }: { race: Race; own?: Result }) {
     ),
   );
   return (
-    <Section title={own ? "Corrigir o meu resultado" : "O meu resultado"}>
+    <Section icon={ICONS.medal} title={own ? "Corrigir o meu resultado" : "O meu resultado"}>
       <Form
+        icon={ICONS.save}
         onSubmit={save.act}
         submit="Guardar resultado"
         look="quiet"
