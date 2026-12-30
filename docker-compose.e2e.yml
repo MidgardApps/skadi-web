@@ -48,13 +48,39 @@ services:
       postgres:
         condition: service_healthy
 
-  api:
+  # As an operator does it: an invitation by mail, then the right to run the app. One account per browser project.
+  admins:
     <<: *api
+    # The image has no shell.
+    command:
+      - python
+      - -c
+      - |
+        from skadi.auth.console import run
+        from skadi.config import load_settings
+        from skadi.deps import make_context
+
+        app = make_context(load_settings())
+        for project in ("desktop", "mobile"):
+            who = f"chefe-{project}@example.org"
+            print(run(app, ["invite", who, "Chefe"]), run(app, ["make-admin", who]))
     depends_on:
       migrate:
         condition: service_completed_successfully
+
+  api:
+    <<: *api
+    depends_on:
+      admins:
+        condition: service_completed_successfully
     healthcheck:
-      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/api/v1/ready')"]
+      test:
+        [
+          "CMD",
+          "python",
+          "-c",
+          "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/api/v1/ready')",
+        ]
       interval: 2s
       timeout: 5s
       retries: 30
@@ -80,7 +106,13 @@ services:
     user: "65534:65534"
     read_only: true
     healthcheck:
-      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:8000/api/v1/events').then((r) => process.exit(r.ok ? 0 : 1))"]
+      test:
+        [
+          "CMD",
+          "node",
+          "-e",
+          "fetch('http://127.0.0.1:8000/api/v1/events').then((r) => process.exit(r.ok ? 0 : 1))",
+        ]
       interval: 2s
       timeout: 5s
       retries: 30
