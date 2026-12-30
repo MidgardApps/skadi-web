@@ -1834,7 +1834,7 @@ export interface paths {
         };
         /**
          * Statistics
-         * @description Return the statistics of the team.
+         * @description Return the statistics of the team, or of the races that it chose for one section.
          */
         get: operations["statistics_api_v1_teams__team_id__statistics_get"];
         put?: never;
@@ -2640,7 +2640,7 @@ export interface paths {
         put?: never;
         /**
          * Forget Model
-         * @description Delete the choice with its key. Then no list goes to a model.
+         * @description Delete the choice with its key. Then the model of the deployment counts, if there is one.
          */
         post: operations["forget_model_api_v1_admin_model_forget_post"];
         delete?: never;
@@ -3706,7 +3706,7 @@ export interface components {
         };
         /**
          * Interest
-         * @description What the team wants: votes, free dates, priority, and price.
+         * @description What the team wants: votes, free dates, and price.
          */
         Interest: {
             /** Id */
@@ -3732,7 +3732,8 @@ export interface components {
             spacing?: number;
             /**
              * Priority
-             * @default 0.25
+             * @description Ignored, always 0.
+             * @default 0
              */
             priority?: number;
             /**
@@ -5457,7 +5458,7 @@ export interface components {
         Stage: "candidate" | "selected" | "dropped";
         /**
          * Statistics
-         * @description Statistics of a year, or of all years. Best times and years are always complete.
+         * @description Statistics of a year, or of all years. Best times and years do not depend on the year.
          */
         Statistics: {
             /** Athletes */
@@ -5614,11 +5615,13 @@ export interface components {
             subsidy_value?: number;
             /**
              * Priority
+             * @description Ignored.
              * @default 0
              */
             priority?: number;
             /**
              * Quality
+             * @description Ignored.
              * @default 0
              */
             quality?: number;
@@ -9531,6 +9534,7 @@ export interface operations {
         parameters: {
             query?: {
                 year?: number | null;
+                section_id?: string | null;
             };
             header?: never;
             path: {
