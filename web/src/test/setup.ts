@@ -71,3 +71,9 @@ install("HTMLButtonElement", view.HTMLButtonElement);
 install("Event", view.Event);
 install("Node", view.Node);
 install("IS_REACT_ACT_ENVIRONMENT", true);
+
+// No test may reach the internet. The client of the API gets its own fetch, so only the list of
+// stolen passwords asks here. A test that needs an answer replaces this.
+install("fetch", async () => {
+  throw new Error("no network in tests");
+});

@@ -102,7 +102,7 @@ export async function verify(publicKey: string, value: Bytes, signature: string)
 }
 
 /** Create a P-256 key pair. */
-export async function newCurvePair(): Promise<CurvePair> {
+async function newCurvePair(): Promise<CurvePair> {
   const pair = await subtle().generateKey(CURVE, true, ["deriveBits"]);
   const publicKey = new Uint8Array(await subtle().exportKey("raw", pair.publicKey));
   const privateKey = new Uint8Array(await subtle().exportKey("pkcs8", pair.privateKey));

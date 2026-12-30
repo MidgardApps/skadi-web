@@ -63,16 +63,14 @@ export function chooseReceivers(open: OpenVault, key: KeyView): Receivers {
   const ownId = open.document.user_id;
   const receivers: Receiver[] = [{ id: ownId, ...ownKeys(open) }];
   const skipped: AdminKey[] = [];
-  for (const admin of key.admins) {
+  const own = key.admins.find((admin) => admin.user_id === ownId);
+  if (own && checkAdmin(open.content, ownId, own) === "changed") {
+    throw new Error(
+      "O servidor mostra para ti uma chave que não é a do teu cofre. Não é seguro criar uma chave da equipa.",
+    );
+  }
+  for (const admin of key.admins.filter((item) => item !== own)) {
     const state = checkAdmin(open.content, ownId, admin);
-    if (state === "self") {
-      continue;
-    }
-    if (state === "changed" && admin.user_id === ownId) {
-      throw new Error(
-        "O servidor mostra para ti uma chave que não é a do teu cofre. Não é seguro criar uma chave da equipa.",
-      );
-    }
     const keys = keysOf(admin);
     if (state === "known" && keys?.kemPublicKey) {
       receivers.push({ id: admin.user_id, ...keys });

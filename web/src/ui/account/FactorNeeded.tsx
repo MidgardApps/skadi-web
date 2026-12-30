@@ -9,13 +9,13 @@ import { Message } from "../parts/States.tsx";
 import { buttonClass } from "../parts/styles.ts";
 
 /** The page in place of one for admins. */
-export function FactorNeeded() {
+export function FactorNeeded({
+  intro = "Administras esta equipa ou uma secção dela. Para isso, a tua conta precisa de um segundo fator.",
+}: {
+  intro?: string;
+}) {
   return (
-    <Page
-      title="Falta o segundo fator"
-      width="narrow"
-      intro="Administras esta equipa ou uma secção dela. Para isso, a tua conta precisa de um segundo fator."
-    >
+    <Page title="Falta o segundo fator" width="narrow" intro={intro}>
       <Link to="/perfil/segundo-fator" className={buttonClass()}>
         Ligar no perfil
       </Link>

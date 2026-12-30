@@ -3,6 +3,7 @@
 import {
   Activity,
   Bell,
+  Bot,
   Check,
   EyeOff,
   LogIn,
@@ -28,6 +29,7 @@ import {
   LockKeyhole,
   LockKeyholeOpen,
   LogOut,
+  Mail,
   MailPlus,
   MapPin,
   Medal,
@@ -46,6 +48,7 @@ import {
   Settings,
   Share2,
   ShieldCheck,
+  ShieldUser,
   SlidersHorizontal,
   Smartphone,
   ThumbsDown,
@@ -126,6 +129,9 @@ export const ICONS = {
   notice: Bell,
   join: UserPlus,
   state: Activity,
+  admin: ShieldUser,
+  mail: Mail,
+  model: Bot,
   // The league.
   time: Timer,
   distance: Route,

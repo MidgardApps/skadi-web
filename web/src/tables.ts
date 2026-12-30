@@ -7,7 +7,10 @@ const SEPARATORS = ["\t", ";", ","] as const;
 /** Choose the separator that the first lines use most. Text between quotes does not count. */
 function separatorOf(text: string): string {
   // The quotes go first, because a line break between quotes does not end a line.
-  const head = text.replaceAll(/"[^"]*"/g, "").split("\n", 10).join("\n");
+  const head = text
+    .replaceAll(/"[^"]*"/g, "")
+    .split("\n", 10)
+    .join("\n");
   const counted = SEPARATORS.map((mark) => ({ mark, count: head.split(mark).length }));
   return counted.reduce((best, item) => (item.count > best.count ? item : best)).mark;
 }

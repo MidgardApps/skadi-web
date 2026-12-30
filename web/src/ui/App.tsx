@@ -10,6 +10,11 @@ import { NamePage, PasswordPage, ProfileFrame } from "./account/ProfilePage.tsx"
 import { SignIn } from "./account/SignIn.tsx";
 import { SignUp } from "./account/SignUp.tsx";
 import { VisibilityPage } from "./account/VisibilityPage.tsx";
+import { AccountsPage } from "./admin/AccountsPage.tsx";
+import { AdminFrame } from "./admin/AdminFrame.tsx";
+import { AllInvitationsPage } from "./admin/AllInvitationsPage.tsx";
+import { ModelsPage } from "./admin/ModelsPage.tsx";
+import { StatePage } from "./admin/StatePage.tsx";
 import { ServicesProvider } from "./context.tsx";
 import { CircuitsPage } from "./circuits/CircuitsPage.tsx";
 import { LiveRegions } from "./parts/Live.tsx";
@@ -88,6 +93,12 @@ export function App({ api, client }: { api: Api; client: QueryClient }) {
                     <Route path="partilhas" element={<Shares />} />
                     <Route path="registo" element={<AccessLog />} />
                     <Route path="seguranca" element={<SafetyPage />} />
+                  </Route>
+                  <Route path="/administracao" element={<AdminFrame />}>
+                    <Route index element={<AccountsPage />} />
+                    <Route path="convites" element={<AllInvitationsPage />} />
+                    <Route path="modelos" element={<ModelsPage />} />
+                    <Route path="estado" element={<StatePage />} />
                   </Route>
                   <Route path="/avisos" element={<NoticesPage />} />
                   <Route path="/equipas/:team" element={<InTeam />}>

@@ -2,6 +2,7 @@ import { useQuery } from "@tanstack/react-query";
 import { Link, useNavigate } from "react-router";
 
 import { ask, type Schemas } from "../../api/client.ts";
+import { newPasswordOf } from "../../leaked.ts";
 import { useAction, useServices } from "../context.tsx";
 import { Action, Form } from "../parts/Form.tsx";
 import { ICONS } from "../parts/icons.ts";
@@ -99,10 +100,10 @@ function Register({
 }) {
   const { api } = useServices();
   const here = `/convite#${token}`;
-  const register = useAction((form: FormData) =>
+  const register = useAction(async (form: FormData) =>
     ask(
       api.POST("/api/v1/invitations/register", {
-        body: { token, alias: aliasOf(form), password: String(form.get("password")) },
+        body: { token, alias: aliasOf(form), password: await newPasswordOf(form) },
       }),
     ),
   );

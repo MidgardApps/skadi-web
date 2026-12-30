@@ -199,3 +199,41 @@ const AUDIT_ACTIONS: Readonly<Record<string, string>> = {
 export function auditAction(code: string): string {
   return AUDIT_ACTIONS[code] ?? `houve uma alteração (${code})`;
 }
+
+/** What an app admin did. */
+const ACTIONS: Names = {
+  admin_given: "Tornou administrador da aplicação",
+  admin_taken: "Deixou de ser administrador da aplicação",
+  blocked: "Bloqueou a conta",
+  factor_reset: "Desligou o segundo fator",
+  invited: "Convidou",
+  model_chosen: "Escolheu o modelo",
+  model_forgotten: "Apagou o modelo",
+  password_link: "Enviou uma ligação para nova palavra-passe",
+  teams_allowed: "Deixou criar equipas",
+  teams_denied: "Deixou de poder criar equipas",
+  unblocked: "Desbloqueou a conta",
+};
+export const adminAction = named(ACTIONS);
+
+/** The work that the server does by itself. */
+const JOBS: Names = {
+  mail: "E-mails",
+  clean: "Limpeza",
+  catalog: "Calendário",
+  catalog_review: "Revisão do calendário",
+  expire: "Fim das partilhas",
+  audit_handover: "Chave do registo de acessos",
+  factor_keys: "Chave dos segredos",
+  remind: "Lembretes",
+  push: "Avisos no telemóvel",
+  results_plan: "Procura de listas de resultados",
+  results: "Leitura de resultados",
+  result_page: "Páginas dadas por atletas",
+  layout: "Perguntas ao modelo",
+  model_test: "Teste do modelo",
+};
+export const jobName = named(JOBS);
+
+const AI_PROVIDERS: Names = { gemini: "Google Gemini", anthropic: "Anthropic", openai: "OpenAI" };
+export const aiProvider = named(AI_PROVIDERS);

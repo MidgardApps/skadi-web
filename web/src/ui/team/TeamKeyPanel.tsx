@@ -235,6 +235,14 @@ const WARNING: Partial<Record<AdminTrust, string>> = {
   changed: "A chave mudou",
 };
 
+/** Say what somebody has to do before a copy of the key can go to them. */
+function missingOf(admin: AdminKey, state: AdminTrust, view: KeyView): string {
+  if (state === "no-vault") {
+    return "Ainda não tem cofre";
+  }
+  return !admin.has_key && isBehindKey(admin, view) ? "Tem de abrir o cofre uma vez" : "";
+}
+
 function AdminState({
   admin,
   state,
@@ -247,11 +255,9 @@ function AdminState({
   open: OpenVault;
 }) {
   const grant = useGrant(admin, view, open);
-  if (state === "no-vault") {
-    return <Badge tone="warn">Ainda não tem cofre</Badge>;
-  }
-  if (!admin.has_key && isBehindKey(admin, view)) {
-    return <Badge tone="warn">Tem de abrir o cofre uma vez</Badge>;
+  const missing = missingOf(admin, state, view);
+  if (missing) {
+    return <Badge tone="warn">{missing}</Badge>;
   }
   const canGrant = view.own_wrap !== null && !admin.has_key;
   if (state === "known" || state === "self") {

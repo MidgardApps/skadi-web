@@ -123,3 +123,25 @@ export async function readList(table: Table, ask: AskLayout): Promise<Line[]> {
   const lines = roles ? linesByRoles(rows, roles) : [];
   return isSound(rows.length, lines) ? lines : readLines(table);
 }
+
+const EACH_MS = 2_000;
+const MOST_TIMES = 20;
+const pause = (ms: number) => new Promise<void>((resolve) => void setTimeout(resolve, ms));
+
+/**
+ * Ask until there is an answer. The server cannot ask a model by itself, so its worker does it, and
+ * the same question reads what the worker stored. `sleep` is for tests.
+ */
+export async function waitFor(
+  question: () => Promise<Schemas["LayoutState"]>,
+  sleep = pause,
+): Promise<Roles | null> {
+  for (let times = 0; times < MOST_TIMES; times += 1) {
+    const { state, columns } = await question();
+    if (state !== "waiting") {
+      return columns;
+    }
+    await sleep(EACH_MS);
+  }
+  return null;
+}
