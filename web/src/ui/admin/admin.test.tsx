@@ -201,7 +201,7 @@ test("the invitations of every team show their state", async () => {
   );
   await see(/Lebres, administração\. E-mail enviado/);
   await see(/Lebres, atleta\. O e-mail falhou/);
-  assert.equal(screen.getAllByText("Ver").length, 1);
+  assert.equal(screen.getAllByText("Com problema").length, 1);
   await open(`${HOME}/convites`, routes());
   await see("Sem convites por aceitar");
 });

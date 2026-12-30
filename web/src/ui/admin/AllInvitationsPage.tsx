@@ -26,7 +26,7 @@ export function AllInvitationsPage() {
                 <li key={row.id} className="space-y-0.5 py-2">
                   <p className="flex flex-wrap items-center gap-1.5 break-all text-ink">
                     {row.email}
-                    {PROBLEMS.includes(row.state) ? <Badge tone="warn">Ver</Badge> : null}
+                    {PROBLEMS.includes(row.state) ? <Badge tone="warn">Com problema</Badge> : null}
                   </p>
                   <p className="text-xs text-soft">
                     {row.team}, {row.role === "admin" ? "administração" : "atleta"}.{" "}
