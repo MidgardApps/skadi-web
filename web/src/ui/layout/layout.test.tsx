@@ -28,6 +28,26 @@ test("a page that fails shows a message, and another address gets a new try", (t
   cleanup();
 });
 
+test("a new page starts at the top, and going back keeps the place of the browser", async (t) => {
+  const scroll = t.mock.method(window, "scrollTo", () => undefined);
+  const focus = t.mock.method(window.HTMLElement.prototype, "focus");
+  const app = await open("/avisos", { "GET /me/notices": { unread: 0, items: [] } });
+  assert.equal(scroll.mock.callCount(), 0);
+  await app.go("/cofre");
+  assert.deepEqual(
+    scroll.mock.calls.map((call) => call.arguments),
+    [[0, 0]],
+  );
+  // Without this the browser scrolls the content below the bar of the app.
+  assert.deepEqual(focus.mock.calls.at(-1)?.arguments, [{ preventScroll: true }]);
+  await app.back();
+  assert.equal(app.place(), "/avisos");
+  assert.equal(scroll.mock.callCount(), 1);
+  // A filter in the address is no new page, also after going back.
+  await app.go("/avisos?filtro=1");
+  assert.equal(scroll.mock.callCount(), 1);
+});
+
 test("a change of page moves the focus to the content and says the title", async () => {
   const app = await open("/avisos", { "GET /me/notices": { unread: 0, items: [] } });
   assert.notEqual(document.activeElement, document.getElementById("content"));

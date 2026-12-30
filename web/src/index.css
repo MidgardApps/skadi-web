@@ -108,6 +108,21 @@
   html {
     /* A short page and a long one keep the same width. */
     scrollbar-gutter: stable;
+    /* What gets the focus stops short of the bars of the app: one on top, and on a phone one below. */
+    scroll-padding-block: 4rem 5rem;
+  }
+
+  @media (width >= 48rem) {
+    html {
+      scroll-padding-block: 6.5rem 1rem;
+    }
+  }
+
+  /* The bars are always in sight, so a focus inside of them moves nothing. */
+  header a,
+  header button,
+  header select {
+    scroll-margin-block: -6.5rem -5rem;
   }
 
   body {

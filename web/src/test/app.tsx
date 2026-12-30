@@ -74,7 +74,11 @@ function fakeServer(routes: Routes) {
   return { fetch: answer as typeof fetch, calls, table };
 }
 
-const place = { current: "", go: null as ((path: string) => void) | null };
+const place = {
+  current: "",
+  go: null as ((path: string) => void) | null,
+  back: null as (() => void) | null,
+};
 let client = newClient();
 
 function Place() {
@@ -83,6 +87,7 @@ function Place() {
   useEffect(() => {
     place.current = pathname + search + hash;
     place.go = (path) => void navigate(path);
+    place.back = () => void navigate(-1);
   });
   return null;
 }
@@ -107,6 +112,11 @@ export async function open(path: string, routes: Routes = {}) {
     /** Follow a link inside the app, so an open vault stays open. */
     go: async (path: string) => {
       act(() => place.go?.(path));
+      await settle();
+    },
+    /** Go back, as with the button of the browser. */
+    back: async () => {
+      act(() => place.back?.());
       await settle();
     },
     /** Return the bodies that a route received. */
@@ -184,14 +194,8 @@ export function fill(
 
 /** Choose a date by its parts, and the time when the value has one. */
 export function chooseDate(label: string, value: string, scope: HTMLElement = document.body): void {
-  const [date = "", hour] = value.split("T");
-  const [year = "", month = "", day = ""] = date.split("-");
-  fill({ [`${label}: ano`]: year }, scope);
-  fill({ [`${label}: mês`]: month }, scope);
-  fill({ [`${label}: dia`]: day }, scope);
-  if (hour !== undefined) {
-    fill({ [`${label}: hora`]: hour }, scope);
-  }
+  const names = ["ano", "mês", "dia", "hora", "minuto"];
+  value.split(/[-T:]/).forEach((part, at) => fill({ [`${label}: ${names[at]}`]: part }, scope));
 }
 
 /** Return the value that the form gets from a date. */
