@@ -181,5 +181,6 @@ Pinned reusable workflows: `commondevops` v6.33.0, `containerdevops` 6.27.0, `no
 - Wave 14 (1.11.0 on 2026-12-30): SKW-027 to SKW-032, with skadi-api 1.13.0.
 - Wave 14 (1.12.0 on 2026-12-30): SKW-033 to SKW-036, with skadi-api 1.14.0.
 - Wave 15, first step (1.13.0 on 2026-12-30): SKW-037 to SKW-040, with skadi-api 1.16.0.
+- Wave 15, second step (1.14.0 on 2026-12-30): SKW-041 to SKW-043, with skadi-api 1.17.0.
 
-*Last updated: 2026-12-30 — 1.13.0 keeps the bar in sight, shows the climb, suggests the terms, and lets the key of the second factor be typed. It needs skadi-api 1.16.0, which the contract names. skadi-api 1.16.1 starts this image.*
+*Last updated: 2026-12-30 — 1.14.0 lets two sections go to one race, gives a section its own key, and takes a passkey as second factor. It needs skadi-api 1.17.0, which the contract names. skadi-api 1.17.1 starts this image.*
