@@ -2,7 +2,7 @@ import { useNavigate } from "react-router";
 
 import { ask } from "../../api/client.ts";
 import { useAction, useServices } from "../context.tsx";
-import { Proof, proofOf } from "../account/Proof.tsx";
+import { Proof, useProve } from "../account/Proof.tsx";
 import { Form } from "../parts/Form.tsx";
 import { ICONS } from "../parts/icons.ts";
 import { Section } from "../parts/Page.tsx";
@@ -13,12 +13,13 @@ export function OwnerPanel() {
   const { api } = useServices();
   const navigate = useNavigate();
   const team = useTeam();
+  const prove = useProve();
   const remove = useAction(
-    (form: FormData) =>
+    async (form: FormData) =>
       ask(
         api.POST("/api/v1/teams/{team_id}/delete", {
           params: { path: { team_id: team.id } },
-          body: proofOf(form),
+          body: await prove(form),
         }),
       ),
     () => void navigate("/"),

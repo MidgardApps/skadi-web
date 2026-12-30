@@ -4,7 +4,7 @@ import { useDeferredValue, useState } from "react";
 import { ask, type Schemas } from "../../api/client.ts";
 import { formatDay } from "../../format.ts";
 import { count } from "../../labels.ts";
-import { proofOf } from "../account/Proof.tsx";
+import { useProve } from "../account/Proof.tsx";
 import { aliasOf } from "../account/SignUp.tsx";
 import { useAction, useServices } from "../context.tsx";
 import { Action, Input, value } from "../parts/Form.tsx";
@@ -28,11 +28,12 @@ export function AccountsPage() {
 function Invite() {
   const { api } = useServices();
   const [open, setOpen] = useState(false);
+  const prove = useProve();
   const invite = useAction(
-    (form: FormData) =>
+    async (form: FormData) =>
       ask(
         api.POST("/api/v1/admin/accounts", {
-          body: { ...proofOf(form), email: value(form, "email"), alias: aliasOf(form) },
+          body: { ...(await prove(form)), email: value(form, "email"), alias: aliasOf(form) },
         }),
       ),
     () => setOpen(false),
@@ -246,8 +247,9 @@ function Confirm({
   const { submit, text } = wording(account, change);
   const blocks = change === "block" && account.state !== "blocked";
   const params = { path: { user_id: account.id } };
-  const save = useAction((form: FormData) => {
-    const body = proofOf(form);
+  const prove = useProve();
+  const save = useAction(async (form: FormData) => {
+    const body = await prove(form);
     if (change === "teams") {
       const allowed = !account.may_create_teams;
       return ask(

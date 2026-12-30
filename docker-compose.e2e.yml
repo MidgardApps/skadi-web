@@ -5,7 +5,8 @@ x-api: &api
     DATABASE_URL: postgresql+psycopg://skadi:e2e-only@postgres:5432/skadi
     SESSION_SECRET: e2e-only-0123456789-0123456789-01234
     AUDIT_SECRET: e2e-only-abcdefghij-abcdefghij-abcde
-    PUBLIC_URL: http://127.0.0.1:${WEB_PORT:-5183}
+    # A name and not an address, because a passkey belongs to a name.
+    PUBLIC_URL: http://localhost:${WEB_PORT:-5183}
     COOKIE_SECURE: "false"
     SCRAPER_API_BASE_URL: http://calendar:8000
     SMTP_HOST: mailpit

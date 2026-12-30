@@ -35,7 +35,7 @@ $COMPOSE down -v --remove-orphans >/dev/null 2>&1 || true
 $COMPOSE up --wait --build --quiet-pull
 
 docker run --rm --network host --ipc host -u "$(id -u):$(id -g)" -e HOME=/tmp -v "$ROOT/web:/src" -w /src \
-	-e CI=1 -e WEB_URL="http://127.0.0.1:$WEB_PORT" -e MAIL_URL="http://127.0.0.1:$MAILPIT_PORT" \
+	-e CI=1 -e WEB_URL="http://localhost:$WEB_PORT" -e MAIL_URL="http://127.0.0.1:$MAILPIT_PORT" \
 	-e SHOTS="${SHOTS:+test-results/shots}" "$PLAYWRIGHT_IMAGE" \
 	sh -c 'if [ ! -d node_modules ]; then npm ci --no-audit --no-fund; fi; exec npx --no-install playwright test "$@"' playwright "$@"
 

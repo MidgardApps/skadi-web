@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "skadi-api",
-    "version": "1.16.0"
+    "version": "1.17.0"
   },
   "paths": {
     "/api/v1/health": {
@@ -181,6 +181,90 @@
             "application/json": {
               "schema": {
                 "$ref": "#/components/schemas/LoginCode"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SignedIn"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/auth/login/passkey/options": {
+      "post": {
+        "tags": [
+          "auth"
+        ],
+        "summary": "Login Passkey Options",
+        "description": "Return what a browser needs to ask a passkey of the account that gave its password.",
+        "operationId": "login_passkey_options_api_v1_auth_login_passkey_options_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LoginChallengeOnly"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PasskeyOptions"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/auth/login/passkey": {
+      "post": {
+        "tags": [
+          "auth"
+        ],
+        "summary": "Login Passkey",
+        "description": "Finish a sign-in with a passkey.",
+        "operationId": "login_passkey_api_v1_auth_login_passkey_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LoginPasskey"
               }
             }
           },
@@ -545,7 +629,7 @@
           "auth"
         ],
         "summary": "Factor State",
-        "description": "Tell whether the second factor is on, and how many recovery codes are left.",
+        "description": "Tell which methods the account has, and how many recovery codes are left.",
         "operationId": "factor_state_api_v1_auth_factor_get",
         "responses": {
           "200": {
@@ -567,13 +651,13 @@
           "auth"
         ],
         "summary": "Set Up",
-        "description": "Return a new key for an authenticator app. It counts only after its first code.",
+        "description": "Return a new key for an authenticator app. It counts only after its first code.\n\nAn account with a passkey also proves itself with it.",
         "operationId": "set_up_api_v1_auth_factor_setup_post",
         "requestBody": {
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/PasswordOnly"
+                "$ref": "#/components/schemas/Identity"
               }
             }
           },
@@ -704,6 +788,194 @@
             }
           },
           "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/auth/factor/app/remove": {
+      "post": {
+        "tags": [
+          "auth"
+        ],
+        "summary": "Remove App",
+        "description": "Take the authenticator app away. Without a passkey, the second factor is off.",
+        "operationId": "remove_app_api_v1_auth_factor_app_remove_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Identity"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/auth/factor/proof": {
+      "post": {
+        "tags": [
+          "auth"
+        ],
+        "summary": "Ask For Proof",
+        "description": "Return what a browser needs to confirm something with a passkey.",
+        "operationId": "ask_for_proof_api_v1_auth_factor_proof_post",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PasskeyOptions"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/auth/factor/passkeys/setup": {
+      "post": {
+        "tags": [
+          "auth"
+        ],
+        "summary": "Set Up Passkey",
+        "description": "Return what a device needs to make a passkey. An account with a factor proves itself.",
+        "operationId": "set_up_passkey_api_v1_auth_factor_passkeys_setup_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Identity"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PasskeySetup"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/auth/factor/passkeys": {
+      "post": {
+        "tags": [
+          "auth"
+        ],
+        "summary": "Add Passkey",
+        "description": "Store a passkey. The first method of an account gives the recovery codes.",
+        "operationId": "add_passkey_api_v1_auth_factor_passkeys_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NewPasskey"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RecoveryCodes"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/auth/factor/passkeys/{passkey_id}/remove": {
+      "post": {
+        "tags": [
+          "auth"
+        ],
+        "summary": "Remove Passkey",
+        "description": "Take a passkey away. Without another method, the second factor is off.",
+        "operationId": "remove_passkey_api_v1_auth_factor_passkeys__passkey_id__remove_post",
+        "parameters": [
+          {
+            "name": "passkey_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Passkey Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Identity"
+              }
+            }
+          }
         },
         "responses": {
           "204": {
@@ -2900,6 +3172,58 @@
             }
           }
         }
+      },
+      "post": {
+        "tags": [
+          "season"
+        ],
+        "summary": "Add Entry",
+        "description": "Add a race for the whole team, or for a section next to the ones that have it.",
+        "operationId": "add_entry_api_v1_teams__team_id__season_post",
+        "parameters": [
+          {
+            "name": "team_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Team Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NewEntry"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SeasonRace"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
       }
     },
     "/api/v1/teams/{team_id}/season/{race_id}": {
@@ -2930,6 +3254,25 @@
               "format": "uuid",
               "title": "Team Id"
             }
+          },
+          {
+            "name": "entry_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "The entry, when several sections have this race. Without it, the server chooses one.",
+              "title": "Entry Id"
+            },
+            "description": "The entry, when several sections have this race. Without it, the server chooses one."
           }
         ],
         "responses": {
@@ -2960,7 +3303,7 @@
           "season"
         ],
         "summary": "Decide",
-        "description": "Add a race to the season, or change its terms.",
+        "description": "Add a race to the season, or change its terms.\n\nWithout `entry_id`, a race of several sections changes in the one of `section_id`.",
         "operationId": "decide_api_v1_teams__team_id__season__race_id__put",
         "parameters": [
           {
@@ -2982,6 +3325,25 @@
               "format": "uuid",
               "title": "Team Id"
             }
+          },
+          {
+            "name": "entry_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "The entry, when several sections have this race. Without it, the server chooses one.",
+              "title": "Entry Id"
+            },
+            "description": "The entry, when several sections have this race. Without it, the server chooses one."
           }
         ],
         "requestBody": {
@@ -3044,6 +3406,25 @@
               "format": "uuid",
               "title": "Team Id"
             }
+          },
+          {
+            "name": "entry_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "The entry, when several sections have this race. Without it, the server chooses one.",
+              "title": "Entry Id"
+            },
+            "description": "The entry, when several sections have this race. Without it, the server chooses one."
           }
         ],
         "responses": {
@@ -3091,6 +3472,25 @@
               "format": "uuid",
               "title": "Team Id"
             }
+          },
+          {
+            "name": "entry_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "The entry, when several sections have this race. Without it, the server chooses one.",
+              "title": "Entry Id"
+            },
+            "description": "The entry, when several sections have this race. Without it, the server chooses one."
           }
         ],
         "requestBody": {
@@ -3153,6 +3553,25 @@
               "format": "uuid",
               "title": "Team Id"
             }
+          },
+          {
+            "name": "entry_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "The entry, when several sections have this race. Without it, the server chooses one.",
+              "title": "Entry Id"
+            },
+            "description": "The entry, when several sections have this race. Without it, the server chooses one."
           }
         ],
         "responses": {
@@ -3200,6 +3619,25 @@
               "format": "uuid",
               "title": "Team Id"
             }
+          },
+          {
+            "name": "entry_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "The entry, when several sections have this race. Without it, the server chooses one.",
+              "title": "Entry Id"
+            },
+            "description": "The entry, when several sections have this race. Without it, the server chooses one."
           }
         ],
         "responses": {
@@ -3761,6 +4199,25 @@
               "format": "uuid",
               "title": "Team Id"
             }
+          },
+          {
+            "name": "entry_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "The entry, when several sections have this race. Without it, the server chooses one.",
+              "title": "Entry Id"
+            },
+            "description": "The entry, when several sections have this race. Without it, the server chooses one."
           }
         ],
         "responses": {
@@ -3817,6 +4274,25 @@
               "format": "uuid",
               "title": "Team Id"
             }
+          },
+          {
+            "name": "entry_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "The entry, when several sections have this race. Without it, the server chooses one.",
+              "title": "Entry Id"
+            },
+            "description": "The entry, when several sections have this race. Without it, the server chooses one."
           }
         ],
         "requestBody": {
@@ -5361,6 +5837,25 @@
               "format": "uuid",
               "title": "Team Id"
             }
+          },
+          {
+            "name": "entry_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "The entry, when several sections have this race. Without it, the server chooses one.",
+              "title": "Entry Id"
+            },
+            "description": "The entry, when several sections have this race. Without it, the server chooses one."
           }
         ],
         "responses": {
@@ -6984,6 +7479,233 @@
         "description": "Let another admin open envelopes. Only somebody who has the key can seal it.",
         "operationId": "give_key_api_v1_teams__team_id__key__version__wraps_post",
         "parameters": [
+          {
+            "name": "version",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Version"
+            }
+          },
+          {
+            "name": "team_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Team Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/WrapBody"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/teams/{team_id}/sections/{section_id}/key": {
+      "get": {
+        "tags": [
+          "vault"
+        ],
+        "summary": "Get Section Key",
+        "description": "Return the key of a section. Without one, the key of the team opens its data.",
+        "operationId": "get_section_key_api_v1_teams__team_id__sections__section_id__key_get",
+        "parameters": [
+          {
+            "name": "section_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Section Id"
+            }
+          },
+          {
+            "name": "team_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Team Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/KeyView"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "vault"
+        ],
+        "summary": "Create Section Key",
+        "description": "Start a new version. What is sealed to the old one, or to the team, is asked for again.",
+        "operationId": "create_section_key_api_v1_teams__team_id__sections__section_id__key_post",
+        "parameters": [
+          {
+            "name": "section_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Section Id"
+            }
+          },
+          {
+            "name": "team_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Team Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SectionKeyBody"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/KeyView"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "vault"
+        ],
+        "summary": "Remove Section Key",
+        "description": "Go back to the key of the team. Athletes are asked again.",
+        "operationId": "remove_section_key_api_v1_teams__team_id__sections__section_id__key_delete",
+        "parameters": [
+          {
+            "name": "section_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Section Id"
+            }
+          },
+          {
+            "name": "team_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Team Id"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/teams/{team_id}/sections/{section_id}/key/{version}/wraps": {
+      "post": {
+        "tags": [
+          "vault"
+        ],
+        "summary": "Give Section Key",
+        "description": "Let another admin of the section or of the team open its envelopes.",
+        "operationId": "give_section_key_api_v1_teams__team_id__sections__section_id__key__version__wraps_post",
+        "parameters": [
+          {
+            "name": "section_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Section Id"
+            }
+          },
           {
             "name": "version",
             "in": "path",
@@ -10034,6 +10756,39 @@
         "title": "EnrollmentView",
         "description": "An enrollment with its costs. Only admins and the athlete see it."
       },
+      "EntryRef": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "section_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Section Id"
+          },
+          "stage": {
+            "type": "string",
+            "title": "Stage"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "section_id",
+          "stage"
+        ],
+        "title": "EntryRef",
+        "description": "An entry of a race: for the whole team, or for one section."
+      },
       "EnvelopeBody": {
         "properties": {
           "id": {
@@ -10045,6 +10800,18 @@
             "type": "string",
             "format": "uuid",
             "title": "Team Id"
+          },
+          "section_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Section Id"
           },
           "team_key_version": {
             "type": "integer",
@@ -10128,12 +10895,25 @@
           "recovery_codes_left": {
             "type": "integer",
             "title": "Recovery Codes Left"
+          },
+          "app": {
+            "type": "boolean",
+            "title": "App"
+          },
+          "passkeys": {
+            "items": {
+              "$ref": "#/components/schemas/PasskeyView"
+            },
+            "type": "array",
+            "title": "Passkeys"
           }
         },
         "type": "object",
         "required": [
           "on",
-          "recovery_codes_left"
+          "recovery_codes_left",
+          "app",
+          "passkeys"
         ],
         "title": "FactorView",
         "description": "The second factor of the signed-in account."
@@ -10458,14 +11238,28 @@
         "title": "HideBody",
         "description": "Why a run does not count. The athlete reads it."
       },
+      "Holder": {
+        "properties": {
+          "user_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "User Id"
+          },
+          "alias": {
+            "type": "string",
+            "title": "Alias"
+          }
+        },
+        "type": "object",
+        "required": [
+          "user_id",
+          "alias"
+        ],
+        "title": "Holder",
+        "description": "Somebody who can get the key, and with it open the data."
+      },
       "Identity": {
         "properties": {
-          "password": {
-            "type": "string",
-            "maxLength": 256,
-            "minLength": 1,
-            "title": "Password"
-          },
           "code": {
             "anyOf": [
               {
@@ -10478,6 +11272,22 @@
               }
             ],
             "title": "Code"
+          },
+          "passkey": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PasskeyProof"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "password": {
+            "type": "string",
+            "maxLength": 256,
+            "minLength": 1,
+            "title": "Password"
           }
         },
         "additionalProperties": false,
@@ -10486,7 +11296,7 @@
           "password"
         ],
         "title": "Identity",
-        "description": "The current password, and a code when the account has a second factor."
+        "description": "The current password, and a proof when the account has a second factor."
       },
       "Import": {
         "properties": {
@@ -10934,6 +11744,13 @@
               }
             ]
           },
+          "holders": {
+            "items": {
+              "$ref": "#/components/schemas/Holder"
+            },
+            "type": "array",
+            "title": "Holders"
+          },
           "admins": {
             "items": {
               "$ref": "#/components/schemas/AdminKey"
@@ -10949,10 +11766,11 @@
           "kem_public_key",
           "usable",
           "own_wrap",
+          "holders",
           "admins"
         ],
         "title": "KeyView",
-        "description": "The key of a team as one member sees it."
+        "description": "The key of a team or of a section as one member sees it."
       },
       "Kind": {
         "type": "string",
@@ -11076,6 +11894,23 @@
         "title": "Login",
         "description": "Credentials. A phone asks for tokens, a browser gets a cookie."
       },
+      "LoginChallengeOnly": {
+        "properties": {
+          "challenge": {
+            "type": "string",
+            "maxLength": 256,
+            "minLength": 1,
+            "title": "Challenge"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "challenge"
+        ],
+        "title": "LoginChallengeOnly",
+        "description": "The challenge of the first step of a sign-in."
+      },
       "LoginCode": {
         "properties": {
           "challenge": {
@@ -11099,6 +11934,27 @@
         ],
         "title": "LoginCode",
         "description": "The second step of a sign-in: the challenge of the first step, and a code."
+      },
+      "LoginPasskey": {
+        "properties": {
+          "challenge": {
+            "type": "string",
+            "maxLength": 256,
+            "minLength": 1,
+            "title": "Challenge"
+          },
+          "passkey": {
+            "$ref": "#/components/schemas/PasskeyProof"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "challenge",
+          "passkey"
+        ],
+        "title": "LoginPasskey",
+        "description": "The second step of a sign-in with a passkey."
       },
       "Logistics": {
         "properties": {
@@ -11425,12 +12281,6 @@
       },
       "ModelBody": {
         "properties": {
-          "password": {
-            "type": "string",
-            "maxLength": 256,
-            "minLength": 1,
-            "title": "Password"
-          },
           "code": {
             "anyOf": [
               {
@@ -11443,6 +12293,22 @@
               }
             ],
             "title": "Code"
+          },
+          "passkey": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PasskeyProof"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "password": {
+            "type": "string",
+            "maxLength": 256,
+            "minLength": 1,
+            "title": "Password"
           },
           "provider": {
             "$ref": "#/components/schemas/Provider"
@@ -11571,6 +12437,12 @@
         "title": "ModelView",
         "description": "The choice, without its key."
       },
+      "Name": {
+        "type": "string",
+        "maxLength": 1366,
+        "minLength": 16,
+        "pattern": "^[A-Za-z0-9_-]+$"
+      },
       "Names": {
         "properties": {
           "names": {
@@ -11594,12 +12466,6 @@
       },
       "NewAccount": {
         "properties": {
-          "password": {
-            "type": "string",
-            "maxLength": 256,
-            "minLength": 1,
-            "title": "Password"
-          },
           "code": {
             "anyOf": [
               {
@@ -11612,6 +12478,22 @@
               }
             ],
             "title": "Code"
+          },
+          "passkey": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PasskeyProof"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "password": {
+            "type": "string",
+            "maxLength": 256,
+            "minLength": 1,
+            "title": "Password"
           },
           "email": {
             "type": "string",
@@ -11642,8 +12524,118 @@
         "title": "NewAccount",
         "description": "Who may join without a team, and create one."
       },
+      "NewEntry": {
+        "properties": {
+          "stage": {
+            "$ref": "#/components/schemas/Stage",
+            "default": "selected"
+          },
+          "deadline": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Deadline"
+          },
+          "distance_ids": {
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "type": "array",
+            "maxItems": 30,
+            "title": "Distance Ids",
+            "default": []
+          },
+          "subsidy_kind": {
+            "$ref": "#/components/schemas/Subsidy",
+            "default": "none"
+          },
+          "subsidy_value": {
+            "type": "integer",
+            "maximum": 1000000.0,
+            "minimum": 0.0,
+            "title": "Subsidy Value",
+            "default": 0
+          },
+          "priority": {
+            "type": "integer",
+            "maximum": 2.0,
+            "minimum": -2.0,
+            "title": "Priority",
+            "description": "Ignored.",
+            "default": 0
+          },
+          "quality": {
+            "type": "integer",
+            "maximum": 2.0,
+            "minimum": -2.0,
+            "title": "Quality",
+            "description": "Ignored.",
+            "default": 0
+          },
+          "notes": {
+            "type": "string",
+            "maxLength": 2000,
+            "title": "Notes",
+            "default": ""
+          },
+          "section_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Section Id"
+          },
+          "race_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Race Id"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "race_id"
+        ],
+        "title": "NewEntry",
+        "description": "A race for the season, with its terms."
+      },
       "NewOwner": {
         "properties": {
+          "code": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 40,
+                "minLength": 6
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Code"
+          },
+          "passkey": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PasskeyProof"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "user_id": {
             "type": "string",
             "format": "uuid",
@@ -11661,19 +12653,6 @@
               }
             ],
             "title": "Password"
-          },
-          "code": {
-            "anyOf": [
-              {
-                "type": "string",
-                "maxLength": 40,
-                "minLength": 6
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Code"
           }
         },
         "additionalProperties": false,
@@ -11682,7 +12661,32 @@
           "user_id"
         ],
         "title": "NewOwner",
-        "description": "The admin who gets the team. An owner with a second factor adds the password and a code."
+        "description": "The admin who gets the team. An owner with a second factor adds the password and a proof."
+      },
+      "NewPasskey": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "maxLength": 120,
+            "pattern": "^[^\\s\\p{C}]([^\\p{C}]*[^\\s\\p{C}])?$",
+            "title": "Name"
+          },
+          "client_data": {
+            "$ref": "#/components/schemas/Raw"
+          },
+          "attestation_object": {
+            "$ref": "#/components/schemas/Raw"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "name",
+          "client_data",
+          "attestation_object"
+        ],
+        "title": "NewPasskey",
+        "description": "A passkey that a device just made, with the name that its owner gives it."
       },
       "NewPassword": {
         "properties": {
@@ -12038,6 +13042,138 @@
         "title": "PageState",
         "description": "What became of a page."
       },
+      "PasskeyOptions": {
+        "properties": {
+          "challenge": {
+            "type": "string",
+            "title": "Challenge"
+          },
+          "rp_id": {
+            "type": "string",
+            "title": "Rp Id"
+          },
+          "credential_ids": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Credential Ids"
+          }
+        },
+        "type": "object",
+        "required": [
+          "challenge",
+          "rp_id",
+          "credential_ids"
+        ],
+        "title": "PasskeyOptions",
+        "description": "What a browser needs to ask a passkey for a signature. It counts once, for five minutes."
+      },
+      "PasskeyProof": {
+        "properties": {
+          "credential_id": {
+            "$ref": "#/components/schemas/Name"
+          },
+          "client_data": {
+            "$ref": "#/components/schemas/Raw"
+          },
+          "authenticator_data": {
+            "$ref": "#/components/schemas/Raw"
+          },
+          "signature": {
+            "$ref": "#/components/schemas/Raw"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "credential_id",
+          "client_data",
+          "authenticator_data",
+          "signature"
+        ],
+        "title": "PasskeyProof",
+        "description": "What a device signed. Its client data repeats the challenge of the options."
+      },
+      "PasskeySetup": {
+        "properties": {
+          "challenge": {
+            "type": "string",
+            "title": "Challenge"
+          },
+          "rp_id": {
+            "type": "string",
+            "title": "Rp Id"
+          },
+          "credential_ids": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Credential Ids"
+          },
+          "user_handle": {
+            "type": "string",
+            "title": "User Handle"
+          },
+          "algorithms": {
+            "items": {
+              "type": "integer"
+            },
+            "type": "array",
+            "title": "Algorithms"
+          }
+        },
+        "type": "object",
+        "required": [
+          "challenge",
+          "rp_id",
+          "credential_ids",
+          "user_handle",
+          "algorithms"
+        ],
+        "title": "PasskeySetup",
+        "description": "What a browser needs to make a passkey. The ones in `credential_ids` are there already."
+      },
+      "PasskeyView": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          },
+          "last_used_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Used At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "created_at",
+          "last_used_at"
+        ],
+        "title": "PasskeyView",
+        "description": "A passkey in the list of its owner."
+      },
       "PasswordChange": {
         "properties": {
           "current": {
@@ -12061,23 +13197,6 @@
         ],
         "title": "PasswordChange",
         "description": "A new password, allowed by the current one."
-      },
-      "PasswordOnly": {
-        "properties": {
-          "password": {
-            "type": "string",
-            "maxLength": 256,
-            "minLength": 1,
-            "title": "Password"
-          }
-        },
-        "additionalProperties": false,
-        "type": "object",
-        "required": [
-          "password"
-        ],
-        "title": "PasswordOnly",
-        "description": "The current password, as a confirmation."
       },
       "PastRaceBody": {
         "properties": {
@@ -12645,6 +13764,18 @@
             ],
             "title": "Distance Id"
           },
+          "key_section_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Key Section Id"
+          },
           "fields": {
             "items": {
               "type": "string"
@@ -12664,6 +13795,7 @@
           "team_id",
           "race_id",
           "distance_id",
+          "key_section_id",
           "fields",
           "expires_at"
         ],
@@ -13437,6 +14569,12 @@
         "title": "Ratings",
         "description": "Every edition of the race together."
       },
+      "Raw": {
+        "type": "string",
+        "maxLength": 8192,
+        "minLength": 8,
+        "pattern": "^[A-Za-z0-9_-]+$"
+      },
       "ReadUntil": {
         "properties": {
           "until": {
@@ -13468,7 +14606,7 @@
           "codes"
         ],
         "title": "RecoveryCodes",
-        "description": "Codes for somebody without the phone. Each works once, and they are shown only here."
+        "description": "Codes for somebody without the phone. Each works once, and they are shown only here.\n\nEmpty for an account that has its codes already."
       },
       "Refresh": {
         "properties": {
@@ -13856,6 +14994,11 @@
             "format": "uuid",
             "title": "Race Id"
           },
+          "entry_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Entry Id"
+          },
           "name": {
             "type": "string",
             "title": "Name"
@@ -13908,6 +15051,7 @@
         "type": "object",
         "required": [
           "race_id",
+          "entry_id",
           "name",
           "start_date",
           "section_id",
@@ -14295,6 +15439,11 @@
       },
       "SeasonCard": {
         "properties": {
+          "entry_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Entry Id"
+          },
           "race": {
             "$ref": "#/components/schemas/RaceCard"
           },
@@ -14322,6 +15471,7 @@
         },
         "type": "object",
         "required": [
+          "entry_id",
           "race",
           "terms",
           "going",
@@ -14329,7 +15479,7 @@
           "review_due"
         ],
         "title": "SeasonCard",
-        "description": "A race of the season in a list."
+        "description": "A race of the season in a list. A race of two sections has a card for each."
       },
       "SeasonRace": {
         "properties": {
@@ -14337,6 +15487,30 @@
             "type": "string",
             "format": "uuid",
             "title": "Race Id"
+          },
+          "entry_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Entry Id"
+          },
+          "entries": {
+            "items": {
+              "$ref": "#/components/schemas/EntryRef"
+            },
+            "type": "array",
+            "title": "Entries"
+          },
+          "key_section_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Key Section Id"
           },
           "terms": {
             "$ref": "#/components/schemas/Terms"
@@ -14362,6 +15536,9 @@
         "type": "object",
         "required": [
           "race_id",
+          "entry_id",
+          "entries",
+          "key_section_id",
           "terms",
           "runners",
           "mine"
@@ -14389,6 +15566,48 @@
         ],
         "title": "SectionBody",
         "description": "Name and kind of a section."
+      },
+      "SectionKeyBody": {
+        "properties": {
+          "version": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "Version"
+          },
+          "public_key": {
+            "type": "string",
+            "maxLength": 87,
+            "minLength": 87,
+            "pattern": "^[A-Za-z0-9_-]+$",
+            "title": "Public Key"
+          },
+          "kem_public_key": {
+            "type": "string",
+            "maxLength": 1579,
+            "minLength": 1579,
+            "pattern": "^[A-Za-z0-9_-]+$",
+            "title": "Kem Public Key"
+          },
+          "wraps": {
+            "items": {
+              "$ref": "#/components/schemas/WrapBody"
+            },
+            "type": "array",
+            "maxItems": 50,
+            "minItems": 1,
+            "title": "Wraps"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "version",
+          "public_key",
+          "kem_public_key",
+          "wraps"
+        ],
+        "title": "SectionKeyBody",
+        "description": "A new version of the key of a section. It is always one of protocol 2."
       },
       "SectionMemberView": {
         "properties": {
@@ -14570,6 +15789,18 @@
             "format": "uuid",
             "title": "Distance Id"
           },
+          "section_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Section Id"
+          },
           "fields": {
             "items": {
               "type": "string"
@@ -14606,6 +15837,7 @@
           "team_id",
           "race_id",
           "distance_id",
+          "section_id",
           "fields",
           "created_at",
           "expires_at",
@@ -14636,6 +15868,14 @@
               }
             ],
             "title": "Challenge"
+          },
+          "methods": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Methods",
+            "default": []
           }
         },
         "type": "object",
@@ -14820,12 +16060,6 @@
       },
       "TeamPermission": {
         "properties": {
-          "password": {
-            "type": "string",
-            "maxLength": 256,
-            "minLength": 1,
-            "title": "Password"
-          },
           "code": {
             "anyOf": [
               {
@@ -14838,6 +16072,22 @@
               }
             ],
             "title": "Code"
+          },
+          "passkey": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PasskeyProof"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "password": {
+            "type": "string",
+            "maxLength": 256,
+            "minLength": 1,
+            "title": "Password"
           },
           "allowed": {
             "type": "boolean",
@@ -15124,6 +16374,18 @@
           "name": {
             "type": "string",
             "title": "Name"
+          },
+          "section_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Section Id"
           },
           "enrollments": {
             "type": "integer",

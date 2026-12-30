@@ -123,7 +123,7 @@ export async function turnFactorOn(
   await page.goto("/perfil/segundo-fator");
   const box = section(page, "Segundo fator");
   await box.getByLabel("A tua palavra-passe").fill(PASSWORD);
-  await press(box, "Ligar o segundo fator");
+  await press(box, "Ligar a aplicação");
   await expect(box.getByRole("img", { name: "Imagem para a aplicação de códigos" })).toBeVisible();
   await look("set up");
   const key = await box.locator("code").innerText();

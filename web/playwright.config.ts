@@ -12,7 +12,7 @@ export default defineConfig({
   forbidOnly: true,
   reporter: [["list"]],
   use: {
-    baseURL: process.env.WEB_URL ?? "http://127.0.0.1:5183",
+    baseURL: process.env.WEB_URL ?? "http://localhost:5183",
     locale: "pt-PT",
     timezoneId: "Europe/Lisbon",
     trace: "retain-on-failure",

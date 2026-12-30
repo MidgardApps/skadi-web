@@ -85,7 +85,7 @@ test("every page of an athlete fits, is accessible, and offers nothing to manage
   await visit("/perfil", "perfil", "Nomes nos resultados");
   await visit("/perfil/visibilidade", "perfil-visibilidade", "O meu e-mail");
   await visit("/perfil/palavra-passe", "perfil-palavra-passe", "Palavra-passe da conta");
-  await visit("/perfil/segundo-fator", "perfil-segundo-fator", "Ligar o segundo fator");
+  await visit("/perfil/segundo-fator", "perfil-segundo-fator", "Ligar a aplicação");
   await visit("/perfil/dispositivos", "perfil-dispositivos", "Este dispositivo");
   await page.goto(`${home}/gerir/provas`);
   await expect(page.getByText("Página não encontrada").first()).toBeVisible();

@@ -1,8 +1,10 @@
 import { useQueryClient } from "@tanstack/react-query";
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router";
 
 import { ask } from "../../api/client.ts";
+import { signWithPasskey } from "../../passkeyFactor.ts";
+import { passkeysExist } from "../../vault/passkey.ts";
 import { useAction, useServices } from "../context.tsx";
 import { Action, Form, Input, value } from "../parts/Form.tsx";
 import { ICONS } from "../parts/icons.ts";
@@ -27,18 +29,25 @@ function useEnter(): () => void {
   };
 }
 
-/** Sign in with e-mail and password, and with a code when the account has a second factor. */
+/** What the right password gives to an account with a second factor. */
+interface Half {
+  /** It proves the password for a few minutes, so it stays in memory and never in an address. */
+  challenge: string;
+  /** What the account has: `code` for an app, and `passkey`. Recovery codes always work. */
+  methods: readonly string[];
+}
+
+/** Sign in with e-mail and password, and with the second factor when the account has one. */
 export function SignIn() {
-  // It proves the password for a few minutes, so it stays in memory and never in an address.
-  const [challenge, setChallenge] = useState<string | null>(null);
-  return challenge === null ? (
-    <PasswordStep onChallenge={setChallenge} />
+  const [half, setHalf] = useState<Half | null>(null);
+  return half === null ? (
+    <PasswordStep onHalf={setHalf} />
   ) : (
-    <CodeStep challenge={challenge} onBack={() => setChallenge(null)} />
+    <SecondStep {...half} onBack={() => setHalf(null)} />
   );
 }
 
-function PasswordStep({ onChallenge }: { onChallenge: (challenge: string) => void }) {
+function PasswordStep({ onHalf }: { onHalf: (half: Half) => void }) {
   const { api } = useServices();
   const enter = useEnter();
   const login = useAction(
@@ -48,9 +57,9 @@ function PasswordStep({ onChallenge }: { onChallenge: (challenge: string) => voi
           body: { email: value(form, "email"), password: String(form.get("password")) },
         }),
       ),
-    ({ challenge }) => {
+    ({ challenge, methods = ["code"] }) => {
       if (challenge) {
-        onChallenge(challenge);
+        onHalf({ challenge, methods });
       } else {
         enter();
       }
@@ -92,48 +101,111 @@ function PasswordStep({ onChallenge }: { onChallenge: (challenge: string) => voi
 /** The button that had the focus is gone, so the new field takes it. */
 const takeFocus = (field: HTMLInputElement | null) => field?.focus();
 
-function CodeStep({ challenge, onBack }: { challenge: string; onBack: () => void }) {
+type Way = "passkey" | "code" | "recovery";
+
+const WAYS: Record<Way, { intro: string; change: string }> = {
+  passkey: {
+    intro: "Confirma com a tua chave de acesso, neste dispositivo ou noutro.",
+    change: "Usar a chave de acesso",
+  },
+  code: {
+    intro: "Escreve o código que a aplicação do teu telemóvel mostra agora.",
+    change: "Usar o código da aplicação",
+  },
+  recovery: {
+    intro: "Escreve um dos códigos de recuperação que guardaste. Cada um serve uma vez.",
+    change: "Usar um código de recuperação",
+  },
+};
+
+/** What this account can use in this browser, the easiest way first. */
+function waysOf(methods: readonly string[]): Way[] {
+  const known: [Way, boolean][] = [
+    ["passkey", methods.includes("passkey") && passkeysExist()],
+    ["code", methods.includes("code")],
+    ["recovery", true],
+  ];
+  return known.filter(([, able]) => able).map(([way]) => way);
+}
+
+function SecondStep({ challenge, methods, onBack }: Half & { onBack: () => void }) {
+  const ways = waysOf(methods);
+  const [way, setWay] = useState<Way>(ways[0] ?? "recovery");
+  const back = <Action onClick={onBack}>Voltar atrás</Action>;
+  return (
+    <Page title="Segundo fator" width="narrow" intro={WAYS[way].intro}>
+      {way === "passkey" ? (
+        <PasskeyForm challenge={challenge} back={back} />
+      ) : (
+        <CodeForm key={way} challenge={challenge} recovery={way === "recovery"} back={back} />
+      )}
+      <div className="flex flex-wrap gap-x-4">
+        {ways
+          .filter((other) => other !== way)
+          .map((other) => (
+            <Action key={other} look="link" onClick={() => setWay(other)}>
+              {WAYS[other].change}
+            </Action>
+          ))}
+      </div>
+    </Page>
+  );
+}
+
+function PasskeyForm({ challenge, back }: { challenge: string; back: ReactNode }) {
   const { api } = useServices();
   const enter = useEnter();
-  const [recovery, setRecovery] = useState(false);
+  const login = useAction(async () => {
+    const options = await ask(
+      api.POST("/api/v1/auth/login/passkey/options", { body: { challenge } }),
+    );
+    const passkey = await signWithPasskey(options);
+    return ask(api.POST("/api/v1/auth/login/passkey", { body: { challenge, passkey } }));
+  }, enter);
+  return (
+    <Form
+      icon={ICONS.finger}
+      onSubmit={() => login.act()}
+      submit="Usar a chave de acesso"
+      busy={login.busy}
+      error={login.error}
+      extra={back}
+    >
+      {null}
+    </Form>
+  );
+}
+
+function CodeForm({
+  challenge,
+  recovery,
+  back,
+}: {
+  challenge: string;
+  recovery: boolean;
+  back: ReactNode;
+}) {
+  const { api } = useServices();
+  const enter = useEnter();
   const login = useAction(
     (form: FormData) =>
       ask(api.POST("/api/v1/auth/login/code", { body: { challenge, code: value(form, "code") } })),
     enter,
   );
   return (
-    <Page
-      title="Segundo fator"
-      width="narrow"
-      intro={
-        recovery
-          ? "Escreve um dos códigos de recuperação que guardaste. Cada um serve uma vez."
-          : "Escreve o código que a aplicação do teu telemóvel mostra agora."
-      }
+    <Form
+      icon={ICONS.enter}
+      onSubmit={login.act}
+      submit="Entrar"
+      busy={login.busy}
+      error={login.error}
+      extra={back}
     >
-      <Form
-        icon={ICONS.enter}
-        onSubmit={login.act}
-        submit="Entrar"
-        busy={login.busy}
-        error={login.error}
-        extra={<Action onClick={onBack}>Voltar atrás</Action>}
-      >
-        {recovery ? (
-          <CodeInput key="recovery" ref={takeFocus} label="Código de recuperação" />
-        ) : (
-          <CodeInput
-            key="app"
-            ref={takeFocus}
-            label="Código da aplicação"
-            inputMode="numeric"
-            maxLength={7}
-          />
-        )}
-      </Form>
-      <Action look="link" onClick={() => setRecovery(!recovery)}>
-        {recovery ? "Usar o código da aplicação" : "Usar um código de recuperação"}
-      </Action>
-    </Page>
+      {recovery ? (
+        <CodeInput ref={takeFocus} label="Código de recuperação" />
+      ) : (
+        <CodeInput ref={takeFocus} label="Código da aplicação" inputMode="numeric" maxLength={7} />
+      )}
+    </Form>
   );
 }
