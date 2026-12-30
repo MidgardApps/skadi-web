@@ -95,6 +95,11 @@ test("turning the second factor on shows the picture, the key, and the recovery 
   await press("Ligar o segundo fator", box);
   await until(() => screen.getByRole("img", { name: "Imagem para a aplicação de códigos" }));
   await see(setup.key);
+  await see("ana@example.org");
+  await see("6 algarismos, a cada 30 segundos");
+  await press("Copiar a chave", box);
+  await see(/A chave está copiada/);
+  assert.deepEqual(copied.splice(0), ["ABCDEFGHIJKLMNOP"]);
   assert.equal(
     screen.getByRole("link", { name: "Abrir na aplicação" }).getAttribute("href"),
     setup.address,
@@ -115,6 +120,28 @@ test("turning the second factor on shows the picture, the key, and the recovery 
   assert.equal(screen.queryByText("AAAA-BBBB"), null);
   assert.deepEqual(app.sent("POST /auth/factor/setup"), [{ password }, { password }]);
   assert.deepEqual(app.sent("POST /auth/factor/confirm"), [{ code: "123456" }]);
+});
+
+test("a browser that refuses to copy says so", async () => {
+  Object.defineProperty(navigator, "clipboard", {
+    configurable: true,
+    value: { writeText: () => Promise.reject(new Error("denied")) },
+  });
+  await open("/perfil/segundo-fator", {
+    "GET /auth/factor": { on: false, recovery_codes_left: 0 },
+    "POST /auth/factor/setup": setup,
+    "POST /auth/factor/confirm": { codes: ["AAAA-BBBB"] },
+  });
+  const box = section(FACTOR);
+  fill({ "A tua palavra-passe": password }, box);
+  await press("Ligar o segundo fator", box);
+  await press("Copiar a chave", box);
+  await see(/O navegador não deixou copiar/);
+  fill({ "Código da aplicação": "123456" }, box);
+  await press("Confirmar", box);
+  await press("Copiar", box);
+  await see(/O navegador não deixou copiar/);
+  assert.equal(screen.queryByText("Os códigos estão copiados."), null);
 });
 
 test("new recovery codes, and turning the second factor off", async () => {
