@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { screen } from "@testing-library/react";
 
+import type { Schemas } from "../../api/client.ts";
 import { control, fill, open, press, Reply, section, see, type Routes } from "../../test/app.tsx";
 import {
   card,
@@ -17,6 +18,10 @@ import {
   teamPath,
   terms,
 } from "../../test/data.ts";
+import { PHRASE, teamKeyFor, vaultOf, vaultRoutes } from "../../test/people.ts";
+import { ownKeys, type OpenVault } from "../../vault/content.ts";
+import { openContent, type VaultDocument } from "../../crypto/vault.ts";
+import { forgetVault } from "../../vault/store.ts";
 
 const T = `/teams/${ids.team}`;
 const ROWS = `${T}/sections/${ids.long}/members`;
@@ -34,12 +39,24 @@ const inside = [
   { user_id: ids.rui, alias: "Rui", role: "athlete" },
 ];
 
+const KEY = `${T}/sections/${ids.long}/key`;
+const noKey: Schemas["KeyView"] = {
+  version: 0,
+  public_key: null,
+  kem_public_key: null,
+  usable: false,
+  own_wrap: null,
+  holders: [],
+  admins: [],
+};
+
 /** The answers for somebody who runs the section Serra. */
 const leading = (change: Routes = {}): Routes => ({
   [`GET ${T}`]: { ...team, role: "athlete", leads: [ids.long] },
   [`GET ${T}/members`]: people,
   [`GET ${T}/sections`]: sections,
   [`GET ${T}/sections/${ids.long}/members`]: inside,
+  [`GET ${KEY}`]: noKey,
   ...change,
 });
 const asAdmin = (change: Routes = {}): Routes =>
@@ -384,4 +401,44 @@ test("the season shows one section, with its name on each race", async () => {
   await open(`${teamPath}?seccao=${ids.rui}`, leading({ [`GET ${T}/season`]: [] }));
   assert.equal(control("Secção").value, "");
   await see(/Escolhe provas no calendário/);
+});
+
+test("an admin of a section makes its key, and only the team goes back to the one of the team", async () => {
+  const { open: vault, server } = await vaultOf();
+  const owner = { teamId: ids.team, sectionId: ids.long };
+  const { view } = await teamKeyFor({ id: ids.ana, ...ownKeys(vault) }, 1, undefined, owner);
+  let key: unknown = noKey;
+  const page = `${teamPath}/gerir/seccoes/${ids.long}`;
+  const routes = {
+    ...vaultRoutes(server),
+    [`GET ${KEY}`]: () => key,
+    [`POST ${KEY}`]: ({ body }: { body: Schemas["SectionKeyBody"] }) => {
+      const { public_key, kem_public_key, wraps, version } = body;
+      key = { ...view, version, public_key, kem_public_key, own_wrap: wraps[0]!.sealed };
+      return key;
+    },
+    [`DELETE ${KEY}`]: () => {
+      key = { ...noKey, version: 1 };
+    },
+  };
+  const app = await open(page, leading(routes));
+  fill({ "Palavra-passe do cofre": PHRASE });
+  await press("Abrir");
+  await see(/A secção usa a chave da equipa/);
+  await press("Criar chave da secção");
+  await see(/tirada da tua cópia/);
+  assert.equal(screen.queryByText("Voltar à chave da equipa"), null);
+  const saved = (app.sent("PUT /me/vault") as { backup: VaultDocument }[]).at(-1)!;
+  const content = (await openContent(saved.backup, vault.key)) as OpenVault["content"];
+  assert.deepEqual(Object.keys(content.trusted_sections ?? {}), [ids.long]);
+  assert.deepEqual(content.trusted, {});
+  await forgetVault(ids.ana);
+
+  window.confirm = () => true;
+  await open(page, asAdmin({ ...routes, ...vaultRoutes(server) }));
+  fill({ "Palavra-passe do cofre": PHRASE });
+  await press("Abrir");
+  await press("Voltar à chave da equipa");
+  await see(/A secção usa a chave da equipa/);
+  await forgetVault(ids.ana);
 });

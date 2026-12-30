@@ -1,23 +1,28 @@
 import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
+import { Link } from "react-router";
 
 import { ask, type Schemas } from "../../api/client.ts";
 import { needsData, STEPS, type Step } from "../../enrollments.ts";
 import { formatCents } from "../../format.ts";
 import { count } from "../../labels.ts";
+import { racePage } from "../../urls.ts";
 import { useAction, useServices } from "../context.tsx";
 import { Action, Check } from "../parts/Form.tsx";
 import { ICONS } from "../parts/icons.ts";
 import { Facts, Page, Section } from "../parts/Page.tsx";
 import { Empty, Failure, Loaded } from "../parts/States.tsx";
+import { buttonClass } from "../parts/styles.ts";
 import { distanceName } from "../race/Distances.tsx";
+import { EntryChoice, useEntry } from "../race/entry.tsx";
 import { useRaceId } from "../race/RacePage.tsx";
-import { useTeam } from "../session.tsx";
+import { sectionOf, useTeam } from "../session.tsx";
 import { AskData } from "./AskData.tsx";
 import { EnrollmentRow } from "./EnrollmentRow.tsx";
 import { SharedData } from "./SharedData.tsx";
 
 type Enrollment = Schemas["EnrollmentView"];
+type Entry = Schemas["SeasonRace"];
 
 /** Where an admin takes the enrollments of a race from interest to bib number. */
 export function EnrollmentsPage() {
@@ -25,22 +30,21 @@ export function EnrollmentsPage() {
   const team = useTeam();
   const raceId = useRaceId();
   const race = useQuery(read.race(team.id, raceId));
-  const query = useQuery(read.enrollments(team.id, raceId));
+  const season = useEntry(raceId);
   return (
     <Page
       title="Inscrições"
       width="wide"
       intro={race.data?.facts.name}
-      back={{ to: `/equipas/${team.id}/provas/${raceId}`, label: "Prova" }}
+      back={{ to: racePage(team.id, raceId, sectionOf(season.data)), label: "Prova" }}
     >
-      <Loaded query={query}>
-        {(rows) =>
-          rows.length > 0 ? (
-            <Enrollments rows={rows} facts={race.data?.facts ?? {}} />
+      <EntryChoice entry={season.data} />
+      <Loaded query={season}>
+        {(entry) =>
+          entry ? (
+            <OfEntry key={entry.entry_id} entry={entry} facts={race.data?.facts ?? {}} />
           ) : (
-            <Empty icon={ICONS.team} title="Ainda ninguém se inscreveu">
-              <p>Os atletas inscrevem-se na página da prova.</p>
-            </Empty>
+            <Empty icon={ICONS.team} title="Esta prova não está na época" />
           )
         }
       </Loaded>
@@ -48,9 +52,36 @@ export function EnrollmentsPage() {
   );
 }
 
+/** The enrollments of the whole team, or of one section. */
+function OfEntry({ entry, facts }: { entry: Entry; facts: Facts }) {
+  const { read } = useServices();
+  const query = useQuery(read.enrollments(useTeam().id, entry.race_id, entry.entry_id));
+  return (
+    <Loaded query={query}>
+      {(rows) =>
+        rows.length > 0 ? (
+          <Enrollments rows={rows} entry={entry} facts={facts} />
+        ) : (
+          <Empty icon={ICONS.team} title="Ainda ninguém se inscreveu">
+            <p>Os atletas inscrevem-se na página da prova.</p>
+          </Empty>
+        )
+      }
+    </Loaded>
+  );
+}
+
 type Facts = Partial<Schemas["RaceView"]["facts"]>;
 
-function Enrollments({ rows, facts }: { rows: readonly Enrollment[]; facts: Facts }) {
+function Enrollments({
+  rows,
+  entry,
+  facts,
+}: {
+  rows: readonly Enrollment[];
+  entry: Entry;
+  facts: Facts;
+}) {
   const [picked, setPicked] = useState<ReadonlySet<string>>(new Set());
   const chosen = rows.filter((row) => picked.has(row.id));
   const pick = (id: string, on: boolean) =>
@@ -78,8 +109,45 @@ function Enrollments({ rows, facts }: { rows: readonly Enrollment[]; facts: Fact
         </ul>
         <Steps chosen={chosen} />
       </Section>
-      <AskData rows={chosen.filter(needsData)} />
-      <SharedData rows={rows.filter((row) => row.data === "ready")} />
+      <PersonalData
+        entry={entry}
+        asked={chosen.filter(needsData)}
+        shared={rows.filter((row) => row.data === "ready")}
+      />
+    </>
+  );
+}
+
+/** Ask for data and open it. An admin of a section does both only when the section has its own key. */
+function PersonalData({
+  entry,
+  asked,
+  shared,
+}: {
+  entry: Entry;
+  asked: readonly Enrollment[];
+  shared: readonly Enrollment[];
+}) {
+  const team = useTeam();
+  const section = sectionOf(entry);
+  if (!team.admin && entry.key_section_id === null) {
+    return (
+      <Section icon={ICONS.data} title="Dados pessoais">
+        <p className="text-sm text-soft">
+          Quem administra a equipa pede e abre os dados dos atletas. Para o fazeres tu, a secção
+          precisa de uma chave própria.
+        </p>
+        <Link to={`/equipas/${team.id}/gerir/seccoes/${section}`} className={buttonClass("quiet")}>
+          <ICONS.password aria-hidden="true" className="size-4" />
+          Ver a chave da secção
+        </Link>
+      </Section>
+    );
+  }
+  return (
+    <>
+      <AskData rows={asked} />
+      <SharedData rows={shared} owner={{ teamId: team.id, sectionId: entry.key_section_id }} />
     </>
   );
 }

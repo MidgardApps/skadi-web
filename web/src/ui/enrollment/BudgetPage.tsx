@@ -3,6 +3,7 @@ import { Link } from "react-router";
 
 import type { Schemas } from "../../api/client.ts";
 import { formatCents } from "../../format.ts";
+import { racePage } from "../../urls.ts";
 import { useServices } from "../context.tsx";
 import { ICONS } from "../parts/icons.ts";
 import { Facts, Page, Section, Wide } from "../parts/Page.tsx";
@@ -50,7 +51,7 @@ export function BudgetPage() {
                 <Totals
                   label="Custos por prova"
                   rows={races}
-                  link={(id) => `/equipas/${team.id}/provas/${id}/inscricoes`}
+                  link={(id) => racePage(team.id, id, section, "/inscricoes")}
                 />
               </Section>
               <Section icon={ICONS.team} title="Por atleta">

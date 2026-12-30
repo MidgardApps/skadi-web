@@ -70,9 +70,9 @@ test("results are listed, confirmed, and deleted", async () => {
   assert.ok(screen.getByText("1:30:00"));
   assert.ok(screen.getByText("6:00 /km"));
   assert.ok(within(section("Por confirmar")).getByText("Desistiu"));
-  await press("Confirmar o resultado de Rui");
-  await press("Apagar o resultado de Rui");
-  await press("Apagar o resultado de Ana");
+  await press("Está certo: o resultado de Rui");
+  await press("Não é: o resultado de Rui");
+  await press("Apagar: o resultado de Ana");
   assert.deepEqual(
     app.server.calls
       .filter((call) => /results\/0/.test(call.name))

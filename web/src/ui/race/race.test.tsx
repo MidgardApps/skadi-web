@@ -30,7 +30,7 @@ import {
 } from "../../test/data.ts";
 import { toLocalInput } from "../../format.ts";
 import { ownKeys } from "../../vault/content.ts";
-import { PHRASE, teamKeyFor, vaultOf } from "../../test/people.ts";
+import { PHRASE, teamKeyFor, vaultOf, vaultRoutes } from "../../test/people.ts";
 import { forgetVault } from "../../vault/store.ts";
 
 afterEach(() => forgetVault(ids.ana));
@@ -632,4 +632,135 @@ test("an admin changes or deletes a race of the team", async () => {
   app.server.table[`GET ${T}/season`] = [];
   await press("Apagar prova");
   assert.equal(app.place(), teamPath);
+});
+
+const LONG = { id: ids.entry, section_id: ids.long, stage: "selected" };
+const SHORT = { id: ids.otherEntry, section_id: ids.short, stage: "candidate" };
+const inSerra = {
+  ...seasonRace,
+  entries: [LONG, SHORT],
+  terms: { ...terms, section_id: ids.long, notes: "Serra vai" },
+};
+const inRoad = {
+  ...seasonRace,
+  entry_id: ids.otherEntry,
+  entries: [LONG, SHORT],
+  terms: { ...terms, stage: "candidate", section_id: ids.short, notes: "Alcatrão pensa" },
+  runners: [],
+};
+const twice = ({ query }: { query: URLSearchParams }) =>
+  query.get("entry_id") === ids.otherEntry ? inRoad : inSerra;
+
+test("a race of two sections shows one at a time, and the address keeps the choice", async () => {
+  const app = await open(
+    PAGE,
+    routes({ [`GET ${S}`]: twice, [`GET ${T}/sections`]: sections, [`PUT ${S}/me`]: undefined }),
+  );
+  await see("Serra vai");
+  const choice = screen.getByRole("group", { name: "Secção desta prova" });
+  assert.equal(within(choice).getByRole("button", { pressed: true }).textContent, "Serra");
+  await press("Quero ir", section("Inscrição"));
+  const put = app.server.calls.find((call) => call.name === `PUT ${S}/me`);
+  assert.equal(put?.query.get("entry_id"), ids.entry);
+  await press("Alcatrão", choice);
+  await see("Alcatrão pensa");
+  assert.equal(app.place(), `${PAGE}?seccao=${ids.short}`);
+  assert.equal(screen.queryByText("Serra vai"), null);
+  assert.ok(section("Gostavas de ir?"));
+  // An address with a section that is not there shows the first one.
+  await app.go(`${PAGE}?seccao=${ids.other}`);
+  await see("Serra vai");
+});
+
+test("a section chooses a race that another one has, with terms of its own", async () => {
+  const alone = { ...inSerra, entries: [LONG] };
+  let season: unknown = alone;
+  const app = await open(
+    PAGE,
+    routes({
+      "GET /auth/me": me("admin"),
+      [`GET ${T}/sections`]: sections,
+      [`GET ${S}`]: (call: { query: URLSearchParams }) => (season === alone ? alone : twice(call)),
+      [`POST ${T}/season`]: () => {
+        season = inSerra;
+        return inRoad;
+      },
+      [`PUT ${S}`]: undefined,
+      [`DELETE ${S}`]: undefined,
+    }),
+  );
+  await press("Escolher também para Alcatrão");
+  await press("Cancelar", section("Escolher também para outra secção"));
+  await press("Escolher também para Alcatrão");
+  const box = section("Escolher também para outra secção");
+  const offered = [...control("Secção", box).querySelectorAll("option")];
+  assert.deepEqual(
+    offered.map((item) => item.textContent),
+    ["Alcatrão"],
+  );
+  await press("Juntar à época", box);
+  const [body] = app.sent(`POST ${T}/season`) as [{ race_id: string; section_id: string }];
+  assert.equal(body.race_id, ids.race);
+  assert.equal(body.section_id, ids.short);
+  await see("Alcatrão pensa");
+  assert.equal(app.place(), `${PAGE}?seccao=${ids.short}`);
+  assert.equal(screen.queryByText(/Escolher também/), null);
+  // With two places, this one can move neither to the other section nor to the whole team.
+  const panel = section("Decisão da equipa");
+  assert.equal(control("Secção", panel).querySelectorAll("option").length, 1);
+  window.confirm = () => true;
+  await press("Tirar da época", panel);
+  const gone = app.server.calls.find((call) => call.name === `DELETE ${S}`);
+  assert.equal(gone?.query.get("entry_id"), ids.otherEntry);
+});
+
+test("an athlete reads who can open the data, and seals it for the section", async () => {
+  const { open: vault, server } = await vaultOf();
+  const owner = { teamId: ids.team, sectionId: ids.long };
+  const { pair, view } = await teamKeyFor({ id: ids.rui, ...ownKeys(vault) }, 3, undefined, owner);
+  const holders = [
+    { user_id: ids.rui, alias: "Rui" },
+    { user_id: ids.third, alias: "Eva" },
+  ];
+  const app = await open(
+    PAGE,
+    routes({
+      ...vaultRoutes(server),
+      [`GET ${T}/sections/${ids.long}/key`]: { ...view, holders },
+      [`GET ${S}`]: {
+        ...inSerra,
+        entries: [LONG],
+        key_section_id: ids.long,
+        mine: { ...enrollment, data: "missing" },
+      },
+      "POST /me/envelopes": {},
+    }),
+  );
+  const box = section("A tua inscrição");
+  await press("Partilhar dados", box);
+  fill({ "Palavra-passe do cofre": PHRASE });
+  await press("Abrir");
+  await see("Rui, Eva");
+  await see(/Impressão da chave da secção/);
+  await press("Partilhar", section("A tua inscrição"));
+  const [sent] = app.sent("POST /me/envelopes") as [Envelope];
+  assert.equal(sent.section_id, ids.long);
+  assert.equal(sent.team_key_version, 3);
+  assert.equal((await openEnvelope(pair, sent)).full_name, "Ana Exemplo da Silva");
+});
+
+test("a key that cannot be read says so, and does not wait for ever", async () => {
+  const { server } = await vaultOf();
+  await open(
+    PAGE,
+    routes({
+      "GET /me/vault": server,
+      [`GET ${T}/key`]: new Reply(500, "broken", "O servidor falhou."),
+      [`GET ${S}`]: { ...seasonRace, mine: { ...enrollment, data: "missing" } },
+    }),
+  );
+  await press("Partilhar dados", section("A tua inscrição"));
+  fill({ "Palavra-passe do cofre": PHRASE });
+  await press("Abrir");
+  await see("O servidor falhou.");
 });

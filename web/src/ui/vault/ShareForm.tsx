@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Link } from "react-router";
 
+import type { KeyOwner } from "../../crypto/envelope.ts";
 import type { FieldName } from "../../crypto/vault.ts";
 import type { OpenVault } from "../../vault/content.ts";
 import { fieldLabel, FIELDS, filled } from "../../vault/fields.ts";
@@ -56,18 +57,18 @@ function FieldChoice({
 }
 
 /** The choices before sharing, and the way to share. */
-export function useShare(open: OpenVault, teamId: string, wanted: readonly FieldName[]) {
+export function useShare(open: OpenVault, owner: KeyOwner, wanted: readonly FieldName[]) {
   const { api } = useServices();
-  const { team, remember, around } = useTrust(open, teamId);
+  const { trusted, remember, around } = useTrust(open, owner);
   const known = new Set(filled(open.content.profile));
   const [chosen, setChosen] = useState(() => new Set(wanted.filter((name) => known.has(name))));
-  const ready = team !== null && chosen.size > 0;
+  const ready = trusted !== null && chosen.size > 0;
 
-  const send = async (target: Omit<Target, "teamId" | "fields">) => {
-    if (!team || !ready) {
-      throw new Error("Escolhe pelo menos um campo e confirma a chave da equipa.");
+  const send = async (target: Omit<Target, "fields">) => {
+    if (!trusted || !ready) {
+      throw new Error("Escolhe pelo menos um campo e confirma a chave.");
     }
-    await share(api, open, team, { ...target, teamId, fields: [...chosen] });
+    await share(api, open, trusted, { ...target, fields: [...chosen] });
     await remember();
   };
 

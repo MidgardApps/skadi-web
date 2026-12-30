@@ -2,14 +2,14 @@ import assert from "node:assert/strict";
 import test from "node:test";
 
 import type { Schemas } from "../api/client.ts";
-import { fingerprint, takeTeamKey } from "../crypto/envelope.ts";
+import { fingerprint, ofTeam, takeKey } from "../crypto/envelope.ts";
 import { newKeyPair, type PublicKeys } from "../crypto/primitives.ts";
 import { fakeApi } from "../test/fakeApi.ts";
 import { ids } from "../test/data.ts";
 import { adminKey, oldPair, person, teamKeyFor, vaultOf } from "../test/people.ts";
 import { ownKeys } from "./content.ts";
 import { keysOf } from "./keys.ts";
-import { chooseReceivers, createTeamKey, grantTeamKey, openTeamKey } from "./teamKey.ts";
+import { chooseReceivers, createKey, grantKey, openOwnKey } from "./teamKey.ts";
 
 type KeyView = Schemas["KeyView"];
 const KEY = `/api/v1/teams/{team_id}/key`;
@@ -23,10 +23,10 @@ test("a team key that is not the one of the listed public key is refused", async
   const { view } = await teamKeyFor({ id: ids.ana, ...ownKeys(open) });
   const other = await newKeyPair();
   await assert.rejects(
-    openTeamKey(open, ids.team, { ...view, public_key: other.publicKey }),
+    openOwnKey(open, ofTeam(ids.team), { ...view, public_key: other.publicKey }),
     /não é a da tua cópia/,
   );
-  assert.equal((await openTeamKey(open, ids.team, view)).publicKey, view.public_key);
+  assert.equal((await openOwnKey(open, ofTeam(ids.team), view)).publicKey, view.public_key);
 });
 
 test("a forged pair that is consistent still cannot be granted, because it changed", async () => {
@@ -39,7 +39,7 @@ test("a forged pair that is consistent still cannot be granted, because it chang
     ...vault,
     content: {
       ...vault.content,
-      trusted: { [ids.team]: await fingerprint(ids.team, real.pair) },
+      trusted: { [ids.team]: await fingerprint(ofTeam(ids.team), real.pair) },
       people: { ...vault.content.people, [ids.rui]: person(rui, true) },
     },
   };
@@ -49,7 +49,7 @@ test("a forged pair that is consistent still cannot be granted, because it chang
   };
   const { api, sent } = fakeApi({ [`POST ${WRAPS}`]: {} });
   await assert.rejects(
-    grantTeamKey(api, open, ids.team, view, view.admins[1]!),
+    grantKey(api, open, ofTeam(ids.team), view, view.admins[1]!),
     /não é a que aceitaste/,
   );
   assert.deepEqual(sent(`POST ${WRAPS}`), []);
@@ -73,15 +73,18 @@ test("an admin whose listed key changed gets no copy", async () => {
   };
   const listed = admin(ids.rui, swapped);
   const { api, sent } = fakeApi({ [`POST ${WRAPS}`]: {} });
-  await assert.rejects(grantTeamKey(api, open, ids.team, view, listed), /ainda não foi confirmada/);
+  await assert.rejects(
+    grantKey(api, open, ofTeam(ids.team), view, listed),
+    /ainda não foi confirmada/,
+  );
   assert.deepEqual(sent(`POST ${WRAPS}`), []);
   // The key that was compared gets its copy, sealed to the key of the vault.
-  await grantTeamKey(api, open, ids.team, view, admin(ids.rui, known));
+  await grantKey(api, open, ofTeam(ids.team), view, admin(ids.rui, known));
   const [body] = sent(`POST ${WRAPS}`) as [Schemas["WrapBody"]];
-  const taken = await takeTeamKey(
+  const taken = await takeKey(
     known,
     body.sealed,
-    { id: ids.team, version: view.version, ...keysOf(view)! },
+    { ...ofTeam(ids.team), version: view.version, ...keysOf(view)! },
     ids.rui,
   );
   assert.equal(taken.publicKey, view.public_key);
@@ -109,6 +112,7 @@ test("a rotation seals only to the own key and to keys that were compared", asyn
     kem_public_key: null,
     usable: false,
     own_wrap: null,
+    holders: [],
     admins: [
       admin(ids.ana, own),
       admin(ids.rui, compared),
@@ -117,7 +121,7 @@ test("a rotation seals only to the own key and to keys that were compared", asyn
     ],
   };
   const { api, sent } = fakeApi({ [`POST ${KEY}`]: {} });
-  const made = await createTeamKey(api, open, ids.team, view);
+  const made = await createKey(api, open, ofTeam(ids.team), view);
   const [body] = sent(`POST ${KEY}`) as [Schemas["KeyBody"]];
   assert.deepEqual(body.wraps.map((wrap) => wrap.user_id).sort(), [ids.ana, ids.rui].sort());
   assert.deepEqual(
@@ -136,10 +140,11 @@ test("a rotation is refused when the server lists another key for the own accoun
     kem_public_key: null,
     usable: false,
     own_wrap: null,
+    holders: [],
     admins: [admin(ids.ana, await newKeyPair())],
   };
   const { api, sent } = fakeApi({ [`POST ${KEY}`]: {} });
-  await assert.rejects(createTeamKey(api, open, ids.team, view), /não é a do teu cofre/);
+  await assert.rejects(createKey(api, open, ofTeam(ids.team), view), /não é a do teu cofre/);
   assert.deepEqual(sent(`POST ${KEY}`), []);
 });
 
@@ -155,6 +160,7 @@ test("an admin of a vault without a list of people trusts nobody by first use", 
     kem_public_key: null,
     usable: false,
     own_wrap: null,
+    holders: [],
     admins: [listed],
   };
   assert.deepEqual(chooseReceivers(open, view).skipped, [listed]);
@@ -169,11 +175,11 @@ test("a new key skips an admin who has no key of protocol 2, also one that was c
   const { view } = await teamKeyFor({ id: ids.ana, ...ownKeys(vault) });
   assert.deepEqual(chooseReceivers(open, { ...view, admins: [listed] }).skipped, [listed]);
   const { api, sent } = fakeApi({ [`POST ${WRAPS}`]: {} });
-  await assert.rejects(grantTeamKey(api, open, ids.team, view, listed), /tem de abrir o cofre/);
+  await assert.rejects(grantKey(api, open, ofTeam(ids.team), view, listed), /tem de abrir o cofre/);
   assert.deepEqual(sent(`POST ${WRAPS}`), []);
   // The key of before still goes to them.
   const old = await teamKeyFor({ id: ids.ana, ...ownKeys(vault) }, 1, oldPair(await newKeyPair()));
-  await grantTeamKey(api, open, ids.team, old.view, listed);
+  await grantKey(api, open, ofTeam(ids.team), old.view, listed);
   const [body] = sent(`POST ${WRAPS}`) as [Schemas["WrapBody"]];
   assert.equal("kem_ciphertext" in body.sealed, false);
 });
@@ -186,6 +192,6 @@ test("a vault without the second key creates no team key", async () => {
     oldPair(await newKeyPair()),
   );
   const { api, sent } = fakeApi({ [`POST ${KEY}`]: {} });
-  await assert.rejects(createTeamKey(api, open, ids.team, view), /ainda não tem a cifra nova/);
+  await assert.rejects(createKey(api, open, ofTeam(ids.team), view), /ainda não tem a cifra nova/);
   assert.deepEqual(sent(`POST ${KEY}`), []);
 });

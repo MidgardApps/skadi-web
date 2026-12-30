@@ -16,9 +16,9 @@ import { useMe, useTeam } from "../session.tsx";
 type Trip = Schemas["TripView"];
 
 /** Shared cars and lodging for a race. */
-export function Trips({ raceId }: { raceId: string }) {
+export function Trips({ raceId, entryId }: { raceId: string; entryId: string }) {
   const { read } = useServices();
-  const query = useQuery(read.trips(useTeam().id, raceId));
+  const query = useQuery(read.trips(useTeam().id, raceId, entryId));
   const [offering, setOffering] = useState(false);
   return (
     <Section
@@ -32,7 +32,9 @@ export function Trips({ raceId }: { raceId: string }) {
         )
       }
     >
-      {offering ? <Offer raceId={raceId} onDone={() => setOffering(false)} /> : null}
+      {offering ? (
+        <Offer raceId={raceId} entryId={entryId} onDone={() => setOffering(false)} />
+      ) : null}
       <Loaded query={query}>
         {(trips) =>
           trips.length > 0 ? (
@@ -50,14 +52,22 @@ export function Trips({ raceId }: { raceId: string }) {
   );
 }
 
-function Offer({ raceId, onDone }: { raceId: string; onDone: () => void }) {
+function Offer({
+  raceId,
+  entryId,
+  onDone,
+}: {
+  raceId: string;
+  entryId: string;
+  onDone: () => void;
+}) {
   const { api } = useServices();
   const path = { team_id: useTeam().id, race_id: raceId };
   const offer = useAction(
     (form: FormData) =>
       ask(
         api.POST("/api/v1/teams/{team_id}/season/{race_id}/trips", {
-          params: { path },
+          params: { path, query: { entry_id: entryId } },
           body: {
             kind: value(form, "kind") as "car" | "lodging",
             place: value(form, "place"),

@@ -3,6 +3,8 @@
 import { queryOptions } from "@tanstack/react-query";
 
 import { allPages } from "./paging.ts";
+import type { KeyOwner } from "../crypto/envelope.ts";
+import { readView } from "../vault/teamKey.ts";
 import { ask, askPage, Problem, type Api, type Schemas } from "./client.ts";
 
 type Window = { first?: string; last?: string };
@@ -20,6 +22,12 @@ function team(teamId: string) {
 
 function race(teamId: string, raceId: string) {
   return { params: { path: { team_id: teamId, race_id: raceId } } };
+}
+
+/** One place of a race in the season. Without `entryId` the server picks one. */
+function entry(teamId: string, raceId: string, entryId: string | undefined) {
+  const { path } = race(teamId, raceId).params;
+  return { params: { path, query: { entry_id: entryId } } };
 }
 
 async function readMe(api: Api): Promise<Schemas["Me"] | null> {
@@ -148,10 +156,11 @@ export function reads(api: Api) {
         refetchInterval: (query) =>
           query.state.data?.some((row) => row.state === "sending") ? 5_000 : false,
       }),
-    teamKey: (id: string) =>
+    /** The key of a team, or of a section of it. */
+    key: (owner: KeyOwner) =>
       queryOptions({
-        queryKey: ["team-key", id],
-        queryFn: () => ask(api.GET("/api/v1/teams/{team_id}/key", team(id))),
+        queryKey: ["key", owner.teamId, owner.sectionId],
+        queryFn: () => readView(api, owner),
       }),
     races: (id: string, query: Window = {}) =>
       queryOptions({
@@ -200,16 +209,21 @@ export function reads(api: Api) {
             }),
           ),
       }),
-    seasonRace: (id: string, raceId: string) =>
+    seasonRace: (id: string, raceId: string, entryId?: string) =>
       queryOptions({
-        queryKey: ["season-race", id, raceId],
-        queryFn: () => readSeasonRace(api, id, raceId),
+        queryKey: ["season-race", id, raceId, entryId],
+        queryFn: () => readSeasonRace(api, id, raceId, entryId),
       }),
-    enrollments: (id: string, raceId: string) =>
+    enrollments: (id: string, raceId: string, entryId: string) =>
       queryOptions({
-        queryKey: ["enrollments", id, raceId],
+        queryKey: ["enrollments", id, raceId, entryId],
         queryFn: () =>
-          ask(api.GET("/api/v1/teams/{team_id}/season/{race_id}/enrollments", race(id, raceId))),
+          ask(
+            api.GET(
+              "/api/v1/teams/{team_id}/season/{race_id}/enrollments",
+              entry(id, raceId, entryId),
+            ),
+          ),
       }),
     budget: (id: string, year: number, sectionId?: string) =>
       queryOptions({
@@ -232,11 +246,13 @@ export function reads(api: Api) {
         queryFn: () =>
           ask(api.GET("/api/v1/teams/{team_id}/races/{race_id}/ratings", race(id, raceId))),
       }),
-    trips: (id: string, raceId: string) =>
+    trips: (id: string, raceId: string, entryId: string) =>
       queryOptions({
-        queryKey: ["trips", id, raceId],
+        queryKey: ["trips", id, raceId, entryId],
         queryFn: () =>
-          ask(api.GET("/api/v1/teams/{team_id}/season/{race_id}/trips", race(id, raceId))),
+          ask(
+            api.GET("/api/v1/teams/{team_id}/season/{race_id}/trips", entry(id, raceId, entryId)),
+          ),
       }),
     history: (id: string) =>
       queryOptions({
@@ -404,9 +420,12 @@ async function readSeasonRace(
   api: Api,
   id: string,
   raceId: string,
+  entryId?: string,
 ): Promise<Schemas["SeasonRace"] | null> {
   try {
-    return await ask(api.GET("/api/v1/teams/{team_id}/season/{race_id}", race(id, raceId)));
+    return await ask(
+      api.GET("/api/v1/teams/{team_id}/season/{race_id}", entry(id, raceId, entryId)),
+    );
   } catch (error) {
     if (error instanceof Problem && error.status === 404) {
       return null;

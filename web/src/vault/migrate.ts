@@ -1,11 +1,11 @@
 /** Give a vault from before protocol 1.1 its list of people, once (spec section 4). */
 
 import { ask, type Api, type Schemas } from "../api/client.ts";
-import { takeTeamKey } from "../crypto/envelope.ts";
+import { ofTeam, takeKey } from "../crypto/envelope.ts";
 import type { PublicKeys } from "../crypto/primitives.ts";
 import { ownKeys, withContent, type OpenVault, type Person } from "./content.ts";
 import { keysOf } from "./keys.ts";
-import { withTeam } from "./trust.ts";
+import { withOwner } from "./trust.ts";
 
 interface Membership {
   id: string;
@@ -37,8 +37,8 @@ async function ownTeamKeys(
   if (!listed || !key.own_wrap) {
     return null;
   }
-  const team = { id: teamId, version: key.version, ...listed };
-  return takeTeamKey(ownKeys(open), key.own_wrap, team, open.document.user_id).catch(() => null);
+  const team = { ...ofTeam(teamId), version: key.version, ...listed };
+  return takeKey(ownKeys(open), key.own_wrap, team, open.document.user_id).catch(() => null);
 }
 
 /**
@@ -67,7 +67,7 @@ export async function addPeople(
     const keys =
       content.trusted[team.id] === undefined ? await ownTeamKeys(open, team.id, key) : null;
     if (keys) {
-      content = { ...content, ...(await withTeam(content, team.id, keys)) };
+      content = { ...content, ...(await withOwner(content, ofTeam(team.id), keys)) };
     }
   }
   return withContent(open, { ...content, people });

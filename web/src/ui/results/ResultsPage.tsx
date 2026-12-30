@@ -13,7 +13,7 @@ import { ICONS } from "../parts/icons.ts";
 import { Badge, Page, Section } from "../parts/Page.tsx";
 import { Empty, Failure, Loaded } from "../parts/States.tsx";
 import { useRaceId } from "../race/RacePage.tsx";
-import { sectionOf, useDecides, useMe, useTeam } from "../session.tsx";
+import { useDecidesAny, useMe, useTeam } from "../session.tsx";
 import { EntryForm } from "./EntryForm.tsx";
 import { PageSearch } from "./PageSearch.tsx";
 import { ImportResults } from "./ImportResults.tsx";
@@ -28,7 +28,7 @@ export function ResultsPage() {
   const race = useQuery(read.race(team.id, raceId));
   const results = useQuery(read.results(team.id, raceId));
   const season = useQuery(read.seasonRace(team.id, raceId));
-  const decides = useDecides(sectionOf(season.data));
+  const decides = useDecidesAny(season.data);
   return (
     <Page
       title="Resultados"
@@ -191,7 +191,7 @@ function ResultActions({ row }: { row: Result }) {
         <Action
           icon={ICONS.check}
           busy={confirm.busy}
-          label={`Confirmar o resultado de ${row.alias}`}
+          label={`Está certo: o resultado de ${row.alias}`}
           onClick={() => confirm.act()}
         >
           Está certo
@@ -201,7 +201,7 @@ function ResultActions({ row }: { row: Result }) {
         look="link"
         busy={remove.busy}
         confirm={`Apagar o resultado de ${row.alias}?`}
-        label={`Apagar o resultado de ${row.alias}`}
+        label={`${row.confirmed ? "Apagar" : "Não é"}: o resultado de ${row.alias}`}
         onClick={() => remove.act()}
       >
         {row.confirmed ? "Apagar" : "Não é"}

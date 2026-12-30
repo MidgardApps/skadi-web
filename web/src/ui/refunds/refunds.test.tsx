@@ -244,8 +244,8 @@ test("an admin opens the account, approves, and marks as paid", async () => {
       return refund;
     },
   });
-  await press("Ver a conta de Rui");
-  await unlock("Ver a conta de Rui").catch(() => undefined);
+  await press("Ver dados da conta de Rui");
+  await unlock("Ver dados da conta de Rui").catch(() => undefined);
   await press("Abrir");
   await see("PT50 0002 0123 1234 5678 9015 4");
   await see("Rui Exemplo");
@@ -272,7 +272,7 @@ test("a document for another amount, or that was changed, shows no account", asy
       [LIST]: [refund],
       [`POST ${ONE}/open`]: answer,
     });
-    await press("Ver a conta de Rui");
+    await press("Ver dados da conta de Rui");
     fill({ "Palavra-passe do cofre": PHRASE });
     await press("Abrir", section("Abrir o cofre"));
     await press("Abrir");

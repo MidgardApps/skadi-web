@@ -8,7 +8,7 @@ import { Page, Section } from "../parts/Page.tsx";
 import { Loaded, Message } from "../parts/States.tsx";
 import { useTeam } from "../session.tsx";
 import { OwnerPanel } from "../team/OwnerPanel.tsx";
-import { TeamKeyPanel } from "../team/TeamKeyPanel.tsx";
+import { KeyPanel } from "../team/KeyPanel.tsx";
 
 /** The name, the home, and the key of the team. */
 export function SettingsPage() {
@@ -17,7 +17,7 @@ export function SettingsPage() {
   return (
     <Page title="Definições">
       <Home />
-      <TeamKeyPanel />
+      <KeyPanel />
       {owner ? <OwnerPanel /> : null}
     </Page>
   );

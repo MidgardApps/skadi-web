@@ -326,6 +326,7 @@ test("a question is answered with the chosen fields", async () => {
       team_id: ids.team,
       race_id: ids.race,
       distance_id: ids.short,
+      key_section_id: null,
       fields: ["full_name", "tax_number", "license_number"],
       expires_at: inDays(2),
     },
@@ -344,7 +345,7 @@ test("a question is answered with the chosen fields", async () => {
   await press("Abrir");
   await see("Pedido da equipa Lebres");
   await see(/Falta no teu cofre: Licença FPA ou ATRP/);
-  await see(/É a primeira vez que partilhas com esta equipa/);
+  await see(/É a primeira vez que partilhas com a chave da equipa/);
   fill({ NIF: false, "Nome completo": false });
   assert.equal(
     screen.getByRole<HTMLButtonElement>("button", { name: "Partilhar estes campos" }).disabled,
@@ -369,6 +370,7 @@ test("a changed team key needs an answer, and a team without a key cannot receiv
     team_id: ids.team,
     race_id: ids.race,
     distance_id: null,
+    key_section_id: null,
     fields: ["full_name"],
     expires_at: inDays(2),
   };

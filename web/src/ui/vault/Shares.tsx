@@ -79,7 +79,8 @@ function useTeamName(id: string): string {
 function Question({ open, question }: { open: OpenVault; question: Schemas["QuestionView"] }) {
   const { api } = useServices();
   const team = useTeamName(question.team_id);
-  const share = useShare(open, question.team_id, question.fields as FieldName[]);
+  const owner = { teamId: question.team_id, sectionId: question.key_section_id };
+  const share = useShare(open, owner, question.fields as FieldName[]);
   const answer = useAction((form: FormData) =>
     share.send({
       raceId: question.race_id,
@@ -166,7 +167,7 @@ function Shared({ row }: { row: Schemas["SharedView"] }) {
           icon={ICONS.remove}
           look="danger"
           busy={revoke.busy}
-          confirm="Retirar esta partilha? A equipa deixa de poder abrir os dados."
+          confirm="Retirar esta partilha? Quem tem a chave deixa de poder abrir os dados."
           onClick={() => revoke.act()}
         >
           Retirar

@@ -1,4 +1,4 @@
-/** Team keys and the envelopes that only a team can open. */
+/** Keys of teams and of their sections, and the envelopes that only those can open. */
 
 import type { components } from "../api/schema.d.ts";
 import {
@@ -24,6 +24,7 @@ import {
   unseal,
   type Bound,
   type KeyPair,
+  type Protocol,
   type PublicKeys,
   type Sealed,
 } from "./primitives.ts";
@@ -37,18 +38,41 @@ type Address = Omit<Envelope, "sealed">;
 const PADDING = 1024;
 const BASE32 = "ABCDEFGHIJKLMNOPQRSTUVWXYZ234567";
 
-function teamKeyContext(teamId: string, version: number, adminId: string): Bound {
-  return (protocol) => context(`skadi/team-key/${protocol}`, teamId, version, adminId);
+/** Whose key it is: the one of a team, or the one of a section of it (protocol 2.1). */
+export interface KeyOwner {
+  teamId: string;
+  /** Empty for the key of the team. */
+  sectionId: string | null;
 }
 
-/** Seal the private team key to one admin. A copy has the protocol of the key, and never a weaker one. */
-export async function giveTeamKey(
+/** The key of the whole team. */
+export const ofTeam = (teamId: string): KeyOwner => ({ teamId, sectionId: null });
+
+/** A section started with protocol 2, so a message of protocol 1 is never one of a section. */
+function onlySecond(protocol: Protocol): void {
+  if (protocol !== 2) {
+    throw new Error("the key of a section needs protocol 2");
+  }
+}
+
+function keyContext({ teamId, sectionId }: KeyOwner, version: number, adminId: string): Bound {
+  return (protocol) => {
+    if (sectionId === null) {
+      return context(`skadi/team-key/${protocol}`, teamId, version, adminId);
+    }
+    onlySecond(protocol);
+    return context("skadi/section-key/1", teamId, sectionId, version, adminId);
+  };
+}
+
+/** Seal the private key to one admin. A copy has the protocol of the key, and never a weaker one. */
+export async function giveKey(
   pair: KeyPair,
   admin: PublicKeys & { id: string },
-  teamId: string,
+  owner: KeyOwner,
   version: number,
 ): Promise<Sealed> {
-  const about = teamKeyContext(teamId, version, admin.id);
+  const about = keyContext(owner, version, admin.id);
   const curve = fromBase64(pair.privateKey);
   if (pair.kemSeed === null) {
     return seal({ publicKey: admin.publicKey, kemPublicKey: null }, curve, about);
@@ -61,22 +85,22 @@ export async function giveTeamKey(
 
 const NO_KEM_PAIR = { kemSeed: null, kemPublicKey: null };
 
-/** The server lists a public key for a team key that its private key does not have. */
+/** The server lists a public key that the private key does not have. */
 export class KeyMismatch extends Error {}
 
-/** Open the own copy of the private team key, and refuse one that does not belong to the listed public key. */
-export async function takeTeamKey(
+/** Open the own copy of a private key, and refuse one that does not belong to the listed public key. */
+export async function takeKey(
   own: KeyPair,
   wrap: Sealed,
-  team: PublicKeys & { id: string; version: number },
+  listed: PublicKeys & KeyOwner & { version: number },
   adminId: string,
 ): Promise<KeyPair> {
-  const opened = await unseal(own, wrap, teamKeyContext(team.id, team.version, adminId));
+  const opened = await unseal(own, wrap, keyContext(listed, listed.version, adminId));
   const seedBytes = wrap.kem_ciphertext ? SEED_BYTES : 0;
   const privateKey = toBase64(opened.slice(seedBytes));
   const kem = seedBytes ? kemPairOf(opened.slice(0, seedBytes)) : NO_KEM_PAIR;
-  if (kem.kemPublicKey !== team.kemPublicKey || !(await holds(privateKey, team.publicKey))) {
-    throw new KeyMismatch("the team key does not match the public key that the server lists");
+  if (kem.kemPublicKey !== listed.kemPublicKey || !(await holds(privateKey, listed.publicKey))) {
+    throw new KeyMismatch("the key does not match the public key that the server lists");
   }
   // The public keys are the derived ones, never the copy of the server.
   return { publicKey: await publicKeyOf(privateKey), privateKey, ...kem };
@@ -93,25 +117,31 @@ function printOf(digest: Bytes): string {
   return (letters.join("").match(/.{4}/g) ?? []).join(" ");
 }
 
-async function printOfKeys(owner: "team" | "user", id: string, keys: PublicKeys): Promise<string> {
-  const { publicKey, kemPublicKey } = keys;
-  const head = prefix(`skadi/${owner}-public/${kemPublicKey === null ? 1 : 2}`, id);
+async function printOfKeys(head: Bytes, { publicKey, kemPublicKey }: PublicKeys): Promise<string> {
   // It covers both keys, so nobody can swap one of them without a sign.
   return printOf(await sha256(concat(head, fromBase64(publicKey), fromBase64(kemPublicKey ?? ""))));
 }
 
+const protocolOf = (keys: PublicKeys): Protocol => (keys.kemPublicKey === null ? 1 : 2);
+
 /** Return the text that athletes and admins compare. */
-export const fingerprint = (teamId: string, keys: PublicKeys): Promise<string> =>
-  printOfKeys("team", teamId, keys);
+export async function fingerprint(owner: KeyOwner, keys: PublicKeys): Promise<string> {
+  const protocol = protocolOf(keys);
+  if (owner.sectionId === null) {
+    return printOfKeys(prefix(`skadi/team-public/${protocol}`, owner.teamId), keys);
+  }
+  onlySecond(protocol);
+  return printOfKeys(prefix("skadi/section-public/1", owner.sectionId), keys);
+}
 
 /** Return the text that two admins compare to confirm the keys of one of them (protocol 1.1). */
 export const userFingerprint = (userId: string, keys: PublicKeys): Promise<string> =>
-  printOfKeys("user", userId, keys);
+  printOfKeys(prefix(`skadi/user-public/${protocolOf(keys)}`, userId), keys);
 
 /** What the caller asked for. An envelope for anything else is refused without a try. */
-export interface Expected {
-  teamId: string;
-  teamKeyVersion: number;
+export interface Expected extends KeyOwner {
+  /** The version of the key of the team, or of the section. */
+  keyVersion: number;
   raceId: string;
   athleteId: string;
   /** The distance of the enrollment, or the race when it has none. */
@@ -125,7 +155,8 @@ export function checkAddress(envelope: Envelope, expected: Expected): boolean {
   const ends = Date.parse(envelope.expires_at);
   const matches: [unknown, unknown][] = [
     [envelope.team_id, expected.teamId],
-    [envelope.team_key_version, expected.teamKeyVersion],
+    [envelope.section_id ?? null, expected.sectionId],
+    [envelope.team_key_version, expected.keyVersion],
     [envelope.race_id, expected.raceId],
     [envelope.athlete_id, expected.athleteId],
     [envelope.distance_id, expected.distanceId],
@@ -134,18 +165,22 @@ export function checkAddress(envelope: Envelope, expected: Expected): boolean {
 }
 
 function envelopeContext(address: Address): Bound {
-  return (protocol) =>
-    context(
-      `skadi/envelope/${protocol}`,
-      address.team_id,
-      address.team_key_version,
-      address.race_id,
-      address.distance_id,
-      address.athlete_id,
-      address.id,
-      [...address.fields].sort().join(","),
-      instant(address.expires_at),
-    );
+  const rest = [
+    address.team_key_version,
+    address.race_id,
+    address.distance_id,
+    address.athlete_id,
+    address.id,
+    [...address.fields].sort().join(","),
+    instant(address.expires_at),
+  ];
+  return (protocol) => {
+    if (!address.section_id) {
+      return context(`skadi/envelope/${protocol}`, address.team_id, ...rest);
+    }
+    onlySecond(protocol);
+    return context("skadi/section-envelope/1", address.team_id, address.section_id, ...rest);
+  };
 }
 
 /** Write the plaintext of an envelope or a refund. The spaces hide the length of the values. */
@@ -155,9 +190,9 @@ export function padded(fields: Readonly<Record<string, string>>): Bytes {
   return concat(body, utf8(" ".repeat(spaces)));
 }
 
-/** Encrypt some fields of a profile for one team, race, and time. */
+/** Encrypt some fields of a profile for one team or section, race, and time. */
 export async function sealEnvelope(
-  team: PublicKeys,
+  receiver: PublicKeys,
   address: Omit<Address, "fields"> & { fields: FieldName[] },
   profile: Profile,
 ): Promise<Envelope> {
@@ -172,7 +207,7 @@ export async function sealEnvelope(
     expires_at: instant(address.expires_at),
   };
   const plain = padded(chosen as Readonly<Record<string, string>>);
-  return { ...full, sealed: await seal(team, plain, envelopeContext(full)) };
+  return { ...full, sealed: await seal(receiver, plain, envelopeContext(full)) };
 }
 
 /** Keep the fields that the envelope names, and only when they are short text. */
@@ -189,8 +224,8 @@ function checked(value: unknown, names: readonly string[]): Profile {
   return Object.fromEntries(entries) as Profile;
 }
 
-/** Open an envelope with the private team key. */
-export async function openEnvelope(teamKey: KeyPair, envelope: Envelope): Promise<Profile> {
-  const opened = await unseal(teamKey, envelope.sealed, envelopeContext(envelope));
+/** Open an envelope with the private key of the team, or of the section. */
+export async function openEnvelope(key: KeyPair, envelope: Envelope): Promise<Profile> {
+  const opened = await unseal(key, envelope.sealed, envelopeContext(envelope));
   return checked(JSON.parse(text(opened)), envelope.fields);
 }

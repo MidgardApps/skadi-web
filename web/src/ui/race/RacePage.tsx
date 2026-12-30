@@ -1,11 +1,11 @@
 import { useQuery } from "@tanstack/react-query";
 import { ExternalLink } from "lucide-react";
-import { Link, useParams } from "react-router";
+import { Link, useLocation, useParams } from "react-router";
 
 import type { Schemas } from "../../api/client.ts";
 import { formatCents, formatMoment, formatRaceDay, today } from "../../format.ts";
 import { changeName, provider, raceTone, raceType, reputation } from "../../labels.ts";
-import { safeHref } from "../../urls.ts";
+import { racePage, safeHref } from "../../urls.ts";
 import { useServices } from "../context.tsx";
 import { ICONS, raceIcon } from "../parts/icons.ts";
 import { Badge, Facts, Page, Section, Wide } from "../parts/Page.tsx";
@@ -15,6 +15,7 @@ import { RaceCircuits } from "../circuits/RaceCircuits.tsx";
 import { RefundPanel } from "../refunds/RefundPanel.tsx";
 import { sectionOf, useDecides, useTeam } from "../session.tsx";
 import { Distances } from "./Distances.tsx";
+import { EntryChoice, useEntry } from "./entry.tsx";
 import { RaceState } from "./RaceCard.tsx";
 import { Ratings } from "./Ratings.tsx";
 import { Roster } from "./Roster.tsx";
@@ -38,7 +39,7 @@ export function RacePage() {
   const team = useTeam();
   const raceId = useRaceId();
   const race = useQuery(read.race(team.id, raceId));
-  const season = useQuery(read.seasonRace(team.id, raceId));
+  const season = useEntry(raceId);
   return (
     <Loaded query={race}>
       {(found) => (
@@ -55,9 +56,10 @@ function RaceContent({ race, entry }: { race: Race; entry: Schemas["SeasonRace"]
   return (
     <Page title={facts.name} back={{ to: "..", label: "Época" }} intro={null}>
       <Head race={race} section={sectionOf(entry)} />
+      <EntryChoice entry={entry} />
       {past ? null : <Answer race={race} entry={entry} />}
       <TeamLinks race={race} chosen={chosen} past={past} />
-      <Together race={race} entry={entry} trips={chosen !== null && !past} />
+      <Together race={race} entry={entry} past={past} />
       <Distances race={race} />
       <Prices race={race} />
       {/* After what decides, and before the map. */}
@@ -74,7 +76,7 @@ function RaceContent({ race, entry }: { race: Race; entry: Schemas["SeasonRace"]
 /** What the team asks about a coming race: to sign up, or to vote. */
 function Answer({ race, entry }: { race: Race; entry: Schemas["SeasonRace"] | null }) {
   if (entry?.terms.stage === "selected") {
-    return <Signup race={race} entry={entry} />;
+    return <Signup key={entry.entry_id} race={race} entry={entry} />;
   }
   return entry?.terms.stage === "candidate" ? (
     <Vote raceId={race.id} section={sectionOf(entry)} />
@@ -90,16 +92,19 @@ function ranIn(entry: Schemas["SeasonRace"] | null): boolean {
 function Together({
   race,
   entry,
-  trips,
+  past,
 }: {
   race: Race;
   entry: Schemas["SeasonRace"] | null;
-  trips: boolean;
+  past: boolean;
 }) {
+  const chosen = entry?.terms.stage === "selected" ? entry : null;
   return (
     <>
-      {entry?.terms.stage === "selected" ? <Roster race={race} entry={entry} /> : null}
-      {trips ? <Trips raceId={race.id} /> : null}
+      {chosen ? <Roster race={race} entry={chosen} /> : null}
+      {chosen && !past ? (
+        <Trips key={chosen.entry_id} raceId={race.id} entryId={chosen.entry_id} />
+      ) : null}
       <RefundPanel raceId={race.id} mine={entry?.mine ?? null} />
     </>
   );
@@ -175,11 +180,12 @@ function TeamLinks({
 }) {
   const team = useTeam();
   const decides = useDecides(sectionOf(chosen));
-  const here = `/equipas/${team.id}/provas/${race.id}`;
+  const here = racePage(team.id, race.id);
+  const { search } = useLocation();
   return (
     <div className="flex flex-wrap gap-2 empty:hidden">
       {chosen && decides ? (
-        <Link to={`${here}/inscricoes`} className={buttonClass("quiet")}>
+        <Link to={`${here}/inscricoes${search}`} className={buttonClass("quiet")}>
           <ICONS.people aria-hidden="true" className="size-4" />
           Gerir inscrições
         </Link>

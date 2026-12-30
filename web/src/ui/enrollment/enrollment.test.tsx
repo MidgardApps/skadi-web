@@ -7,7 +7,18 @@ import { sealEnvelope } from "../../crypto/envelope.ts";
 import type { FieldName, Profile } from "../../crypto/vault.ts";
 import { registrationTable, shown } from "../../enrollments.ts";
 import { fill, open, press, Reply, section, see, until, type Routes } from "../../test/app.tsx";
-import { enrollment, ids, inDays, me, race, teamPath } from "../../test/data.ts";
+import {
+  enrollment,
+  ids,
+  inDays,
+  me,
+  race,
+  seasonRace,
+  sections,
+  team,
+  teamPath,
+  terms,
+} from "../../test/data.ts";
 import { ownKeys } from "../../vault/content.ts";
 import type { PublicKeys } from "../../crypto/primitives.ts";
 import { PHRASE, PROFILE, teamKeyFor, vaultOf } from "../../test/people.ts";
@@ -44,6 +55,7 @@ const eva: Schemas["EnrollmentView"] = {
 const routes = (change: Routes = {}): Routes => ({
   "GET /auth/me": me("admin"),
   [`GET ${T}/races/${ids.race}`]: race,
+  [`GET ${T}/season/${ids.race}`]: seasonRace,
   [LIST]: [enrollment, rui, eva],
   ...change,
 });
@@ -277,4 +289,67 @@ test("the budget adds up the season by race and by athlete", async () => {
   app.server.table[`GET ${T}/budget`] = { races: [], athletes: [] };
   await press("Ano seguinte");
   await see("Sem custos neste ano");
+});
+
+const leads = (key_section_id: string | null): Routes => ({
+  "GET /auth/me": me(),
+  [`GET ${T}`]: { ...team, role: "athlete", leads: [ids.long] },
+  [`GET ${T}/sections`]: sections,
+  [`GET ${T}/season/${ids.race}`]: {
+    ...seasonRace,
+    entries: [{ id: ids.entry, section_id: ids.long, stage: "selected" }],
+    key_section_id,
+    terms: { ...terms, section_id: ids.long },
+  },
+});
+
+test("an admin of a section opens data only with a key of the section", async () => {
+  const ready = { ...enrollment, status: "approved", data: "ready" };
+  await open(PAGE, routes({ ...leads(null), [LIST]: [ready] }));
+  const box = section("Dados pessoais");
+  assert.equal(screen.queryByText("Dados partilhados"), null);
+  assert.equal(
+    within(box).getByRole("link", { name: "Ver a chave da secção" }).getAttribute("href"),
+    `${teamPath}/gerir/seccoes/${ids.long}`,
+  );
+
+  const { open: vault, server } = await vaultOf();
+  const owner = { teamId: ids.team, sectionId: ids.long };
+  const { pair, view } = await teamKeyFor({ id: ids.ana, ...ownKeys(vault) }, 2, undefined, owner);
+  const envelope = await sealEnvelope(
+    pair,
+    {
+      id: ids.other,
+      team_id: ids.team,
+      section_id: ids.long,
+      team_key_version: 2,
+      race_id: ids.race,
+      distance_id: enrollment.distance_id!,
+      athlete_id: enrollment.user_id,
+      fields: ["full_name"],
+      expires_at: inDays(2),
+    },
+    PROFILE,
+  );
+  const app = await open(
+    PAGE,
+    routes({
+      ...leads(ids.long),
+      "GET /me/vault": server,
+      [LIST]: [ready],
+      [`GET ${T}/sections/${ids.long}/key`]: view,
+      [`POST ${T}/envelopes/open`]: [envelope],
+    }),
+  );
+  fill({ "Palavra-passe do cofre": PHRASE });
+  await press("Abrir");
+  await press("Abrir dados");
+  await see("Ana Exemplo da Silva");
+  const list = app.server.calls.find((call) => call.name === LIST);
+  assert.equal(list?.query.get("entry_id"), ids.entry);
+});
+
+test("a race that is not in the season has no enrollments", async () => {
+  await open(PAGE, routes({ [`GET ${T}/season/${ids.race}`]: new Reply(404, "not_found") }));
+  await see("Esta prova não está na época");
 });

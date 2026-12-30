@@ -4,6 +4,7 @@ import { Link } from "react-router";
 import type { Schemas } from "../../api/client.ts";
 import { formatRaceDay } from "../../format.ts";
 import { count } from "../../labels.ts";
+import { racePage } from "../../urls.ts";
 import { useServices } from "../context.tsx";
 import { ICONS } from "../parts/icons.ts";
 import { Page } from "../parts/Page.tsx";
@@ -31,7 +32,7 @@ export function ReviewsPage() {
           rows.length > 0 ? (
             <ul className="space-y-3">
               {rows.map((row) => (
-                <Review key={row.race_id} row={row} />
+                <Review key={row.entry_id} row={row} />
               ))}
             </ul>
           ) : (
@@ -57,7 +58,7 @@ function Review({ row }: { row: Schemas["Review"] }) {
         <div className="min-w-0 space-y-1">
           <h2 className="text-base font-semibold break-words">
             <Link
-              to={`/equipas/${useTeam().id}/provas/${row.race_id}`}
+              to={racePage(useTeam().id, row.race_id, row.section_id)}
               className="text-ink underline-offset-4 hover:underline"
             >
               {row.name}

@@ -105,6 +105,17 @@ export function useDecides(sectionId: string | null): boolean {
   return admin || (sectionId !== null && leads.includes(sectionId));
 }
 
+/**
+ * Tell whether the account decides about the results and circuits of a race. They belong to the race, so
+ * an admin of any section that goes is enough.
+ */
+export function useDecidesAny(entry: Schemas["SeasonRace"] | null | undefined): boolean {
+  const { admin } = useTeam();
+  const leads = useLeads();
+  const mine = entry?.entries.some(({ section_id: id }) => id !== null && leads.includes(id));
+  return admin || Boolean(mine);
+}
+
 /** Show the pages below only to members, or only to admins of the team. */
 export function InTeam({ admins = false }: { admins?: boolean }) {
   const team = useMaybeTeam();

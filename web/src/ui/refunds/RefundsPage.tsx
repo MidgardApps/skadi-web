@@ -99,7 +99,7 @@ function Documents({
     return (
       <Action
         icon={ICONS.visible}
-        label={`Ver a conta de ${refund.alias}`}
+        label={`Ver dados da conta de ${refund.alias}`}
         onClick={() => onLook(true)}
       >
         Ver dados da conta

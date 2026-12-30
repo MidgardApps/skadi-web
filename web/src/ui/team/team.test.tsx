@@ -3,7 +3,7 @@ import test, { afterEach } from "node:test";
 import { fireEvent, screen, within } from "@testing-library/react";
 
 import type { Schemas } from "../../api/client.ts";
-import { fingerprint, takeTeamKey, userFingerprint } from "../../crypto/envelope.ts";
+import { fingerprint, ofTeam, takeKey, userFingerprint } from "../../crypto/envelope.ts";
 import { newKeyPair } from "../../crypto/primitives.ts";
 import {
   control,
@@ -64,6 +64,7 @@ const none: Schemas["KeyView"] = {
   kem_public_key: null,
   usable: false,
   own_wrap: null,
+  holders: [],
   admins: [],
 };
 
@@ -206,11 +207,11 @@ test("the team key is created on the device, with a copy for the own key and the
     body.wraps.map((wrap) => wrap.user_id),
     [ids.ana, ids.rui],
   );
-  const taken = await takeTeamKey(
+  const taken = await takeKey(
     rui,
     body.wraps[1]!.sealed,
     {
-      id: ids.team,
+      ...ofTeam(ids.team),
       version: 1,
       publicKey: body.public_key,
       kemPublicKey: body.kem_public_key ?? null,
@@ -249,7 +250,7 @@ test("an admin compares the key of another admin, then gives access, and can cha
   await until(() => assert.equal(app.sent(`POST ${T}/key/1/wraps`).length, 1));
   const [wrap] = app.sent(`POST ${T}/key/1/wraps`) as [Schemas["WrapBody"]];
   assert.equal(
-    (await takeTeamKey(rui, wrap.sealed, { id: ids.team, version: 1, ...pair }, ids.rui))
+    (await takeKey(rui, wrap.sealed, { ...ofTeam(ids.team), version: 1, ...pair }, ids.rui))
       .privateKey,
     pair.privateKey,
   );
@@ -275,7 +276,7 @@ test("the fingerprint comes from the opened key, and a key that changed blocks e
   const real = await teamKeyFor({ id: ids.ana, ...own });
   const forged = await teamKeyFor({ id: ids.ana, ...own });
   const known = await withContent(vault, {
-    trusted: { [ids.team]: await fingerprint(ids.team, real.pair) },
+    trusted: { [ids.team]: await fingerprint(ofTeam(ids.team), real.pair) },
     people: {
       ...vault.content.people,
       [ids.rui]: person(rui, true),
@@ -293,7 +294,7 @@ test("the fingerprint comes from the opened key, and a key that changed blocks e
   fill({ "Palavra-passe do cofre": PHRASE });
   await press("Abrir");
   await see("A chave da equipa não é a que aceitaste.");
-  await see(await fingerprint(ids.team, forged.pair));
+  await see(await fingerprint(ofTeam(ids.team), forged.pair));
   await press("Dar acesso a Rui");
   await see(/não é a que aceitaste/);
   assert.deepEqual(app.sent(`POST ${T}/key/1/wraps`), []);

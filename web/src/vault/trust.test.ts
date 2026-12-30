@@ -1,12 +1,12 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
-import { userFingerprint } from "../crypto/envelope.ts";
+import { ofTeam, userFingerprint } from "../crypto/envelope.ts";
 import { newKeyPair, type PublicKeys } from "../crypto/primitives.ts";
 import { ids } from "../test/data.ts";
 import { adminKey, oldPair, person, vaultOf } from "../test/people.ts";
 import { ownKeys, type Content } from "./content.ts";
-import { checkAdmin, checkTeam, printOfAdmin, rememberTeam, trustAdmin } from "./trust.ts";
+import { checkAdmin, checkOwner, printOfAdmin, rememberKey, trustAdmin } from "./trust.ts";
 
 const admin = (user_id: string, keys: PublicKeys | null) => adminKey(user_id, "Alguém", keys);
 const K = { publicKey: "K", kemPublicKey: "K2" };
@@ -85,17 +85,17 @@ test("a team with a key of protocol 2 never goes back to protocol 1", async () =
   const { open } = await vaultOf();
   const keys = await newKeyPair();
   const old = oldPair(keys);
-  assert.equal((await checkTeam(open, ids.team, old)).trust, "new");
-  const first = await rememberTeam(ids.team, old)(open);
+  assert.equal((await checkOwner(open, ofTeam(ids.team), old)).trust, "new");
+  const first = await rememberKey(ofTeam(ids.team), old)(open);
   assert.deepEqual(first.content.kem_teams, []);
-  assert.equal((await checkTeam(first, ids.team, old)).trust, "known");
-  assert.equal((await checkTeam(first, ids.team, keys)).trust, "changed");
-  const second = await rememberTeam(ids.team, keys)(first);
+  assert.equal((await checkOwner(first, ofTeam(ids.team), old)).trust, "known");
+  assert.equal((await checkOwner(first, ofTeam(ids.team), keys)).trust, "changed");
+  const second = await rememberKey(ofTeam(ids.team), keys)(first);
   assert.deepEqual(second.content.kem_teams, [ids.team]);
-  assert.equal((await checkTeam(second, ids.team, keys)).trust, "known");
-  await assert.rejects(checkTeam(second, ids.team, old), /mais fraca/);
-  assert.equal((await checkTeam(second, ids.other, old)).trust, "new");
+  assert.equal((await checkOwner(second, ofTeam(ids.team), keys)).trust, "known");
+  await assert.rejects(checkOwner(second, ofTeam(ids.team), old), /mais fraca/);
+  assert.equal((await checkOwner(second, ofTeam(ids.other), old)).trust, "new");
   // Another key of protocol 2 is the usual change, and the team stays in the list once.
-  const third = await rememberTeam(ids.team, await newKeyPair())(second);
+  const third = await rememberKey(ofTeam(ids.team), await newKeyPair())(second);
   assert.deepEqual(third.content.kem_teams, [ids.team]);
 });

@@ -52,6 +52,8 @@ export interface Content {
   trusted: Record<string, string>;
   /** The teams in `trusted` whose key had protocol 2. They never go back to protocol 1. */
   kem_teams?: string[];
+  /** Fingerprints of the keys of sections that this person accepted, by section (protocol 2.1). */
+  trusted_sections?: Record<string, string>;
   /** The user keys that this vault trusts, by user id. A vault from before 1.1 has none until migrated. */
   people?: Record<string, Person>;
   audit: AuditCopy;

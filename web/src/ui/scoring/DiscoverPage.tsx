@@ -113,6 +113,7 @@ function Catalog({
         <ActiveFilters filters={filters} onChange={change} />
         <Results
           key={JSON.stringify(filters)}
+          section={section}
           races={found}
           ranked={ranked}
           scoring={scoring}
@@ -226,6 +227,7 @@ function FilterPanel({
 }
 
 interface ResultsProps {
+  section: string | undefined;
   races: Schemas["RaceCard"][];
   ranked: ReadonlyMap<string, RankedRace>;
   scoring: Scoring;
@@ -265,15 +267,14 @@ function Results({ races, ranked, ...settings }: ResultsProps) {
 }
 
 function Candidate({
+  section,
   race,
   ranked,
   scoring,
   weights,
-}: {
+}: Omit<ResultsProps, "races" | "ranked"> & {
   race: Schemas["RaceCard"];
   ranked: RankedRace | undefined;
-  scoring: Scoring;
-  weights: readonly number[];
 }) {
   const km = ranked?.home_km;
   const badges = (
@@ -284,7 +285,7 @@ function Candidate({
     </>
   );
   return (
-    <RaceCard race={race} badges={badges}>
+    <RaceCard race={race} section={section} badges={badges}>
       {ranked ? <Breakdown scoring={scoring} weights={weights} ranked={ranked} /> : null}
       <VoteCount raceId={race.id} />
     </RaceCard>
