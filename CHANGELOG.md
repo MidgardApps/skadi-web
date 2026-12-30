@@ -7,6 +7,35 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.13.0] - 2026-12-30
+
+### Added
+
+- The climb ("D+") next to each distance, in lists, sign-up, runners, enrolments, and results. A trail distance
+  without one says "D+ por anunciar".
+- A section filter in "Estatísticas", so trail runners see their own kilometres and climb.
+- The key of the second factor can be typed or copied, with the account and the settings that an app asks for.
+- "A equipa paga tudo" as the subsidy of a race. New races start with it.
+- A weekly check that the read tokens of this repository end within 90 days.
+
+### Changed
+
+- The deadline of the team starts two days before the race closes. While nobody knows that date, it stays empty
+  and says why.
+- Every hour is chosen as 00 to 23, whatever the language of the browser.
+- The preset in use is marked in "Critérios", and "Próprias" brings the own numbers back.
+- It needs skadi-api 1.16.0.
+
+### Removed
+
+- The preset "Estrada e Trail", and "Prioridade" and "Ajuste de qualidade" of a race.
+
+### Fixed
+
+- A click on a tab of a scrolled page hid the title and the tabs under the bar of the app.
+- A copy that the browser refuses is now said, also for recovery codes.
+- "Decisão da equipa" is right after the prices, and no longer below the map.
+
 ## [1.12.0] - 2026-12-30
 
 ### Added

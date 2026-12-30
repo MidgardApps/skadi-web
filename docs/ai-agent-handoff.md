@@ -38,10 +38,14 @@ Living snapshot for the next agent. The backlog is [issues.yml](issues.yml). Gua
 | `SKW-030` Vault in plain words | Done in 1.11.0. `web/src/ui/vault/SafetyPage.tsx`, `web/src/vault/fields.ts` (`newProblems`) |
 | `SKW-031` Shared parts and icons | Done in 1.11.0. `web/src/ui/parts/` (`icons.ts`, `DateField`, `FilePicker`, `Choices`, `Chips`), `web/e2e/review.ts` |
 | `SKW-032` Release check and registry list | Done in 1.11.0. `.github/workflows/release.yml`, `registry-sweep.yml` |
-| `SKW-033` Administration | Done in 1.12.0. `web/src/ui/admin/` (`ProofForm` for changes that need the password), `web/e2e/administration.spec.ts` with invented answers |
+| `SKW-033` Administration | Done in 1.12.0. `web/src/ui/admin/` (`ProofForm` for changes that need the password), `web/e2e/administration.spec.ts` |
 | `SKW-034` Protocol 2 | Done in 1.12.0. `web/src/crypto/primitives.ts` (`seal` chooses the protocol by the KEM key of the receiver), `withKem` in `web/src/vault/content.ts`, `kem_teams` and `checkTeam` in `web/src/vault/trust.ts` |
 | `SKW-035` Page of a result | Done in 1.12.0. `web/src/ui/results/PageSearch.tsx`, `waitFor` in `web/src/listLayout.ts` |
 | `SKW-036` Stolen passwords | Done in 1.12.0. `newPasswordOf` in `web/src/leaked.ts`. Tests have no `fetch`, so a test that needs an answer replaces it |
+| `SKW-037` Bar and tabs in sight | Done in 1.13.0. `useRouteFocus` in `web/src/ui/parts/Live.tsx`, `web/e2e/place.spec.ts`. `administration.spec.ts` uses the real API |
+| `SKW-038` Fewer questions | Done in 1.13.0. `suggestedDeadline` in `web/src/ui/race/TermsPanel.tsx`, hours in `DateField`, presets in `ScoringPage.tsx` |
+| `SKW-039` Climb | Done in 1.13.0. `web/src/climb.ts`, `SectionFilter` in `StatisticsPage.tsx` |
+| `SKW-040` Typed key | Done in 1.13.0. `TypedKey` in `web/src/ui/account/Factor.tsx`, `web/src/ui/parts/CopyButton.tsx` |
 
 ## Commands / CI
 
@@ -74,7 +78,9 @@ Pinned reusable workflows: `commondevops` v6.33.0, `containerdevops` 6.27.0, `no
 - `web/src/ui/team/photo.ts` strips the colour profile that Chrome and Safari write into a canvas file. The API
   refuses any metadata. Check a change there with `sh scripts/e2e.sh sections`, because jsdom has no canvas.
 - An icon comes from `ICONS` in `web/src/ui/parts/icons.ts`, so the same thing always looks the same. Text stays next to it.
-- Every date uses `DateField`. A test chooses one with `chooseDate`, in `web/src/test/app.tsx` and in `web/e2e/people.ts`.
+- Every date uses `DateField`. A test chooses one with `chooseDate`, in `web/src/test/app.tsx` and in `web/e2e/people.ts`. An hour is two lists, "hora" and "minuto".
+- `docker-compose.e2e.yml` invites `chefe-desktop@example.org` and `chefe-mobile@example.org` and makes them app
+  admins with the console of skadi-api. A test opens the mail, and turns the factor on with `turnFactorOn`.
 - `review` in `web/e2e/review.ts` fails when a text with a line of its own ends before 85 % of its card. Do not limit the
   width of a text inside a card.
 - Pages below `/perfil` and `/cofre` are in no team: a part that calls `useTeam` breaks there. Pass the team to it.
@@ -94,6 +100,11 @@ Pinned reusable workflows: `commondevops` v6.33.0, `containerdevops` 6.27.0, `no
 
 ## Known pitfalls
 
+- The bar on top is sticky. A focus or a scroll to an element must stop short of it: `scroll-padding-block` in `web/src/index.css`
+  does that, and links inside of the bar have a negative `scroll-margin-block`, or a focus in the bar would move the page.
+- A click of Playwright can scroll the page first. To test a place on the page, use `page.mouse.click` on the box of the element.
+- A second run of the browser tests on a stack that stayed up (`KEEP_STACK=1`) gets 429 for new accounts after some runs, and the
+  invitations of the app admins are used up. Start a new stack for a whole run.
 - skadi-api 1.9.0 and later allow 1800 requests in a minute for each address. A page needs 8 on average, and the
   browser tests send up to 1600 in a minute, so `docker-compose.e2e.yml` sets `REQUESTS_PER_MINUTE` to 0.
 - The repository moved to `MidgardApps`; the shared workflows stay with `pirlruc`. Their CI images are private packages, so
@@ -162,5 +173,6 @@ Pinned reusable workflows: `commondevops` v6.33.0, `containerdevops` 6.27.0, `no
 - Teams by permission and the state of invitations (1.10.0 on 2026-12-29): SKW-026, with skadi-api 1.12.0.
 - Wave 14 (1.11.0 on 2026-12-30): SKW-027 to SKW-032, with skadi-api 1.13.0.
 - Wave 14 (1.12.0 on 2026-12-30): SKW-033 to SKW-036, with skadi-api 1.14.0.
+- Wave 15, first step (1.13.0 on 2026-12-30): SKW-037 to SKW-040, with skadi-api 1.16.0.
 
-*Last updated: 2026-12-30 — 1.12.0 has the administration pages, protocol 2 (P-256 and ML-KEM-768 together), the page of an own result, and the check for leaked passwords. It needs skadi-api 1.14.0, which the contract names. skadi-api 1.14.0 starts 1.11.0, and 1.14.1 starts this image.*
+*Last updated: 2026-12-30 — 1.13.0 keeps the bar in sight, shows the climb, suggests the terms, and lets the key of the second factor be typed. It needs skadi-api 1.16.0, which the contract names. skadi-api 1.16.1 starts this image.*
