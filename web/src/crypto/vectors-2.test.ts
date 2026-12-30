@@ -20,6 +20,7 @@ import {
   newKeyPair,
   seal,
   unseal,
+  publicKeyOf,
   type KeyPair,
   type Protocol,
   type Sealed,
@@ -137,11 +138,39 @@ test("a copy has the protocol of the team key, and never a weaker one", async ()
     giveTeamKey(teamPair, { id: ids.admin, ...oldPair(adminPair) }, ids.team, 2),
     /no key of protocol 2/,
   );
+  const wrap = await giveTeamKey(teamPair, { id: ids.admin, ...adminPair }, ids.team, 2);
+  assert.ok(wrap.kem_ciphertext);
+  const second = { ...info, version: 2 };
+  assert.deepEqual(await takeTeamKey(adminPair, wrap, second, ids.admin), teamPair);
+  await assert.rejects(takeTeamKey(adminPair, wrap, second, ids.team), "it is for one admin");
   // A key of protocol 1 stays one, also for an admin who has both keys.
   const old = await giveTeamKey(oldPair(teamPair), { id: ids.admin, ...adminPair }, ids.team, 1);
   assert.equal("kem_ciphertext" in old, false);
   const listed = { id: ids.team, version: 1, publicKey: team.public_key, kemPublicKey: null };
   assert.deepEqual(await takeTeamKey(adminPair, old, listed, ids.admin), oldPair(teamPair));
+});
+
+test("a damaged private key is refused, wherever the damage is", async () => {
+  const key = fromBase64(team.private_key);
+  const changed = (at: number, value: number): Bytes => {
+    const copy = key.slice();
+    copy[at] = value;
+    return copy;
+  };
+  const head = key.indexOf(0x04, 20);
+  const bad: [string, Bytes][] = [
+    ["empty", key.slice(0, 0)],
+    ["one byte", key.slice(0, 1)],
+    ["cut in the scalar", key.slice(0, 40)],
+    ["another outer kind", changed(0, 0x31)],
+    ["another wrapped kind", changed(head, 0x03)],
+    ["a length of three bytes", changed(1, 0x83)],
+    ["a length past the end", changed(1, 0x82)],
+  ];
+  for (const [name, bytes] of bad) {
+    await assert.rejects(publicKeyOf(toBase64(bytes)), /not a (P-256 )?private key/, name);
+  }
+  assert.equal(await publicKeyOf(team.private_key), team.public_key);
 });
 
 test("two messages with the same content share nothing", async () => {
