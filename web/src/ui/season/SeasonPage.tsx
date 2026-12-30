@@ -2,6 +2,7 @@ import { useQuery } from "@tanstack/react-query";
 import { Link } from "react-router";
 
 import type { Schemas } from "../../api/client.ts";
+import { climbText } from "../../climb.ts";
 import { formatMoment, formatMonth, today } from "../../format.ts";
 import { groupBy } from "../../group.ts";
 import { enrollmentStatus, stageName, statusTone } from "../../labels.ts";
@@ -150,11 +151,13 @@ function Months({ view, cards }: { view: View; cards: readonly Card[] }) {
 }
 
 /** The own place in a race, if the member has one. */
-function OwnPlace({ mine }: { mine: Card["mine"] }) {
+function OwnPlace({ race, mine }: Pick<Card, "race" | "mine">) {
+  const run = race.distances.find((item) => item.id === mine?.distance_id);
   return mine && mine.status !== "cancelled" ? (
     <Badge tone={statusTone(mine.status)}>
       {enrollmentStatus(mine.status)}
       {mine.distance_name ? ` · ${mine.distance_name}` : ""}
+      {run?.elevation_gain_m ? ` · ${climbText(run.elevation_gain_m, race.event_type)}` : ""}
     </Badge>
   ) : null;
 }
@@ -165,7 +168,7 @@ function SeasonRow({ card: { race, terms, mine, going } }: { card: Card }) {
     <>
       <SectionBadge id={terms.section_id} />
       {candidate ? <Badge tone="special">{stageName("candidate")}</Badge> : null}
-      <OwnPlace mine={mine} />
+      <OwnPlace race={race} mine={mine} />
     </>
   );
   return (

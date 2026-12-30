@@ -61,7 +61,7 @@ export function EntryForm({ race, own }: { race: Race; own?: Result }) {
         error={save.error}
       >
         <div className="grid gap-4 sm:grid-cols-2">
-          <CourseFields distances={distances} own={own} />
+          <CourseFields distances={distances} type={race.facts.event_type} own={own} />
           <Select
             label="Como correu"
             name="outcome"

@@ -2,6 +2,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 
 import { ask, type Schemas } from "../../api/client.ts";
+import { withClimb } from "../../climb.ts";
 import { formatCents, formatMoment, isOver } from "../../format.ts";
 import { enrollmentStatus, statusTone } from "../../labels.ts";
 import { priceNow, teamShare } from "../../pricing.ts";
@@ -18,7 +19,7 @@ import { useTeam } from "../session.tsx";
 import { VaultGate } from "../vault/Gate.tsx";
 import { useShare } from "../vault/ShareForm.tsx";
 import { useVault } from "../vault/VaultProvider.tsx";
-import { activeDistances } from "./Distances.tsx";
+import { activeDistances, distanceName } from "./Distances.tsx";
 
 type Race = Schemas["RaceView"];
 type Entry = Schemas["SeasonRace"];
@@ -141,7 +142,7 @@ function SignupForm({
         busy={signUp.busy || sharing?.ready === false}
         error={signUp.error}
       >
-        <DistancePicker {...choice} />
+        <DistancePicker {...choice} type={race.facts.event_type} />
         <Check
           label="Tenho licença federativa"
           help="Pode haver um preço próprio, e o seguro já está incluído na licença."
@@ -163,7 +164,12 @@ function SignupForm({
   );
 }
 
-function DistancePicker({ distances, distanceId, setDistanceId }: ReturnType<typeof useChoice>) {
+function DistancePicker({
+  distances,
+  distanceId,
+  setDistanceId,
+  type,
+}: ReturnType<typeof useChoice> & { type: string | undefined }) {
   return distances.length > 0 ? (
     <div role="group" aria-label="A tua distância" className="flex flex-wrap gap-2">
       {distances.map((item) => (
@@ -174,7 +180,7 @@ function DistancePicker({ distances, distanceId, setDistanceId }: ReturnType<typ
           onClick={() => setDistanceId(item.id)}
           className={choiceClass(item.id === distanceId)}
         >
-          {item.name}
+          {withClimb(item.name, item.elevation_gain_m, type)}
         </button>
       ))}
     </div>
@@ -237,7 +243,7 @@ function Mine({
       title="A tua inscrição"
       actions={<Badge tone={statusTone(mine.status)}>{enrollmentStatus(mine.status)}</Badge>}
     >
-      <MyCosts mine={mine} />
+      <MyCosts race={race} mine={mine} />
       {open ? (
         <>
           <DataState race={race} entry={entry} mine={mine} />
@@ -252,12 +258,12 @@ function Mine({
   );
 }
 
-function MyCosts({ mine }: { mine: Enrollment }) {
+function MyCosts({ race, mine }: { race: Race; mine: Enrollment }) {
   const price = mine.actual_price_cents ?? mine.quoted_price_cents;
   return (
     <Facts
       rows={[
-        ["Distância", mine.distance_name || "Por escolher"],
+        ["Distância", distanceName(race.facts, mine) || "Por escolher"],
         ["Dorsal", mine.bib],
         ["Preço", price === null ? null : formatCents(price)],
         ["A equipa paga", mine.team_share_cents ? formatCents(mine.team_share_cents) : null],

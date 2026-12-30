@@ -2,7 +2,7 @@ import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 
 import { ask, type Schemas } from "../../api/client.ts";
-import { formatKm, formatTime } from "../../format.ts";
+import { formatTime } from "../../format.ts";
 import { count, OUTCOMES } from "../../labels.ts";
 import { readList, waitFor, type MaskedColumn } from "../../listLayout.ts";
 import { courseOf, matchedEntry, type Course } from "../../resultEntry.ts";
@@ -14,6 +14,7 @@ import { Section } from "../parts/Page.tsx";
 import { Failure, Loaded, Message } from "../parts/States.tsx";
 import { TableInput } from "../parts/TableInput.tsx";
 import { useTeam } from "../session.tsx";
+import { courses } from "./course.tsx";
 
 type Race = Schemas["RaceView"];
 
@@ -164,9 +165,7 @@ function Review({ race, lines, wanted, busy, onSend }: ReviewProps) {
           onChange={(event) => setDistance(event.target.value)}
           options={[
             [OWN, "Distância de cada inscrição"],
-            ...distances.map(
-              (item) => [item.id, `${item.name} (${formatKm(item.distance_km)})`] as const,
-            ),
+            ...courses(distances, race.facts.event_type),
           ]}
         />
       ) : null}

@@ -91,7 +91,7 @@ function Search({ race, address, waiting }: { race: Race; address?: string; wait
         defaultValue={address}
       />
       <div className="grid gap-4 sm:grid-cols-2">
-        <CourseFields distances={distances} />
+        <CourseFields distances={distances} type={race.facts.event_type} />
         <NameOnPage />
       </div>
     </Form>

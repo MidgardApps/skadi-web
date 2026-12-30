@@ -1,6 +1,7 @@
 /** What an athlete ran: a distance of the race, or one that the athlete describes. */
 
 import type { Schemas } from "../../api/client.ts";
+import { withClimb } from "../../climb.ts";
 import { formatKm } from "../../format.ts";
 import { courseOf, type Course } from "../../resultEntry.ts";
 import { Input, numeric, Select, value } from "../parts/Form.tsx";
@@ -8,8 +9,23 @@ import { Input, numeric, Select, value } from "../parts/Form.tsx";
 type Result = Schemas["ResultView"];
 export type Distances = NonNullable<Schemas["RaceView"]["facts"]["distances"]>;
 
+/** The distances of a race as choices, each with its length and climb. */
+export const courses = (distances: Distances, type: string | undefined) =>
+  distances.map((item): [string, string] => [
+    item.id,
+    withClimb(`${item.name} (${formatKm(item.distance_km)})`, item.elevation_gain_m, type),
+  ]);
+
 /** Choose a distance of the race, or describe one when the race has none. */
-export function CourseFields({ distances, own }: { distances: Distances; own?: Result }) {
+export function CourseFields({
+  distances,
+  type,
+  own,
+}: {
+  distances: Distances;
+  type: string | undefined;
+  own?: Result;
+}) {
   if (distances.length > 0) {
     const chosen = distances.find((item) => item.distance_km === own?.distance_km) ?? distances[0];
     return (
@@ -17,7 +33,7 @@ export function CourseFields({ distances, own }: { distances: Distances; own?: R
         label="Distância"
         name="distance"
         defaultValue={chosen?.id}
-        options={distances.map((item) => [item.id, `${item.name} (${formatKm(item.distance_km)})`])}
+        options={courses(distances, type)}
       />
     );
   }

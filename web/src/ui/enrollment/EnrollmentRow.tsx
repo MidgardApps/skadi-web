@@ -14,10 +14,13 @@ type Change = Schemas["EnrollmentChange"];
 /** One enrollment: who, how much, and whether the data is there. */
 export function EnrollmentRow({
   row,
+  distance,
   picked,
   onPick,
 }: {
   row: Enrollment;
+  /** The name of the distance, with its climb. */
+  distance: string;
   picked: boolean;
   onPick: (on: boolean) => void;
 }) {
@@ -36,7 +39,7 @@ export function EnrollmentRow({
             <Badge tone={statusTone(row.status)}>{enrollmentStatus(row.status)}</Badge>
             {needsData(row) ? <DataBadge row={row} /> : null}
           </span>
-          <span className="block text-sm text-soft">{summary(row)}</span>
+          <span className="block text-sm text-soft">{summary(row, distance)}</span>
           <Rise row={row} />
         </span>
       </label>
@@ -59,12 +62,12 @@ export function EnrollmentRow({
   );
 }
 
-function summary(row: Enrollment): string {
+function summary(row: Enrollment, distance: string): string {
   const price = formatCents(
     row.actual_price_cents ?? row.quoted_price_cents ?? row.today?.price_cents,
   );
   const parts = [
-    row.distance_name,
+    distance,
     row.federated ? "federado" : "",
     `${price}, equipa ${formatCents(row.team_share_cents)}`,
     PAYMENTS[row.payment] ?? "",

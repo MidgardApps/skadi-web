@@ -2,6 +2,7 @@ import { useQuery } from "@tanstack/react-query";
 import { useState, type PointerEvent } from "react";
 
 import type { Schemas } from "../../api/client.ts";
+import { climbText, withClimb } from "../../climb.ts";
 import { CHART, drawProfile, sampleAt } from "../../elevation.ts";
 import { formatKm, formatMetres, formatMoment } from "../../format.ts";
 import { safeHref } from "../../urls.ts";
@@ -17,6 +18,15 @@ type Distance = Schemas["Distance"];
 /** Return the distances that the organizer still offers. */
 export function activeDistances(race: Race): Distance[] {
   return (race.facts.distances ?? []).filter((item) => item.is_active !== false);
+}
+
+/** Name a distance of a race with its climb. An athlete who chose none, or an old one, keeps the name. */
+export function distanceName(
+  facts: Partial<Race["facts"]>,
+  { distance_id: id, distance_name: name }: { distance_id: string | null; distance_name: string },
+): string {
+  const known = facts.distances?.find((item) => item.id === id);
+  return known ? withClimb(name, known.elevation_gain_m, facts.event_type) : name;
 }
 
 /** The distances of a race, one at a time. */
@@ -44,7 +54,7 @@ export function Distances({ race }: { race: Race }) {
           ))}
         </div>
       ) : null}
-      <OneDistance raceId={race.id} distance={distance} />
+      <OneDistance raceId={race.id} type={race.facts.event_type} distance={distance} />
     </Section>
   );
 }
@@ -52,7 +62,15 @@ export function Distances({ race }: { race: Race }) {
 const optional = <T,>(value: T | null | undefined, show: (value: T) => string) =>
   value === null || value === undefined ? null : show(value);
 
-function OneDistance({ raceId, distance }: { raceId: string; distance: Distance }) {
+function OneDistance({
+  raceId,
+  type,
+  distance,
+}: {
+  raceId: string;
+  type: string | undefined;
+  distance: Distance;
+}) {
   const track = safeHref(distance.gpx_url);
   const map = safeHref(distance.course_map_url);
   return (
@@ -61,7 +79,7 @@ function OneDistance({ raceId, distance }: { raceId: string; distance: Distance 
       <Facts
         rows={[
           ["Distância", formatKm(distance.distance_km)],
-          ["Subida (D+)", optional(distance.elevation_gain_m, formatMetres)],
+          ["Subida (D+)", climbText(distance.elevation_gain_m, type).replace("D+ ", "") || null],
           ["Descida (D−)", optional(distance.elevation_loss_m, formatMetres)],
           ["Altitude máxima", optional(distance.max_altitude_m, formatMetres)],
           ["Partida", optional(distance.start_datetime, formatMoment)],

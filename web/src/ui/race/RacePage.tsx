@@ -57,15 +57,16 @@ function RaceContent({ race, entry }: { race: Race; entry: Schemas["SeasonRace"]
       <Head race={race} section={sectionOf(entry)} />
       {past ? null : <Answer race={race} entry={entry} />}
       <TeamLinks race={race} chosen={chosen} past={past} />
-      <Together raceId={race.id} entry={entry} trips={chosen !== null && !past} />
+      <Together race={race} entry={entry} trips={chosen !== null && !past} />
       <Distances race={race} />
       <Prices race={race} />
+      {/* After what decides, and before the map. */}
+      <TermsPanel race={race} entry={entry} />
       <Details facts={facts} />
       <RaceCircuits raceId={race.id} entry={entry} />
       <Spot facts={facts} />
       <Ratings race={race} ran={past && ranIn(entry)} />
       <News raceId={race.id} />
-      <TermsPanel race={race} entry={entry} />
     </Page>
   );
 }
@@ -87,19 +88,19 @@ function ranIn(entry: Schemas["SeasonRace"] | null): boolean {
 
 /** Who goes, how they get there, and what the team pays back. */
 function Together({
-  raceId,
+  race,
   entry,
   trips,
 }: {
-  raceId: string;
+  race: Race;
   entry: Schemas["SeasonRace"] | null;
   trips: boolean;
 }) {
   return (
     <>
-      {entry?.terms.stage === "selected" ? <Roster entry={entry} /> : null}
-      {trips ? <Trips raceId={raceId} /> : null}
-      <RefundPanel raceId={raceId} mine={entry?.mine ?? null} />
+      {entry?.terms.stage === "selected" ? <Roster race={race} entry={entry} /> : null}
+      {trips ? <Trips raceId={race.id} /> : null}
+      <RefundPanel raceId={race.id} mine={entry?.mine ?? null} />
     </>
   );
 }

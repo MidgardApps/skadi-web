@@ -3,7 +3,8 @@ import { useState } from "react";
 
 import { ask, type Schemas } from "../../api/client.ts";
 import { raceYears } from "../../dateParts.ts";
-import { fromLocalInput, toLocalInput, today } from "../../format.ts";
+import { withClimb } from "../../climb.ts";
+import { formatMoment, fromLocalInput, toLocalInput, today } from "../../format.ts";
 import { options, STAGES } from "../../labels.ts";
 import { useAction, useServices } from "../context.tsx";
 import { DateField } from "../parts/DateField.tsx";
@@ -17,25 +18,21 @@ import { activeDistances } from "./Distances.tsx";
 type Race = Schemas["RaceView"];
 type Terms = Schemas["Terms"];
 
+// "all" is only a choice of this form. The API gets 100 percent.
 const SUBSIDIES: [string, string][] = [
-  ["none", "O atleta paga tudo"],
+  ["all", "A equipa paga tudo"],
   ["percent", "Percentagem do preço"],
   ["cap", "Valor fixo, no máximo"],
+  ["none", "O atleta paga tudo"],
 ];
-const OPINIONS: [string, string][] = [
-  ["2", "Muito acima"],
-  ["1", "Acima"],
-  ["0", "Normal"],
-  ["-1", "Abaixo"],
-  ["-2", "Muito abaixo"],
-];
+const DAY = 86_400_000;
 
 const NOTHING: Terms = {
   stage: "selected",
   deadline: null,
   distance_ids: [],
-  subsidy_kind: "none",
-  subsidy_value: 0,
+  subsidy_kind: "percent",
+  subsidy_value: 100,
   priority: 0,
   quality: 0,
   notes: "",
@@ -70,6 +67,9 @@ function Notes({ text }: { text: string }) {
 /** Read the subsidy. People write euros, and the API wants cents. */
 function subsidy(form: FormData): Pick<Terms, "subsidy_kind" | "subsidy_value"> {
   const kind = value(form, "subsidy_kind");
+  if (kind === "all") {
+    return { subsidy_kind: "percent", subsidy_value: 100 };
+  }
   const amount = numeric(form, "subsidy_value") ?? 0;
   return {
     subsidy_kind: kind,
@@ -83,21 +83,29 @@ function readTerms(form: FormData): Schemas["TermsBody"] {
     deadline: fromLocalInput(value(form, "deadline")),
     distance_ids: form.getAll("distance_ids").map(String),
     ...subsidy(form),
-    priority: numeric(form, "priority") ?? 0,
-    quality: numeric(form, "quality") ?? 0,
     notes: value(form, "notes"),
     // Without sections there is no such field, and the API keeps what it has.
     ...(form.has("section_id") ? { section_id: value(form, "section_id") || null } : {}),
   } as Schemas["TermsBody"];
 }
 
-/** Suggest a deadline two days before the price rises. */
-function suggestedDeadline(race: Race): string | null {
-  const ends = (race.facts.enrollment_windows ?? []).map(
-    (item) => Date.parse(item.closes_at) - 2 * 86_400_000,
-  );
-  const next = ends.filter((time) => time > Date.now()).sort((a, b) => a - b)[0];
-  return next === undefined ? null : new Date(next).toISOString();
+/** Suggest a deadline two days before the race stops taking sign-ups, and say where it comes from. */
+function suggestedDeadline(race: Race): { deadline: string | null; why: string } {
+  const ends = (race.facts.enrollment_windows ?? []).map((item) => Date.parse(item.closes_at));
+  if (ends.length === 0) {
+    return { deadline: null, why: "A data de fecho ainda não é conhecida." };
+  }
+  // The API takes no deadline after the race.
+  const close = Math.min(Math.max(...ends), Date.parse(race.facts.start_date) + DAY);
+  const closes = formatMoment(new Date(close).toISOString());
+  if (close - 2 * DAY <= Date.now()) {
+    const verb = close > Date.now() ? "fecham" : "fecharam";
+    return { deadline: null, why: `As inscrições da prova ${verb} a ${closes}.` };
+  }
+  return {
+    deadline: new Date(close - 2 * DAY).toISOString(),
+    why: `Dois dias antes de as inscrições da prova fecharem, a ${closes}.`,
+  };
 }
 
 function TermsForm({
@@ -111,7 +119,8 @@ function TermsForm({
 }) {
   const { api } = useServices();
   const path = { team_id: useTeam().id, race_id: race.id };
-  const known = terms ?? { ...NOTHING, deadline: suggestedDeadline(race) };
+  const suggested = suggestedDeadline(race);
+  const known = terms ?? { ...NOTHING, deadline: suggested.deadline };
   const save = useAction((form: FormData) =>
     ask(
       api.PUT("/api/v1/teams/{team_id}/season/{race_id}", {
@@ -124,11 +133,7 @@ function TermsForm({
     <Section
       title="Decisão da equipa"
       icon={ICONS.manage}
-      intro={
-        terms
-          ? undefined
-          : "Escolhe a prova para a época, ou põe-na à votação. O prazo sugerido é dois dias antes de o preço subir."
-      }
+      intro={terms ? undefined : "Escolhe a prova para a época, ou põe-na à votação."}
     >
       <Form
         onSubmit={save.act}
@@ -152,22 +157,9 @@ function TermsForm({
             years={raceYears(Number(today().slice(0, 4)))}
             withTime
             defaultValue={known.deadline ? toLocalInput(known.deadline) : ""}
+            help={known.deadline === suggested.deadline ? suggested.why : undefined}
           />
           <Subsidy terms={known} />
-          <Select
-            label="Prioridade"
-            name="priority"
-            defaultValue={String(known.priority)}
-            options={OPINIONS}
-            help="Conta para a pontuação."
-          />
-          <Select
-            label="Ajuste de qualidade"
-            name="quality"
-            defaultValue={String(known.quality)}
-            options={OPINIONS}
-            help="Conta para a pontuação."
-          />
         </div>
         <DistanceChoice race={race} chosen={known.distance_ids} />
         <TextArea
@@ -225,8 +217,12 @@ function Remove({ path }: { path: { team_id: string; race_id: string } }) {
 }
 
 function Subsidy({ terms }: { terms: Terms }) {
-  const [kind, setKind] = useState(terms.subsidy_kind);
+  const { subsidy_kind: stored, subsidy_value: amount } = terms;
+  const first = stored === "percent" && amount === 100 ? "all" : stored;
+  const [kind, setKind] = useState(first);
   const cap = kind === "cap";
+  // The number of another choice, such as 100 percent, would be wrong in euros.
+  const known = kind === first ? (cap ? amount / 100 : amount) : "";
   return (
     <>
       <Select
@@ -236,13 +232,14 @@ function Subsidy({ terms }: { terms: Terms }) {
         onChange={(event) => setKind(event.target.value)}
         options={SUBSIDIES}
       />
-      {kind === "none" ? null : (
+      {kind === "none" || kind === "all" ? null : (
         <Input
+          key={kind}
           label={cap ? "Valor por atleta, em euros" : "Percentagem"}
           name="subsidy_value"
           inputMode="decimal"
           required
-          defaultValue={cap ? terms.subsidy_value / 100 : terms.subsidy_value}
+          defaultValue={known}
         />
       )}
     </>
@@ -259,7 +256,7 @@ function DistanceChoice({ race, chosen }: { race: Race; chosen: readonly string[
         {distances.map((item) => (
           <Check
             key={item.id}
-            label={item.name}
+            label={withClimb(item.name, item.elevation_gain_m, race.facts.event_type)}
             name="distance_ids"
             value={item.id}
             defaultChecked={chosen.includes(item.id)}
