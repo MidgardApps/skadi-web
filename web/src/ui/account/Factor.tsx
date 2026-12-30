@@ -5,10 +5,11 @@ import { useState, type ReactNode } from "react";
 
 import { ask, type Schemas } from "../../api/client.ts";
 import { useAction, useServices } from "../context.tsx";
+import { CopyButton, CopyState, useCopy } from "../parts/CopyButton.tsx";
 import { download } from "../parts/download.ts";
 import { Action, Form, Input, value } from "../parts/Form.tsx";
 import { ICONS } from "../parts/icons.ts";
-import { Badge, Section } from "../parts/Page.tsx";
+import { Badge, Facts, Section } from "../parts/Page.tsx";
 import { Loaded, Message } from "../parts/States.tsx";
 import { buttonClass } from "../parts/styles.ts";
 import { CodeInput, Proof, proofOf } from "./Proof.tsx";
@@ -113,10 +114,7 @@ function Confirm({
               Abrir na aplicação
             </a>
           </p>
-          <p className="text-soft">
-            Ou escreve esta chave:{" "}
-            <code className="font-mono break-all text-ink select-all">{setup.key}</code>
-          </p>
+          <TypedKey setup={setup} />
         </li>
         <li>Escreve o código de seis algarismos que ela mostra.</li>
       </ol>
@@ -126,13 +124,37 @@ function Confirm({
   );
 }
 
+/** The key for an app that reads no picture, such as one on the same phone or on a computer. */
+function TypedKey({ setup }: { setup: Schemas["FactorSetup"] }) {
+  // Groups of four are easier to type. The app wants no spaces.
+  const key = setup.key.replaceAll(" ", "");
+  const copy = useCopy(key);
+  const account = decodeURIComponent(new URL(setup.address).pathname).split("/").at(-1);
+  return (
+    <div className="-ml-5 space-y-2 rounded-lg bg-muted p-3">
+      <p className="font-medium">Sem câmara? Escreve a chave na aplicação.</p>
+      <p>
+        <code aria-label="Chave" className="font-mono text-base break-words select-all">
+          {key.match(/.{1,4}/g)?.join(" ")}
+        </code>
+      </p>
+      <CopyButton copy={copy}>Copiar a chave</CopyButton>
+      <CopyState copy={copy} done="A chave está copiada. Não a guardes noutro sítio." />
+      <Facts
+        rows={[
+          ["Conta", account],
+          ["Tipo", "Baseado no tempo (TOTP)"],
+          ["Código", "6 algarismos, a cada 30 segundos"],
+        ]}
+      />
+      <p className="text-soft">Os espaços não contam.</p>
+    </div>
+  );
+}
+
 function RecoveryCodes({ codes, onKept }: { codes: readonly string[]; onKept: () => void }) {
-  const [copied, setCopied] = useState(false);
   const text = `${codes.join("\n")}\n`;
-  const copy = async () => {
-    await navigator.clipboard.writeText(text);
-    setCopied(true);
-  };
+  const copy = useCopy(text);
   return (
     <div className="space-y-4">
       <Message tone="warn">
@@ -151,9 +173,7 @@ function RecoveryCodes({ codes, onKept }: { codes: readonly string[]; onKept: ()
         ))}
       </ul>
       <div className="flex flex-wrap gap-2">
-        <Action icon={ICONS.copy} onClick={() => void copy()}>
-          Copiar
-        </Action>
+        <CopyButton copy={copy} />
         <Action
           icon={ICONS.download}
           onClick={() =>
@@ -166,7 +186,7 @@ function RecoveryCodes({ codes, onKept }: { codes: readonly string[]; onKept: ()
           Já os guardei
         </Action>
       </div>
-      {copied ? <Message tone="good">Os códigos estão copiados.</Message> : null}
+      <CopyState copy={copy} done="Os códigos estão copiados." />
     </div>
   );
 }

@@ -2,6 +2,7 @@ import { useQuery } from "@tanstack/react-query";
 import { ExternalLink } from "lucide-react";
 
 import { ask, type Schemas } from "../../api/client.ts";
+import { climbText } from "../../climb.ts";
 import { formatKm, formatPace, formatTime, today } from "../../format.ts";
 import { OUTCOMES } from "../../labels.ts";
 import { safeHref } from "../../urls.ts";
@@ -76,7 +77,7 @@ function Results({
         >
           <ul className="divide-y divide-line">
             {doubtful.map((row) => (
-              <ResultRow key={row.id} row={row} decides={decides} />
+              <ResultRow key={row.id} row={row} type={race.facts.event_type} decides={decides} />
             ))}
           </ul>
         </Section>
@@ -85,7 +86,7 @@ function Results({
         <Section icon={ICONS.medal} title="Resultados da equipa">
           <ul className="divide-y divide-line">
             {sure.map((row) => (
-              <ResultRow key={row.id} row={row} decides={decides} />
+              <ResultRow key={row.id} row={row} type={race.facts.event_type} decides={decides} />
             ))}
           </ul>
         </Section>
@@ -116,7 +117,15 @@ function ranks(row: Result): string {
   return places.filter(Boolean).join(" · ");
 }
 
-function ResultRow({ row, decides }: { row: Result; decides: boolean }) {
+function ResultRow({
+  row,
+  type,
+  decides,
+}: {
+  row: Result;
+  type: string | undefined;
+  decides: boolean;
+}) {
   const mine = useMe().id === row.user_id;
   return (
     <li className="flex flex-wrap items-center justify-between gap-2 py-3 text-sm">
@@ -126,7 +135,14 @@ function ResultRow({ row, decides }: { row: Result; decides: boolean }) {
           {row.outcome === "finished" ? null : <Badge tone="warn">{OUTCOMES[row.outcome]}</Badge>}
         </p>
         <p className="text-soft">
-          {[row.distance_name, formatKm(row.distance_km), ranks(row)].filter(Boolean).join(" · ")}
+          {[
+            row.distance_name,
+            formatKm(row.distance_km),
+            climbText(row.elevation_gain_m, type),
+            ranks(row),
+          ]
+            .filter(Boolean)
+            .join(" · ")}
         </p>
         <Proof row={row} />
       </div>

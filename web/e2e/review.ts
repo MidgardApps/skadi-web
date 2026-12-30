@@ -45,7 +45,7 @@ export async function review(page: Page, name: string): Promise<void> {
     for (const width of WIDTHS) {
       await page.setViewportSize({ width, height: 900 });
       const where = `${name} ${width} ${colorScheme}`;
-      // The page stays where the last click left it. The bar on top hides a link of a page that is half scrolled.
+      // A click scrolls the page to its target. The picture and the check start at the top.
       await page.evaluate(() => window.scrollTo(0, 0));
       const wide = await page.evaluate(
         () => document.documentElement.scrollWidth - document.documentElement.clientWidth,

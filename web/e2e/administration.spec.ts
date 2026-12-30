@@ -1,118 +1,97 @@
 /**
- * The pages of an app admin, in a real browser. Only a command on the server makes one, so this
- * test says so in the answers of the API, with invented data. The API tests cover the real answers.
+ * The pages of an app admin, in a real browser, with the answers of the real API. Only a command on the
+ * server makes an app admin, so docker-compose.e2e.yml runs it, as an operator would.
  */
 
-import type { Page } from "@playwright/test";
-
 import { expect, test } from "./fixtures.ts";
-import { person, press, section, signUp } from "./people.ts";
+import {
+  accept,
+  codeOf,
+  createTeam,
+  createVault,
+  invite,
+  MARKED,
+  PASSWORD,
+  person,
+  press,
+  section,
+  signIn,
+  signUp,
+  turnFactorOn,
+} from "./people.ts";
 import { review } from "./review.ts";
 
-const DAY = "2026-12-20T10:30:00Z";
-const account = (id: number, alias: string, change = {}) => ({
-  id: `00000000-0000-4000-8000-00000000000${id}`,
-  email: `${alias.toLowerCase()}.exemplo@example.org`,
-  alias,
-  state: "active",
-  may_create_teams: false,
-  app_admin: false,
-  second_factor: false,
-  created_at: DAY,
-  last_seen_at: DAY,
-  ...change,
-});
+test("an app admin invites, blocks, and chooses a model, with a code each time", async ({
+  browser,
+}, { project }) => {
+  test.setTimeout(400_000);
+  const mark = `${project.name}-${Date.now()}`;
+  const runner = await person(browser);
+  await signUp(runner, `bernardo-${mark}@example.org`, "Bernardo");
 
-const ANSWERS: Record<string, unknown> = {
-  accounts: {
-    total: 4,
-    accounts: [
-      account(1, "Ana", { app_admin: true, second_factor: true, may_create_teams: true }),
-      account(2, "Bernardo", { second_factor: true, may_create_teams: true }),
-      account(3, "Carlota", { state: "blocked", last_seen_at: null }),
-      account(4, "Duarte", { state: "unconfirmed", last_seen_at: null }),
-    ],
-  },
-  invitations: [
-    {
-      id: account(5, "Eva").id,
-      email: "eva.exemplo@example.org",
-      team: "Trilhos da Serra",
-      role: "admin",
-      expires_at: DAY,
-      state: "sent",
-    },
-    {
-      id: account(6, "Gil").id,
-      email: "gil.exemplo@example.org",
-      team: "Corredores do Rio",
-      role: "athlete",
-      expires_at: DAY,
-      state: "failed",
-    },
-  ],
-  model: {
-    provider: "gemini",
-    model: "gemini-3.1-flash-lite",
-    daily_calls: 10,
-    calls_today: 2,
-    key_set_at: DAY,
-    key_unreadable: false,
-    test_state: "works",
-    test_note: "812 ms",
-    tested_at: DAY,
-    providers: [
-      { code: "gemini", models: ["gemini-3.1-flash-lite"] },
-      { code: "anthropic", models: ["claude-haiku-5-5"] },
-    ],
-  },
-  state: {
-    version: "1.14.0",
-    registration_open: true,
-    results_fetch: true,
-    races: 812,
-    jobs: [
-      { kind: "catalog", waiting: 0, failed: 0, last_done_at: DAY, last_error: null },
-      { kind: "mail", waiting: 1, failed: 2, last_done_at: DAY, last_error: "SMTPServerBusy" },
-      { kind: "result_page", waiting: 0, failed: 0, last_done_at: null, last_error: null },
-    ],
-  },
-  actions: [
-    { at: DAY, action: "blocked", admin: "Ana", user_id: account(3, "").id, user: "Carlota" },
-    { at: DAY, action: "admin_given", admin: null, user_id: account(1, "").id, user: "Ana" },
-  ],
-};
-
-async function asAppAdmin(page: Page): Promise<void> {
-  await page.route("**/api/v1/auth/me", async (route) => {
-    const answer = await route.fetch();
-    await route.fulfill({ response: answer, json: { ...(await answer.json()), app_admin: true } });
-  });
-  await page.route("**/api/v1/admin/**", (route) => {
-    const name = new URL(route.request().url()).pathname.split("/").at(-1) ?? "";
-    return route.fulfill({ json: ANSWERS[name] });
-  });
-}
-
-test("the administration fits, is accessible, and asks for the password", async ({ browser }) => {
-  test.setTimeout(300_000);
+  const email = `chefe-${project.name}@example.org`;
   const page = await person(browser);
-  await signUp(page, `administra-${Date.now()}@example.org`, "Ana");
-  await asAppAdmin(page);
+  await accept(page, email);
+  await signIn(page, email);
+  // Without a second factor there is only the way to turn it on.
+  await page.goto("/administracao");
+  await expect(page.getByText(/Para isso, liga o segundo fator/)).toBeVisible();
+  await review(page, "administracao-sem-fator");
+  const { key, codes } = await turnFactorOn(page, (where) =>
+    review(page, `segundo-fator-${where.replace(" ", "-")}`),
+  );
+  const prove = async (scope: ReturnType<typeof section>) => {
+    await scope.getByLabel("A tua palavra-passe").fill(PASSWORD);
+    await scope.getByLabel("Código da aplicação ou de recuperação").fill(codes.shift() ?? "");
+  };
+  await createVault(page);
+  const home = await createTeam(page, `Trilhos ${mark}`);
+  await invite(page, home, `eva-${mark}@example.org`);
+
   await page.goto("/perfil");
+  await press(page, "Sair");
+  await page.getByLabel("E-mail").fill(email);
+  await page.getByLabel("Palavra-passe").fill(PASSWORD);
+  await press(page, "Entrar");
+  await page.getByLabel("Código da aplicação").fill(codeOf(key, 1));
+  await press(page, "Entrar");
+  await page.getByRole("link", { name: "Perfil", exact: true }).click();
   await page.locator("#content").getByRole("link", { name: "Administração" }).click();
-  await expect(page.getByText("4 contas")).toBeVisible();
+
+  const asked = section(page, "Convidar alguém");
+  await press(asked, "Convidar");
+  await asked.getByLabel("E-mail").fill(`duarte-${mark}@example.org`);
+  await asked.getByLabel("Nome (opcional)").fill("Duarte");
+  await prove(asked);
+  await press(asked, "Enviar convite");
+  await expect(asked.getByText("O convite já vai a caminho.")).toBeVisible();
+
+  const accounts = section(page, "Contas");
+  await accounts.getByLabel("Procurar por nome ou e-mail").fill(mark);
+  await expect(accounts.getByText("2 contas")).toBeVisible();
+  await expect(accounts.getByText("Por confirmar")).toBeVisible();
   await review(page, "administracao-contas");
-  await press(page, "Bloquear Bernardo");
-  await expect(section(page, "Contas").getByLabel("A tua palavra-passe")).toBeVisible();
+  await press(accounts, "Bloquear Bernardo");
   await review(page, "administracao-bloquear");
-  for (const [path, ready] of [
-    ["convites", "eva.exemplo@example.org"],
-    ["modelos", "2 de 10"],
-    ["estado", "Bloqueou a conta: Carlota"],
-  ] as const) {
-    await page.goto(`/administracao/${path}`);
-    await expect(page.getByText(ready).first()).toBeVisible();
-    await review(page, `administracao-${path}`);
-  }
+  await prove(accounts);
+  await accounts.getByRole("button", { name: "Bloquear", exact: true }).click();
+  await expect(accounts.getByText("Bloqueada")).toBeVisible();
+  await runner.goto("/perfil");
+  await expect(runner.getByRole("button", { name: "Entrar" })).toBeVisible();
+
+  await page.goto("/administracao/convites");
+  await expect(page.getByText(`eva-${mark}@example.org`)).toBeVisible();
+  await review(page, "administracao-convites");
+
+  await page.goto("/administracao/modelos");
+  const model = page.getByRole("region", { name: /^(Escolher um|Mudar o) modelo$/ });
+  await model.getByLabel("Chave do fornecedor").fill(MARKED.model);
+  await prove(model);
+  await press(model, "Guardar modelo");
+  await expect(page.getByText("Ligado", { exact: true })).toBeVisible();
+  await review(page, "administracao-modelos");
+
+  await page.goto("/administracao/estado");
+  await expect(page.getByText("Bloqueou a conta: Bernardo").first()).toBeVisible();
+  await review(page, "administracao-estado");
 });

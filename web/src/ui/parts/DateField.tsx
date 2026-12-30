@@ -48,20 +48,58 @@ function Part({ of, name, options, value, required, disabled, onChange }: PartPr
 }
 
 const same = (code: string) => [code, String(Number(code))] as const;
+const count = (length: number): Options =>
+  Array.from({ length }, (_, at) => String(at).padStart(2, "0")).map((text) => [text, text]);
+const HOURS = count(24);
+const MINUTES = count(60);
 
-function Hour({
+/** The time from 00:00 to 23:59. The field of the browser follows its language, and can show 1 PM for 13:00. */
+function Time({
   of,
+  value,
   onChange,
   ...rest
-}: Pick<PartProps, "of" | "value" | "required" | "disabled" | "onChange">) {
+}: Pick<PartProps, "of" | "value" | "required" | "onChange"> & { disabled: boolean }) {
+  const [hour = "", minute = ""] = value.split(":");
   return (
-    <input
-      type="time"
-      aria-label={`${of}: hora`}
-      onChange={(event) => onChange(event.target.value)}
-      className={`${CONTROL} min-w-28 flex-1 disabled:opacity-60`}
-      {...rest}
-    />
+    <div className="grid min-w-36 flex-1 grid-cols-2 gap-2">
+      <Part
+        of={of}
+        name="hora"
+        options={HOURS}
+        value={hour}
+        onChange={(next) => onChange(next && `${next}:${minute || "00"}`)}
+        {...rest}
+      />
+      <Part
+        of={of}
+        name="minuto"
+        options={MINUTES}
+        value={minute}
+        onChange={(next) => onChange(next && `${hour || "00"}:${next}`)}
+        {...rest}
+      />
+    </div>
+  );
+}
+
+/** A time without a date, which may stay empty. The form gets "" or "HH:MM". */
+export function TimeField({
+  label,
+  name,
+  defaultValue = "",
+}: {
+  label: string;
+  name: string;
+  defaultValue?: string;
+}) {
+  const [time, setTime] = useState(defaultValue.slice(0, 5));
+  return (
+    <fieldset className="min-w-0 space-y-1">
+      <legend className="text-sm font-medium text-ink">{label}</legend>
+      <input type="hidden" name={name} value={time} />
+      <Time of={label} value={time} required={false} disabled={false} onChange={setTime} />
+    </fieldset>
   );
 }
 
@@ -76,6 +114,10 @@ function useDate(initial: string) {
   return { first, parts, pick, time, setTime, day: text, moment: text && `${text}T${time}` };
 }
 
+function Remark({ text, look }: { text: string | undefined; look: string }) {
+  return text ? <p className={`text-xs ${look}`}>{text}</p> : null;
+}
+
 /**
  * The form gets the value "" or "YYYY-MM-DD", and with a time "YYYY-MM-DDTHH:MM". Once a year is
  * chosen, the browser asks for the rest, so nobody sends half a date.
@@ -87,6 +129,7 @@ export function DateField({
   defaultValue = "",
   withTime = false,
   required = false,
+  help,
   problem,
 }: {
   label: string;
@@ -95,6 +138,7 @@ export function DateField({
   defaultValue?: string;
   withTime?: boolean;
   required?: boolean;
+  help?: string;
   problem?: string;
 }) {
   const { first, parts, pick, time, setTime, day, moment } = useDate(defaultValue);
@@ -136,10 +180,11 @@ export function DateField({
           />
         </div>
         {withTime ? (
-          <Hour of={label} value={time} required={asked} disabled={!parts.day} onChange={setTime} />
+          <Time of={label} value={time} required={asked} disabled={!parts.day} onChange={setTime} />
         ) : null}
       </div>
-      {problem ? <p className="text-xs font-medium text-danger">{problem}</p> : null}
+      <Remark text={help} look="text-soft" />
+      <Remark text={problem} look="font-medium text-danger" />
     </fieldset>
   );
 }

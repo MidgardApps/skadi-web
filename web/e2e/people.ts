@@ -1,5 +1,7 @@
 /** What people do in more than one test, and the values that must never reach the server. */
 
+import { createHmac } from "node:crypto";
+
 import {
   expect,
   type APIRequestContext,
@@ -25,6 +27,7 @@ export const MARKED = {
   license: "FPA-MARCA-77123",
   meal: "marcador sem lactose",
   iban: "PT61999902312345678909999",
+  model: "chave-marcada-do-modelo-7f3ab2",
 } as const;
 
 interface Found {
@@ -82,6 +85,12 @@ export async function signUp(page: Page, email: string, alias: string): Promise<
   await page.getByLabel("Palavra-passe").fill(PASSWORD);
   await press(page, "Criar conta");
   await expect(page.getByText("Vê o teu e-mail.", { exact: true })).toBeVisible();
+  await accept(page, email);
+  await signIn(page, email);
+}
+
+/** Open the link of a new account, and choose its password. */
+export async function accept(page: Page, email: string): Promise<void> {
   await page.goto(await linkFor(page.request, email, "confirmar"));
   await page.getByLabel("Palavra-passe").fill(PASSWORD);
   await press(page, "Confirmar");
@@ -89,7 +98,45 @@ export async function signUp(page: Page, email: string, alias: string): Promise<
     page.locator("#content").getByText("O teu endereço está confirmado.", { exact: true }),
   ).toBeVisible();
   await page.getByRole("link", { name: "Entrar" }).click();
-  await signIn(page, email);
+}
+
+const LETTERS = "ABCDEFGHIJKLMNOPQRSTUVWXYZ234567";
+
+/** What an authenticator app shows (RFC 6238). `ahead` counts steps of 30 seconds, because each code works once. */
+export function codeOf(key: string, ahead = 0): string {
+  const bits = [...key.replace(/\s/g, "")]
+    .map((letter) => LETTERS.indexOf(letter).toString(2).padStart(5, "0"))
+    .join("");
+  const secret = Buffer.from((bits.match(/.{8}/g) ?? []).map((byte) => parseInt(byte, 2)));
+  const step = Buffer.alloc(8);
+  step.writeBigUInt64BE(BigInt(Math.floor(Date.now() / 30_000) + ahead));
+  const digest = createHmac("sha1", secret).update(step).digest();
+  const at = (digest.at(-1) ?? 0) & 15;
+  return String((digest.readUInt32BE(at) & 0x7fffffff) % 1_000_000).padStart(6, "0");
+}
+
+/** Turn the second factor on with the typed key. Return the key, the code used, and the recovery codes. */
+export async function turnFactorOn(
+  page: Page,
+  look: (where: string) => Promise<void> = async () => undefined,
+): Promise<{ key: string; used: string; codes: string[] }> {
+  await page.goto("/perfil/segundo-fator");
+  const box = section(page, "Segundo fator");
+  await box.getByLabel("A tua palavra-passe").fill(PASSWORD);
+  await press(box, "Ligar o segundo fator");
+  await expect(box.getByRole("img", { name: "Imagem para a aplicação de códigos" })).toBeVisible();
+  await look("set up");
+  const key = await box.locator("code").innerText();
+  const used = codeOf(key);
+  await box.getByLabel("Código da aplicação").fill(used);
+  await press(box, "Confirmar");
+  const shown = box.getByRole("list", { name: "Códigos de recuperação" }).getByRole("listitem");
+  await expect(shown).toHaveCount(10);
+  const codes = await shown.allInnerTexts();
+  await look("recovery codes");
+  await press(box, "Já os guardei");
+  await expect(box.getByText("Restam 10 códigos de recuperação.")).toBeVisible();
+  return { key, used, codes };
 }
 
 export async function createVault(page: Page): Promise<void> {
@@ -116,13 +163,9 @@ export async function chooseDate(
   label: string,
   value: string,
 ): Promise<void> {
-  const [date = "", hour] = value.split("T");
-  const [year = "", month = "", day = ""] = date.split("-");
-  await scope.getByLabel(`${label}: ano`).selectOption(year);
-  await scope.getByLabel(`${label}: mês`).selectOption(month);
-  await scope.getByLabel(`${label}: dia`).selectOption(day);
-  if (hour !== undefined) {
-    await scope.getByLabel(`${label}: hora`).fill(hour);
+  const names = ["ano", "mês", "dia", "hora", "minuto"];
+  for (const [at, part] of value.split(/[-T:]/).entries()) {
+    await scope.getByLabel(`${label}: ${names[at]}`).selectOption(part);
   }
 }
 

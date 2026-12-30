@@ -66,7 +66,7 @@ test("results are listed, confirmed, and deleted", async () => {
       [`DELETE ${T}/results/${ids.enrollment}`]: undefined,
     }),
   );
-  await see("Curto · 15 km · 12.º de 200 · 3.º do género · 1.º em F35");
+  await see("Curto · 15 km · D+ 600 m · 12.º de 200 · 3.º do género · 1.º em F35");
   assert.ok(screen.getByText("1:30:00"));
   assert.ok(screen.getByText("6:00 /km"));
   assert.ok(within(section("Por confirmar")).getByText("Desistiu"));

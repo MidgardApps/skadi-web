@@ -167,6 +167,27 @@ test("a preset replaces the rules, and distance can count smoothly", async () =>
   fill({ "Como contar": "decay" });
   assert.equal(screen.queryByText("Acrescentar escalão"), null);
   await press("Estrada");
-  await see(/Agora: Estrada. Escolher outro substitui todas as regras./);
   await see("Os pesos somam 40.");
+  const chosen = () =>
+    within(screen.getByRole("group", { name: "Ponto de partida" }))
+      .getAllByRole("button")
+      .map((item) => [item.textContent, item.getAttribute("aria-pressed")]);
+  assert.deepEqual(chosen(), [
+    ["Estrada", "true"],
+    ["Trail", "false"],
+    ["Jovens", "false"],
+    ["Próprias", "false"],
+  ]);
+  // The numbers from before the look at the preset.
+  await press("Próprias");
+  assert.equal(control("Como contar").value, "decay");
+  assert.equal(chosen()[3]?.[1], "true");
+});
+
+test("a team without own numbers starts them from the preset in use", async () => {
+  const app = await open(`${teamPath}/gerir/criterios`, routes());
+  await press("Próprias");
+  await press("Guardar critérios");
+  const [sent] = app.sent(`PUT ${T}/scoring`) as [Schemas["Scoring"]];
+  assert.deepEqual(sent, { ...scoring, preset: "own" });
 });

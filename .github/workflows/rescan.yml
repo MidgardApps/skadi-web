@@ -1,6 +1,6 @@
 # commondevops v6.33.0 and containerdevops 6.27.0 (CI-034). A finding or an end-of-life date can
 # arrive without a change to the code. Every week this scans the image of the newest release,
-# checks the signature, and reads the dates of the versions in use.
+# checks the signature, and reads the dates of the versions and of the tokens in use.
 # `latest` is the newest published image: a tag run or a manual publish pushes it (release.yml).
 
 name: rescan
@@ -50,3 +50,14 @@ jobs:
       contents: read
       issues: write
     uses: pirlruc/commondevops/.github/workflows/common-deviation-reminder.yml@f7932e71ccde0323e83423dc58a2633d8d1a6341 # v6.33.0
+
+  # The read tokens of this repository end within 90 days (CI-038). The shared job knows no token for
+  # packages, so that one takes the input of containerdevops.
+  token-audit:
+    permissions: {}
+    uses: pirlruc/commondevops/.github/workflows/common-token-audit.yml@f7932e71ccde0323e83423dc58a2633d8d1a6341 # v6.33.0
+    with:
+      scripts_ref: f7932e71ccde0323e83423dc58a2633d8d1a6341
+    secrets:
+      guardrails_token: ${{ secrets.GUARDRAILS_READ_TOKEN }}
+      containerdevops_token: ${{ secrets.GHCR_READ_TOKEN }}

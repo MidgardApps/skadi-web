@@ -5,6 +5,7 @@ import { fireEvent, screen, within } from "@testing-library/react";
 import type { Schemas } from "../../api/client.ts";
 import { openEnvelope, type Envelope } from "../../crypto/envelope.ts";
 import {
+  control,
   chooseDate,
   dateOf,
   fill,
@@ -27,6 +28,7 @@ import {
   teamPath,
   terms,
 } from "../../test/data.ts";
+import { toLocalInput } from "../../format.ts";
 import { ownKeys } from "../../vault/content.ts";
 import { PHRASE, teamKeyFor, vaultOf } from "../../test/people.ts";
 import { forgetVault } from "../../vault/store.ts";
@@ -115,7 +117,7 @@ test("an athlete signs up without a vault, and the price follows the choice", as
   assert.ok(within(form).getByText(/Sobe para 22,00/));
   fill({ "Tenho licença federativa": true }, form);
   assert.ok(within(form).getAllByText(/15,00/).length > 0);
-  await press("Longo", form);
+  await press("Longo · D+ 1500 m", form);
   await press("Quero ir", form);
   assert.deepEqual(app.sent(`PUT ${S}/me`), [{ distance_id: ids.long, federated: true }]);
 });
@@ -241,7 +243,14 @@ test("an enrollment that the organizer has shows its costs only", async () => {
     routes({
       [`GET ${S}`]: {
         ...seasonRace,
-        mine: { ...enrollment, status: "confirmed", bib: "123", distance_name: "", data: "ready" },
+        mine: {
+          ...enrollment,
+          status: "confirmed",
+          bib: "123",
+          distance_id: null,
+          distance_name: "",
+          data: "ready",
+        },
       },
     }),
   );
@@ -442,7 +451,6 @@ test("an admin chooses a race with a deadline and a subsidy", async () => {
   fill(
     {
       "Valor por atleta, em euros": "12,5",
-      Prioridade: "2",
       Curto: true,
       "Notas para a equipa": "Vamos todos",
     },
@@ -456,11 +464,46 @@ test("an admin chooses a race with a deadline and a subsidy", async () => {
       distance_ids: [ids.short],
       subsidy_kind: "cap",
       subsidy_value: 1250,
-      priority: 2,
-      quality: 0,
       notes: "Vamos todos",
     },
   ]);
+});
+
+test("the team pays everything and two days are left, unless somebody says otherwise", async () => {
+  const phases = race.facts.enrollment_windows!;
+  const closing = (days: number | null) => ({
+    ...race,
+    facts: {
+      ...race.facts,
+      enrollment_windows:
+        days === null ? [] : [{ ...phases[0]!, closes_at: inDays(days) }, ...phases.slice(2)],
+    },
+  });
+  const day = (days: number) => toLocalInput(inDays(days)).slice(0, 10);
+  for (const [days, suggested, why] of [
+    [20, day(18), /Dois dias antes de as inscrições da prova fecharem/],
+    [1, "", /As inscrições da prova fecham a/],
+    [-1, "", /As inscrições da prova fecharam a/],
+    [null, "", /A data de fecho ainda não é conhecida/],
+  ] as const) {
+    const app = await open(
+      PAGE,
+      routes({
+        "GET /auth/me": me("admin"),
+        [`GET ${R}`]: closing(days),
+        [`GET ${S}`]: new Reply(404, "not_found"),
+        [`PUT ${S}`]: undefined,
+      }),
+    );
+    const box = section("Decisão da equipa");
+    assert.equal(dateOf("Prazo da equipa", box).slice(0, 10), suggested);
+    assert.ok(within(box).getByText(why));
+    assert.equal(control("Comparticipação", box).value, "all");
+    await press("Juntar à época", box);
+    const [sent] = app.sent(`PUT ${S}`) as [Schemas["TermsBody"]];
+    assert.deepEqual([sent.subsidy_kind, sent.subsidy_value], ["percent", 100]);
+    assert.equal("priority" in sent, false);
+  }
 });
 
 test("an admin changes the terms or removes the race", async () => {
@@ -518,7 +561,7 @@ test("an admin adds a race that the calendar does not have", async () => {
   );
   fill({
     Nome: "Treino Longo",
-    Hora: "08:00",
+    "Partida: hora": "08",
     Concelho: "Mafra",
     "Nome da distância": "Única",
     Quilómetros: "21,1",

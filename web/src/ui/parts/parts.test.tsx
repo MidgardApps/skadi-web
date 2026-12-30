@@ -51,6 +51,23 @@ test("a date with an hour needs both, and a stored one shows", () => {
   chooseDate("Prazo", "2028-02-29T07:05");
   assert.equal(dateOf("Prazo"), "2028-02-29T07:05");
   assert.equal(control("Prazo: hora").required, true);
+  assert.equal(control("Prazo: minuto").required, true);
+});
+
+test("the time has 24 hours in every language of the browser, and an hour alone is a whole one", () => {
+  render(<DateField label="Prazo" name="deadline" years={YEARS} withTime help="Em Lisboa." />);
+  assert.ok(screen.getByText("Em Lisboa."));
+  assert.equal(control("Prazo: hora").disabled, true);
+  fill({ "Prazo: ano": "2028" });
+  fill({ "Prazo: mês": "02" });
+  fill({ "Prazo: dia": "28" });
+  const hours = [...control("Prazo: hora").querySelectorAll("option")].map((item) => item.value);
+  assert.deepEqual([hours.length, hours[1], hours.at(-1)], [25, "00", "23"]);
+  fill({ "Prazo: hora": "13" });
+  assert.equal(dateOf("Prazo"), "2028-02-28T13:00");
+  fill({ "Prazo: hora": "" });
+  fill({ "Prazo: minuto": "45" });
+  assert.equal(dateOf("Prazo"), "2028-02-28T00:45");
 });
 
 function Picker() {

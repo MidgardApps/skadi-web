@@ -3,11 +3,21 @@ import { groupBy } from "../../group.ts";
 import { enrollmentStatus, statusTone } from "../../labels.ts";
 import { ICONS } from "../parts/icons.ts";
 import { Badge, Section } from "../parts/Page.tsx";
+import { distanceName } from "./Distances.tsx";
 
 /** Who goes, by distance. */
-export function Roster({ entry }: { entry: Schemas["SeasonRace"] }) {
+export function Roster({
+  race,
+  entry,
+}: {
+  race: Schemas["RaceView"];
+  entry: Schemas["SeasonRace"];
+}) {
   const runners = entry.runners.filter((runner) => runner.status !== "cancelled");
-  const groups = groupBy(runners, (runner) => runner.distance_name || "Distância por escolher");
+  const groups = groupBy(
+    runners,
+    (runner) => distanceName(race.facts, runner) || "Distância por escolher",
+  );
   return (
     <Section
       icon={ICONS.team}

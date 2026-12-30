@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "skadi-api",
-    "version": "1.14.0"
+    "version": "1.16.0"
   },
   "paths": {
     "/api/v1/health": {
@@ -5521,7 +5521,7 @@
           "results"
         ],
         "summary": "Statistics",
-        "description": "Return the statistics of the team.",
+        "description": "Return the statistics of the team, or of the races that it chose for one section.",
         "operationId": "statistics_api_v1_teams__team_id__statistics_get",
         "parameters": [
           {
@@ -5550,6 +5550,23 @@
                 }
               ],
               "title": "Year"
+            }
+          },
+          {
+            "name": "section_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Section Id"
             }
           }
         ],
@@ -7789,7 +7806,7 @@
           "admin"
         ],
         "summary": "Forget Model",
-        "description": "Delete the choice with its key. Then no list goes to a model.",
+        "description": "Delete the choice with its key. Then the model of the deployment counts, if there is one.",
         "operationId": "forget_model_api_v1_admin_model_forget_post",
         "requestBody": {
           "content": {
@@ -10535,7 +10552,8 @@
             "maximum": 1.0,
             "minimum": 0.0,
             "title": "Priority",
-            "default": 0.25
+            "description": "Ignored, always 0.",
+            "default": 0
           },
           "price": {
             "type": "number",
@@ -10560,7 +10578,7 @@
           "weight"
         ],
         "title": "Interest",
-        "description": "What the team wants: votes, free dates, priority, and price."
+        "description": "What the team wants: votes, free dates, and price."
       },
       "InvitationBody": {
         "properties": {
@@ -14691,7 +14709,7 @@
           "years"
         ],
         "title": "Statistics",
-        "description": "Statistics of a year, or of all years. Best times and years are always complete."
+        "description": "Statistics of a year, or of all years. Best times and years do not depend on the year."
       },
       "Status": {
         "type": "string",
@@ -15037,6 +15055,7 @@
             "maximum": 2.0,
             "minimum": -2.0,
             "title": "Priority",
+            "description": "Ignored.",
             "default": 0
           },
           "quality": {
@@ -15044,6 +15063,7 @@
             "maximum": 2.0,
             "minimum": -2.0,
             "title": "Quality",
+            "description": "Ignored.",
             "default": 0
           },
           "notes": {

@@ -13,7 +13,7 @@ import {
   type ReactNode,
   type RefObject,
 } from "react";
-import { useLocation } from "react-router";
+import { useLocation, useNavigationType } from "react-router";
 
 type Say = (text: string, urgent: boolean) => void;
 
@@ -49,17 +49,26 @@ export function useSayShown(element: RefObject<HTMLElement | null>, urgent: bool
   }, [element, say, urgent]);
 }
 
-/** After a change of page, move the focus to the content and say the title, as a reload would. */
+/**
+ * After a change of page, start at the top, move the focus to the content, and say the title, as a
+ * reload would. Without `preventScroll` the browser puts the content at the top edge, where the bar of
+ * the app hides its title and its tabs. Going back keeps the place that the browser remembers.
+ */
 export function useRouteFocus(): void {
   const { pathname } = useLocation();
+  const isBack = useNavigationType() === "POP";
   const say = useContext(SayContext);
-  const first = useRef(true);
+  const shown = useRef(pathname);
   useEffect(() => {
-    if (first.current) {
-      first.current = false;
+    // A filter in the address is no new page.
+    if (shown.current === pathname) {
       return;
     }
-    document.getElementById("content")?.focus();
+    shown.current = pathname;
+    if (!isBack) {
+      window.scrollTo(0, 0);
+    }
+    document.getElementById("content")?.focus({ preventScroll: true });
     say(document.title, false);
-  }, [pathname, say]);
+  }, [pathname, isBack, say]);
 }

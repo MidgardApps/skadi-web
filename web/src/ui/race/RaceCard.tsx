@@ -3,7 +3,8 @@ import type { ReactNode } from "react";
 import { Link } from "react-router";
 
 import type { Schemas } from "../../api/client.ts";
-import { formatMetres, formatNumber, formatRaceDay } from "../../format.ts";
+import { distancesText } from "../../climb.ts";
+import { formatRaceDay } from "../../format.ts";
 import { raceTone, raceType } from "../../labels.ts";
 import { raceIcon } from "../parts/icons.ts";
 import { Badge } from "../parts/Page.tsx";
@@ -11,21 +12,6 @@ import { PANEL } from "../parts/styles.ts";
 import { useTeam } from "../session.tsx";
 
 type Card = Schemas["RaceCard"];
-
-/** Say the distances in one line, such as 15 · 30 km. */
-function distanceText(distances: Card["distances"]): string {
-  const lengths = [...new Set(distances.map((item) => item.distance_km))].sort((a, b) => a - b);
-  return lengths.length > 0
-    ? `${lengths.map(formatNumber).join(" · ")} km`
-    : "Distâncias por anunciar";
-}
-
-function climbText(distances: Card["distances"]): string {
-  const climbs = distances.flatMap((item) =>
-    item.elevation_gain_m ? [item.elevation_gain_m] : [],
-  );
-  return climbs.length > 0 ? ` · até ${formatMetres(Math.max(...climbs))} D+` : "";
-}
 
 /** Warn about a race that will not happen as planned. */
 export function RaceState({ status }: { status: string | undefined }) {
@@ -77,14 +63,13 @@ export function RaceCard({
             {[race.municipality, race.district].filter(Boolean).join(", ") || "Local por anunciar"}
           </li>
           <li className="flex items-center gap-1.5">
-            <Route aria-hidden="true" className="size-4" />
-            {distanceText(race.distances)}
-            {climbText(race.distances)}
+            <Route aria-hidden="true" className="size-4 shrink-0" />
+            {distancesText(race.distances, race.event_type)}
           </li>
           {going ? (
             <li className="flex items-center gap-1.5">
               <Users aria-hidden="true" className="size-4" />
-              {going}
+              {going === 1 ? "Vai 1 pessoa" : `Vão ${going} pessoas`}
             </li>
           ) : null}
         </ul>

@@ -10,6 +10,7 @@ import { Action, Check } from "../parts/Form.tsx";
 import { ICONS } from "../parts/icons.ts";
 import { Facts, Page, Section } from "../parts/Page.tsx";
 import { Empty, Failure, Loaded } from "../parts/States.tsx";
+import { distanceName } from "../race/Distances.tsx";
 import { useRaceId } from "../race/RacePage.tsx";
 import { useTeam } from "../session.tsx";
 import { AskData } from "./AskData.tsx";
@@ -35,7 +36,7 @@ export function EnrollmentsPage() {
       <Loaded query={query}>
         {(rows) =>
           rows.length > 0 ? (
-            <Enrollments rows={rows} />
+            <Enrollments rows={rows} facts={race.data?.facts ?? {}} />
           ) : (
             <Empty icon={ICONS.team} title="Ainda ninguém se inscreveu">
               <p>Os atletas inscrevem-se na página da prova.</p>
@@ -47,7 +48,9 @@ export function EnrollmentsPage() {
   );
 }
 
-function Enrollments({ rows }: { rows: readonly Enrollment[] }) {
+type Facts = Partial<Schemas["RaceView"]["facts"]>;
+
+function Enrollments({ rows, facts }: { rows: readonly Enrollment[]; facts: Facts }) {
   const [picked, setPicked] = useState<ReadonlySet<string>>(new Set());
   const chosen = rows.filter((row) => picked.has(row.id));
   const pick = (id: string, on: boolean) =>
@@ -67,6 +70,7 @@ function Enrollments({ rows }: { rows: readonly Enrollment[] }) {
             <EnrollmentRow
               key={row.id}
               row={row}
+              distance={distanceName(facts, row)}
               picked={picked.has(row.id)}
               onPick={(on) => pick(row.id, on)}
             />

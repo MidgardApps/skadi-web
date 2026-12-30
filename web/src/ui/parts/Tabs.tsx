@@ -25,11 +25,17 @@ export function Tabs({
   const bar = useRef<HTMLElement>(null);
   const { pathname } = useLocation();
   useEffect(() => {
-    const open = bar.current?.querySelector<HTMLElement>("[aria-current=page]");
-    if (bar.current && open) {
-      const middle = open.offsetLeft - bar.current.offsetLeft + open.offsetWidth / 2;
-      bar.current.scrollLeft = middle - bar.current.clientWidth / 2;
-    }
+    const showOpen = () => {
+      const open = bar.current?.querySelector<HTMLElement>("[aria-current=page]");
+      if (bar.current && open) {
+        const middle = open.offsetLeft - bar.current.offsetLeft + open.offsetWidth / 2;
+        bar.current.scrollLeft = middle - bar.current.clientWidth / 2;
+      }
+    };
+    showOpen();
+    // A phone that turns has another width.
+    window.addEventListener("resize", showOpen);
+    return () => window.removeEventListener("resize", showOpen);
   }, [pathname]);
   return (
     <nav ref={bar} aria-label={label} className="flex gap-1 overflow-x-auto border-b border-line">

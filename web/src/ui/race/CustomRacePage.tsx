@@ -7,7 +7,7 @@ import { raceYears } from "../../dateParts.ts";
 import { fromLocalInput, toLocalInput, today } from "../../format.ts";
 import { DISTRICTS, options, RACE_TYPES } from "../../labels.ts";
 import { useAction, useServices } from "../context.tsx";
-import { DateField } from "../parts/DateField.tsx";
+import { DateField, TimeField } from "../parts/DateField.tsx";
 import { Action, Form, Input, numeric, Select, value } from "../parts/Form.tsx";
 import { ICONS } from "../parts/icons.ts";
 import { Page, Section } from "../parts/Page.tsx";
@@ -201,7 +201,7 @@ function Basics({ facts }: { facts: Facts | null }) {
           required
           defaultValue={known.start_date}
         />
-        <Input label="Hora" name="start_time" type="time" defaultValue={known.start_time ?? ""} />
+        <TimeField label="Partida" name="start_time" defaultValue={known.start_time ?? ""} />
         <Input
           label="Concelho"
           name="municipality"

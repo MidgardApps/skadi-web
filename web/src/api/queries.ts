@@ -290,13 +290,16 @@ export function reads(api: Api) {
         queryFn: () =>
           ask(api.GET("/api/v1/teams/{team_id}/season/{race_id}/wanted", race(id, raceId))),
       }),
-    statistics: (id: string, year?: number) =>
+    statistics: (id: string, year?: number, section?: string) =>
       queryOptions({
-        queryKey: ["statistics", id, year],
+        queryKey: ["statistics", id, year, section],
         queryFn: () =>
           ask(
             api.GET("/api/v1/teams/{team_id}/statistics", {
-              params: { path: { team_id: id }, query: year ? { year } : {} },
+              params: {
+                path: { team_id: id },
+                query: { ...(year ? { year } : {}), ...(section ? { section_id: section } : {}) },
+              },
             }),
           ),
       }),

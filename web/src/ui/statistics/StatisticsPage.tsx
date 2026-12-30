@@ -1,5 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
-import { Link, useSearchParams } from "react-router";
+import { Link } from "react-router";
 
 import type { Schemas } from "../../api/client.ts";
 import {
@@ -17,6 +17,7 @@ import { Bars } from "../parts/Bars.tsx";
 import { Select } from "../parts/Form.tsx";
 import { ICONS } from "../parts/icons.ts";
 import { Page, Section } from "../parts/Page.tsx";
+import { SectionFilter } from "../parts/SectionFilter.tsx";
 import { Empty, Loaded } from "../parts/States.tsx";
 import { buttonClass, choiceClass, PANEL } from "../parts/styles.ts";
 import { useParam } from "../parts/useParam.ts";
@@ -27,15 +28,14 @@ type Athlete = Schemas["AthleteTotals"];
 type Best = Schemas["Best"];
 type Year = Schemas["YearTotals"];
 
-const ALWAYS = "sempre";
-
 /** What the team ran, alone and together. */
 export function StatisticsPage() {
   const { read } = useServices();
   const team = useTeam();
-  const [search, setSearch] = useSearchParams();
-  const year = search.get("ano") ?? ALWAYS;
-  const query = useQuery(read.statistics(team.id, Number(year) || undefined));
+  const [year, setYear] = useParam("ano");
+  const [section, setSection] = useParam("seccao");
+  const sections = useQuery(read.sections(team.id)).data ?? [];
+  const query = useQuery(read.statistics(team.id, Number(year) || undefined, section || undefined));
   return (
     <Page
       title="Estatísticas"
@@ -46,21 +46,26 @@ export function StatisticsPage() {
         </Link>
       }
     >
+      {sections.length > 0 ? (
+        <SectionFilter
+          all="Todas as provas"
+          sections={sections}
+          value={section}
+          onChange={setSection}
+        />
+      ) : null}
       <Loaded query={query}>
         {({ athletes, bests, years }) =>
           years.length > 0 || athletes.length > 0 ? (
             <>
-              <div className="max-w-60">
+              <div className="max-w-xs">
                 <Select
                   label="Período"
+                  icon={ICONS.month}
                   value={year}
-                  onChange={(event) =>
-                    setSearch(event.target.value === ALWAYS ? {} : { ano: event.target.value }, {
-                      replace: true,
-                    })
-                  }
+                  onChange={(event) => setYear(event.target.value)}
                   options={[
-                    [ALWAYS, "Desde sempre"],
+                    ["", "Desde sempre"],
                     ...years.map((item) => [String(item.year), String(item.year)] as const),
                   ]}
                 />
@@ -73,7 +78,11 @@ export function StatisticsPage() {
             </>
           ) : (
             <Empty icon={ICONS.statistics} title="Ainda não há números">
-              <p>Depois de uma prova, escreve o teu resultado na página dela.</p>
+              <p>
+                {section
+                  ? "Contam as provas que a equipa escolheu para esta secção, depois de terem resultados."
+                  : "Depois de uma prova, escreve o teu resultado na página dela."}
+              </p>
             </Empty>
           )
         }

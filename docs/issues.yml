@@ -1080,6 +1080,12 @@ milestones:
             instructions:
               files: [.github/workflows/release.yml, .github/workflows/registry-sweep.yml, scripts/check-workflow-callers.sh]
             verification: [sh scripts/check-workflow-callers.sh, the run of the release]
+          - id: SKW-032-T2
+            status: done
+            title: Audit the life of the read tokens every week (CI-038)
+            instructions:
+              files: [.github/workflows/rescan.yml, scripts/check-workflow-callers.sh]
+            verification: [sh scripts/check-workflow-callers.sh, gh workflow run rescan.yml]
 
       - id: SKW-033
         status: done
@@ -1188,3 +1194,121 @@ milestones:
             instructions:
               files: [web/src/leaked.ts, web/security-headers.conf]
             verification: [web/src/leaked.test.ts passes, sh scripts/e2e.sh headers]
+
+      - id: SKW-037
+        status: done
+        title: Keep the bar and the tabs in sight after a click
+        overview:
+          problem: >-
+            After a click on a tab of a scrolled page, the browser put the new content at the top edge of the
+            screen, where the bar of the app hid its title and its tabs.
+          goal: Each page starts at its top, and going back returns to the same place.
+        decision: >-
+          In the context of a bar that stays on top, facing the focus that moves to the content for screen readers,
+          we decided to scroll to the top and to move the focus without scrolling, to achieve pages that start like
+          after a reload, accepting that a test in a real browser has to watch it.
+        acceptance_criteria:
+          - After a click on each tab of a scrolled page, the bar, the title, and the tab are uncovered on phone and desktop
+          - Going back returns to the place before the click
+          - What gets the focus stops short of the bars
+        guardrail_refs: [NODE-TEST-004, WEB-A11Y-001]
+        tasks:
+          - id: SKW-037-T1
+            status: done
+            title: Start each page at its top, and check it in a browser
+            instructions:
+              files: [web/src/ui/parts/Live.tsx, web/src/index.css, web/e2e/place.spec.ts]
+            verification: [web/src/ui/layout/layout.test.tsx passes, sh scripts/e2e.sh place]
+          - id: SKW-037-T2
+            status: done
+            title: Test the administration with the answers of the real API
+            instructions:
+              files: [docker-compose.e2e.yml, web/e2e/administration.spec.ts, web/e2e/people.ts]
+            verification: [sh scripts/e2e.sh administration]
+
+      - id: SKW-038
+        status: done
+        title: Ask less in the criteria and in the decision of a race
+        overview:
+          problem: >-
+            The preset "Estrada e Trail" had no use since criteria belong to a section. The decision of a race
+            asked for two marks that nobody understood, had no way to say that the team pays everything, and
+            showed the hour as the language of the browser wants it.
+          goal: The form says what most teams want before anybody types.
+        decision: >-
+          In the context of admins who decide on many races, facing fields without a clear use, we decided to
+          remove the preset and both marks, and to suggest that the team pays everything and closes two days before
+          the organiser, to achieve a decision with one click, accepting own lists for hour and minute in place of
+          the field of the browser.
+        acceptance_criteria:
+          - The presets are Estrada, Trail, Jovens, and Próprias, and the one in use is marked
+          - Own numbers come back after a look at a preset
+          - The suggested deadline is never in the past, and is empty with a reason while nobody knows when the race closes
+          - Every hour has 24 hours in every language of the browser
+        guardrail_refs: [NODE-TEST-004, WEB-A11Y-001, APP-HTTP-004]
+        tasks:
+          - id: SKW-038-T1
+            status: done
+            title: Mark the preset in use, and drop the priority
+            instructions:
+              files: [web/src/ui/scoring/ScoringPage.tsx, web/src/ui/scoring/RuleEditor.tsx]
+            verification: [web/src/ui/scoring/scoring.test.tsx passes]
+          - id: SKW-038-T2
+            status: done
+            title: Suggest the subsidy and the deadline, and choose the hour from lists
+            instructions:
+              files: [web/src/ui/race/TermsPanel.tsx, web/src/ui/race/CustomRacePage.tsx, web/src/ui/parts/DateField.tsx]
+            verification: [web/src/ui/race/race.test.tsx and web/src/ui/parts/parts.test.tsx pass, sh scripts/e2e.sh hours]
+
+      - id: SKW-039
+        status: done
+        title: Show the climb where a trail athlete chooses
+        overview:
+          problem: The climb was only on the page of a race, one distance at a time, and statistics mixed road and trail.
+          goal: The climb is next to every distance, and a section sees its own kilometres and climb.
+        decision: >-
+          In the context of trail races, facing distances that say little without their climb, we decided to write
+          it next to each distance and to filter the statistics by section, to achieve a choice without opening
+          each race, accepting "D+ por anunciar" where the organiser says nothing.
+        acceptance_criteria:
+          - Lists, sign-up, runners, enrolments, and results show the climb of a distance
+          - A trail distance without a climb says so, and a road distance says nothing
+          - The section filter of the statistics is in the address of the page
+        guardrail_refs: [NODE-TEST-004]
+        tasks:
+          - id: SKW-039-T1
+            status: done
+            title: Write the climb next to each distance
+            instructions:
+              files: [web/src/climb.ts, web/src/ui/race/, web/src/ui/enrollment/, web/src/ui/results/]
+            verification: [web/src/climb.test.ts and web/src/ui/race/Roster.test.tsx pass]
+          - id: SKW-039-T2
+            status: done
+            title: Filter the statistics by section
+            instructions:
+              files: [web/src/ui/statistics/StatisticsPage.tsx, web/src/api/queries.ts]
+            verification: [web/src/ui/statistics/statistics.test.tsx passes]
+
+      - id: SKW-040
+        status: done
+        title: Set up the second factor without the picture
+        overview:
+          problem: >-
+            Somebody who has the authenticator app on the same phone, or on a computer, cannot scan a picture. The
+            key was one long word without the settings, and a copy that the browser refused said nothing.
+          goal: The typed key is as easy as the picture.
+        decision: >-
+          In the context of a mandatory second factor for admins, facing apps that take only a typed key, we
+          decided to show the key in groups of four with a copy button, the account, and the settings, to achieve
+          a way that needs no camera, accepting a longer page.
+        acceptance_criteria:
+          - The key copies without spaces, and the settings say time, 6 digits, and 30 seconds
+          - A browser that refuses to copy is told, for the key and for the recovery codes
+        guardrail_refs: [WEB-A11Y-001]
+        tasks:
+          - id: SKW-040-T1
+            status: done
+            title: Show the key to type with a copy button
+            instructions:
+              files: [web/src/ui/account/Factor.tsx, web/src/ui/parts/CopyButton.tsx]
+            verification: [web/src/ui/account/factor.test.tsx passes, sh scripts/e2e.sh factor]

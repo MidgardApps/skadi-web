@@ -4,7 +4,7 @@ import { screen, within } from "@testing-library/react";
 
 import type { Schemas } from "../../api/client.ts";
 import { fill, open, press, section, see, settle } from "../../test/app.tsx";
-import { ids, me, teamPath } from "../../test/data.ts";
+import { ids, me, sections, teamPath } from "../../test/data.ts";
 
 const PAGE = `${teamPath}/estatisticas`;
 const NAME = `GET /teams/${ids.team}/statistics`;
@@ -60,6 +60,7 @@ test("the dashboard shows totals, leaders, bests, a duel, and the years", async 
       .getAllByRole("rowheader")
       .map((item) => item.textContent);
   assert.deepEqual(order(), ["Rui", "Ana"]);
+  assert.equal(screen.queryByLabelText("Secção"), null);
   for (const measure of ["Desnível", "Chegadas", "Pódios"]) {
     await press(measure, leaders);
     assert.match(app.place(), /medida=/);
@@ -73,9 +74,24 @@ test("the dashboard shows totals, leaders, bests, a duel, and the years", async 
   await settle();
   assert.equal(app.server.calls.at(-1)!.query.get("year"), "2026");
   assert.match(app.place(), /ano=2026/);
-  fill({ Período: "sempre" });
+  fill({ Período: "" });
   await settle();
-  assert.equal(app.place(), PAGE);
+  // The measure stays when the period changes.
+  assert.equal(app.place(), `${PAGE}?medida=podiums`);
+});
+
+test("a section shows its own kilometres and climb", async () => {
+  const app = await open(PAGE, {
+    [NAME]: ({ query }: { query: URLSearchParams }) =>
+      query.has("section_id") ? { athletes: [], bests: [], years: [] } : data,
+    [`GET /teams/${ids.team}/sections`]: sections,
+  });
+  fill({ Secção: sections[0]!.id });
+  await see(/Contam as provas que a equipa escolheu para esta secção/);
+  assert.equal(app.server.calls.at(-1)!.query.get("section_id"), sections[0]!.id);
+  assert.equal(app.place(), `${PAGE}?seccao=${sections[0]!.id}`);
+  fill({ Secção: "" });
+  await see("105 km");
 });
 
 test("two athletes are compared, and a low time wins", async () => {
