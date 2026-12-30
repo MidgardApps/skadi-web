@@ -1,6 +1,6 @@
 /** What people do in more than one test, and the values that must never reach the server. */
 
-import { createHmac } from "node:crypto";
+import { createHmac, randomInt } from "node:crypto";
 
 import {
   expect,
@@ -62,9 +62,14 @@ export const section = (page: Page, name: string): Locator =>
 export const press = (scope: Page | Locator, name: string | RegExp) =>
   scope.getByRole("button", { name, exact: typeof name === "string" }).click();
 
-/** Open a page of its own, with nothing from another person. */
+/**
+ * Open a page of its own, with nothing from another person. Each one has an address, as at home, because the
+ * API counts the sign-ins from an address.
+ */
 export async function person(browser: Browser): Promise<Page> {
-  const context = await browser.newContext();
+  const context = await browser.newContext({
+    extraHTTPHeaders: { "X-Forwarded-For": `198.51.100.${randomInt(1, 255)}` },
+  });
   const page = await context.newPage();
   page.on("dialog", (dialog) => void dialog.accept());
   return watched(page);
