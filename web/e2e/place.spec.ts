@@ -6,7 +6,7 @@ import { expect, test } from "./fixtures.ts";
 import { createTeam, createVault, person, signUp } from "./people.ts";
 
 const TEAM = "nav[aria-label=Equipa] a";
-const TABS = 'nav[aria-label="Gerir a equipa"] a';
+const TABS = "Gerir a equipa";
 
 /** Nothing may lie on top of it, and it may not be outside the screen (WCAG 2.4.11). */
 async function expectUncovered(target: Locator, where: string): Promise<void> {
@@ -48,10 +48,11 @@ test("the title and the tabs stay in sight after a click on a scrolled page", as
   };
 
   await start();
-  const all = await page.locator(TABS).evaluateAll((links) => links.map((one) => one.textContent));
+  const tabs = page.getByRole("navigation", { name: TABS }).getByRole("link");
+  const all = await tabs.allTextContents();
   expect(all.length).toBeGreaterThan(5);
   for (const name of all) {
-    const tab = page.locator(TABS).filter({ hasText: new RegExp(`^${name}$`) });
+    const tab = tabs.and(page.getByRole("link", { name, exact: true }));
     await scrollDown(page);
     // A tab that scrolled away takes the page back up, as a person would.
     await tab.click();
