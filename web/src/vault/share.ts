@@ -1,9 +1,12 @@
 /** Share some fields for one race: check the team key, seal, and send. */
 
 import { ask, type Api, type Schemas } from "../api/client.ts";
-import { fingerprint, sealEnvelope } from "../crypto/envelope.ts";
+import { sealEnvelope } from "../crypto/envelope.ts";
+import type { PublicKeys } from "../crypto/primitives.ts";
 import type { FieldName } from "../crypto/vault.ts";
 import type { OpenVault } from "./content.ts";
+import { keysOf } from "./keys.ts";
+import { checkTeam, type TeamPrint } from "./trust.ts";
 
 const HOUR = 3_600_000;
 const ANSWER_HOURS = 72;
@@ -23,27 +26,21 @@ export function answerExpiry(hours: number, now = Date.now()): Date {
 }
 
 /** A team key with the state of the athlete's trust in it. */
-export interface TeamTrust {
+export interface TeamTrust extends PublicKeys, TeamPrint {
   version: number;
-  publicKey: string;
-  fingerprint: string;
-  /** `changed` needs an answer of the athlete before anything is shared. */
-  trust: "new" | "known" | "changed";
 }
 
 /** Compare the key of a team with the one the athlete accepted. */
-export async function checkTeam(
+export async function readTeam(
   open: OpenVault,
   teamId: string,
   key: Schemas["KeyView"],
 ): Promise<TeamTrust | null> {
-  if (!key.usable || !key.public_key) {
+  const keys = keysOf(key);
+  if (!key.usable || !keys) {
     return null;
   }
-  const print = await fingerprint(teamId, key.public_key);
-  const known = open.content.trusted[teamId];
-  const trust = known === undefined ? "new" : known === print ? "known" : "changed";
-  return { version: key.version, publicKey: key.public_key, fingerprint: print, trust };
+  return { version: key.version, ...keys, ...(await checkTeam(open, teamId, keys)) };
 }
 
 /** What an envelope is for. */
@@ -64,7 +61,7 @@ export async function share(
   target: Target,
 ): Promise<void> {
   const envelope = await sealEnvelope(
-    team.publicKey,
+    team,
     {
       id: crypto.randomUUID(),
       team_id: target.teamId,

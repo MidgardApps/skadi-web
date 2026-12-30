@@ -6,7 +6,8 @@ import test from "node:test";
 
 import { fromBase64, utf8 } from "./bytes.ts";
 import { padded } from "./envelope.ts";
-import { newKeyPair, publicKeyOf, seal, type KeyPair, type Sealed } from "./primitives.ts";
+import { oldPair } from "../test/people.ts";
+import { newKeyPair, publicKeyOf, seal, type Sealed } from "./primitives.ts";
 import { openAccount, sealAccount } from "./refund.ts";
 
 const read = <T>(name: string) =>
@@ -36,7 +37,7 @@ const refund = {
   },
 };
 
-const key: KeyPair = { privateKey: team.private_key, publicKey: team.public_key };
+const key = oldPair({ privateKey: team.private_key, publicKey: team.public_key });
 const address = {
   teamId: ids.team,
   teamKeyVersion: team.version,
@@ -61,12 +62,12 @@ test("the plaintext is the published one", () => {
 
 test("a sealed account opens again, with and without a receipt", async () => {
   const pair = await newKeyPair();
-  const sealed = await sealAccount(pair.publicKey, address, account);
+  const sealed = await sealAccount(pair, address, account);
   assert.deepEqual(sealed.fields, ["holder", "iban", "receipt"]);
   assert.equal(sealed.team_key_version, team.version);
   assert.deepEqual(await openAccount(pair, address, sealed), account);
   const plain = { holder: account.holder, iban: account.iban };
-  const small = await sealAccount(pair.publicKey, address, plain);
+  const small = await sealAccount(pair, address, plain);
   assert.deepEqual(small.fields, ["holder", "iban"]);
   assert.deepEqual(await openAccount(pair, address, small), plain);
 });
@@ -95,8 +96,8 @@ async function odd(values: Record<string, string>) {
     refund.amount_cents,
     fields.join(),
   ];
-  const bound = utf8(["skadi/refund/1", ...lines].join("\n"));
-  return { fields, sealed: await seal(key.publicKey, padded(values), bound) };
+  const bound = () => utf8(["skadi/refund/1", ...lines].join("\n"));
+  return { fields, sealed: await seal(key, padded(values), bound) };
 }
 
 test("values that no client writes are refused", async () => {
@@ -116,5 +117,5 @@ test("values that no client writes are refused", async () => {
 
 test("a receipt that is too large is refused before it is sealed", async () => {
   const receipt = { type: "application/pdf" as const, file: new Uint8Array(1_600_000) };
-  await assert.rejects(sealAccount(key.publicKey, address, { ...account, receipt }), /demasiado/);
+  await assert.rejects(sealAccount(key, address, { ...account, receipt }), /demasiado/);
 });

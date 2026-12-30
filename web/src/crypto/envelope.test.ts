@@ -4,7 +4,7 @@ import test from "node:test";
 import { askPasskey } from "../vault/passkey.ts";
 import { canonical, context, instant, toBase64, utf8 } from "./bytes.ts";
 import { openEnvelope, sealEnvelope, type Envelope } from "./envelope.ts";
-import { newKeyPair, seal } from "./primitives.ts";
+import { newKeyPair, seal, type PublicKeys } from "./primitives.ts";
 import { wrappingKey } from "./vault.ts";
 
 const ID = "00000000-0000-4000-8000-0000000000a1";
@@ -20,30 +20,31 @@ const address = {
 };
 
 /** Seal a plaintext of our choice, as a server or a bad client could. */
-async function forge(teamPublicKey: string, plaintext: unknown): Promise<Envelope> {
+async function forge(team: PublicKeys, plaintext: unknown): Promise<Envelope> {
   const full = {
     ...address,
     fields: [...address.fields].sort(),
     expires_at: instant(address.expires_at),
   };
-  const bound = context(
-    "skadi/envelope/1",
-    full.team_id,
-    full.team_key_version,
-    full.race_id,
-    full.distance_id,
-    full.athlete_id,
-    full.id,
-    full.fields.join(","),
-    full.expires_at,
-  );
+  const bound = (protocol: number) =>
+    context(
+      `skadi/envelope/${protocol}`,
+      full.team_id,
+      full.team_key_version,
+      full.race_id,
+      full.distance_id,
+      full.athlete_id,
+      full.id,
+      full.fields.join(","),
+      full.expires_at,
+    );
   const body = utf8(canonical(plaintext as never));
-  return { ...full, sealed: await seal(teamPublicKey, body, bound) };
+  return { ...full, sealed: await seal(team, body, bound) };
 }
 
 test("only the fields that the envelope names are kept, and each is short text", async () => {
   const pair = await newKeyPair();
-  const keep = await forge(pair.publicKey, {
+  const keep = await forge(pair, {
     fields: { full_name: "Ana", phone: "+351", tax_number: "123" },
   });
   assert.deepEqual(await openEnvelope(pair, keep), { full_name: "Ana", phone: "+351" });
@@ -57,18 +58,15 @@ test("only the fields that the envelope names are kept, and each is short text",
     null,
   ];
   for (const plaintext of bad) {
-    await assert.rejects(openEnvelope(pair, await forge(pair.publicKey, plaintext)));
+    await assert.rejects(openEnvelope(pair, await forge(pair, plaintext)));
   }
-  const edge = await forge(pair.publicKey, { fields: { full_name: "a", phone: "x".repeat(500) } });
+  const edge = await forge(pair, { fields: { full_name: "a", phone: "x".repeat(500) } });
   assert.equal((await openEnvelope(pair, edge)).phone?.length, 500);
 });
 
 test("a field that the profile does not have is not sealed as an empty text", async () => {
   const pair = await newKeyPair();
-  await assert.rejects(
-    sealEnvelope(pair.publicKey, address, { full_name: "Ana" }),
-    /no value for phone/,
-  );
+  await assert.rejects(sealEnvelope(pair, address, { full_name: "Ana" }), /no value for phone/);
 });
 
 test("a derivation has one lane, as the protocol says", async () => {

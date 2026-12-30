@@ -2,8 +2,9 @@ import { useQuery } from "@tanstack/react-query";
 import { KeyRound } from "lucide-react";
 import { useState, type ReactNode } from "react";
 
-import { withContent, type OpenVault } from "../../vault/content.ts";
-import { checkTeam, type TeamTrust } from "../../vault/share.ts";
+import type { OpenVault } from "../../vault/content.ts";
+import { readTeam, type TeamTrust } from "../../vault/share.ts";
+import { rememberTeam } from "../../vault/trust.ts";
 import { useServices } from "../context.tsx";
 import { Check } from "../parts/Form.tsx";
 import { Loaded, Message } from "../parts/States.tsx";
@@ -15,7 +16,7 @@ function useTeamTrust(open: OpenVault, teamId: string) {
   const key = useQuery(read.teamKey(teamId));
   return useQuery({
     queryKey: ["trust", teamId, key.data?.version, key.data?.usable, open.content.trusted[teamId]],
-    queryFn: () => checkTeam(open, teamId, key.data!),
+    queryFn: () => readTeam(open, teamId, key.data!),
     enabled: key.data !== undefined,
   });
 }
@@ -75,9 +76,7 @@ export function useTrust(open: OpenVault, teamId: string) {
   /** Call after something was sealed. */
   const remember = async () => {
     if (team && team.trust !== "known") {
-      await change((now) =>
-        withContent(now, { trusted: { ...now.content.trusted, [teamId]: team.fingerprint } }),
-      );
+      await change(rememberTeam(teamId, team));
     }
   };
 

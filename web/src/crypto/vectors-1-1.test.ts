@@ -19,6 +19,7 @@ import {
   userFingerprint,
   type Envelope,
 } from "./envelope.ts";
+import { oldPair } from "../test/people.ts";
 import { holds, publicKeyOf, newKeyPair } from "./primitives.ts";
 import type { VaultDocument } from "./vault.ts";
 
@@ -42,9 +43,15 @@ const {
   readFileSync(new URL("../../contract/vectors-v1.json", import.meta.url), "utf8"),
 ) as V1;
 
+const admin = oldPair({
+  publicKey: team.admin_public_key,
+  privateKey: team.admin_private_key,
+});
+const teamKeys = { publicKey: team.public_key, kemPublicKey: null };
+
 test("the fingerprint of a user key has the user id in the hash", async () => {
-  assert.equal(await userFingerprint(ids.admin, team.admin_public_key), "M3SA PWRD G44K Z7FF");
-  assert.equal(await userFingerprint(ids.athlete, team.admin_public_key), "MR3U 2REQ PBOM GTVI");
+  assert.equal(await userFingerprint(ids.admin, admin), "M3SA PWRD G44K Z7FF");
+  assert.equal(await userFingerprint(ids.athlete, admin), "MR3U 2REQ PBOM GTVI");
 });
 
 /** A PKCS #8 key of the same private scalar with another public key written in it. */
@@ -72,11 +79,7 @@ test("a team key matches only the public key that its scalar makes", async () =>
 });
 
 test("opening a team key refuses a listed key that is not its own", async () => {
-  const admin = {
-    publicKey: team.admin_public_key,
-    privateKey: team.admin_private_key,
-  };
-  const info = { id: ids.team, version: team.version, publicKey: team.public_key };
+  const info = { id: ids.team, version: team.version, ...teamKeys };
   assert.equal((await takeTeamKey(admin, team.sealed, info, ids.admin)).publicKey, team.public_key);
   await assert.rejects(
     takeTeamKey(admin, team.sealed, { ...info, publicKey: team.admin_public_key }, ids.admin),
@@ -109,7 +112,7 @@ const asked = {
 };
 
 test("an envelope is checked against what was asked, before it is opened", async () => {
-  const sealed = await sealEnvelope(team.public_key, base, { full_name: "Ana" });
+  const sealed = await sealEnvelope(teamKeys, base, { full_name: "Ana" });
   assert.equal(checkAddress(sealed, asked), true);
   const wrong: Partial<typeof asked>[] = [
     { teamId: ids.race },
@@ -152,6 +155,7 @@ test("a backup replaces the stored vault only when it is the revision of the ser
         revision: server,
         backup: document(backup),
         public_key: "",
+        kem_public_key: null,
         checksum: "",
         filled_fields: [],
         updated_at: "",
@@ -183,7 +187,10 @@ const published = JSON.parse(
 
 test("the published vectors: fingerprint of a user key", async () => {
   const { user_id, public_key, fingerprint } = published.user_key;
-  assert.equal(await userFingerprint(user_id, public_key), fingerprint);
+  assert.equal(
+    await userFingerprint(user_id, { publicKey: public_key, kemPublicKey: null }),
+    fingerprint,
+  );
 });
 
 test("the published vectors: a team key matches or not", async () => {
@@ -213,6 +220,7 @@ test("the published vectors: a rollback", () => {
         revision: item.server,
         backup: document(item.backup),
         public_key: "",
+        kem_public_key: null,
         checksum: "",
         filled_fields: [],
         updated_at: "",

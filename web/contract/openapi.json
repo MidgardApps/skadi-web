@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "skadi-api",
-    "version": "1.13.0"
+    "version": "1.14.0"
   },
   "paths": {
     "/api/v1/health": {
@@ -5169,14 +5169,69 @@
         }
       }
     },
+    "/api/v1/teams/{team_id}/results/layouts": {
+      "post": {
+        "tags": [
+          "results"
+        ],
+        "summary": "Layouts",
+        "description": "Say which column holds what. The browser sends titles and masked values, never the list.\n\nThe worker asks the model, so the first answer about a new kind of list is `waiting`.",
+        "operationId": "layouts_api_v1_teams__team_id__results_layouts_post",
+        "parameters": [
+          {
+            "name": "team_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Team Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LayoutQuestion"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LayoutState"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/teams/{team_id}/results/layout": {
       "post": {
         "tags": [
           "results"
         ],
         "summary": "Layout",
-        "description": "Say which column holds what. The browser sends titles and masked values, never the list.",
+        "description": "Answer only when the list is known. Use `POST /results/layouts`, which says when to wait.",
         "operationId": "layout_api_v1_teams__team_id__results_layout_post",
+        "deprecated": true,
         "parameters": [
           {
             "name": "team_id",
@@ -5319,6 +5374,130 @@
                     "$ref": "#/components/schemas/Wanted"
                   },
                   "title": "Response Wanted Api V1 Teams  Team Id  Season  Race Id  Wanted Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/teams/{team_id}/races/{race_id}/results/me/page": {
+      "put": {
+        "tags": [
+          "results"
+        ],
+        "summary": "Ask Page",
+        "description": "Let the worker read one page and look for the caller in it. Nothing else is opened.",
+        "operationId": "ask_page_api_v1_teams__team_id__races__race_id__results_me_page_put",
+        "parameters": [
+          {
+            "name": "race_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Race Id"
+            }
+          },
+          {
+            "name": "team_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Team Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PageBody"
+              }
+            }
+          }
+        },
+        "responses": {
+          "202": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PageState"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "get": {
+        "tags": [
+          "results"
+        ],
+        "summary": "Page State",
+        "description": "Return what became of the last page, or nothing when there is none.",
+        "operationId": "page_state_api_v1_teams__team_id__races__race_id__results_me_page_get",
+        "parameters": [
+          {
+            "name": "race_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Race Id"
+            }
+          },
+          {
+            "name": "team_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Team Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/PageState"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ],
+                  "title": "Response Page State Api V1 Teams  Team Id  Races  Race Id  Results Me Page Get"
                 }
               }
             }
@@ -7197,6 +7376,469 @@
           }
         }
       }
+    },
+    "/api/v1/admin/accounts": {
+      "get": {
+        "tags": [
+          "admin"
+        ],
+        "summary": "Accounts",
+        "description": "List accounts by address.",
+        "operationId": "accounts_api_v1_admin_accounts_get",
+        "parameters": [
+          {
+            "name": "q",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "maxLength": 100,
+              "default": "",
+              "title": "Q"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountPage"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "admin"
+        ],
+        "summary": "Invite Account",
+        "description": "Invite somebody who will create a team.",
+        "operationId": "invite_account_api_v1_admin_accounts_post",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NewAccount"
+              }
+            }
+          }
+        },
+        "responses": {
+          "202": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "null"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/admin/accounts/{user_id}/block": {
+      "post": {
+        "tags": [
+          "admin"
+        ],
+        "summary": "Block",
+        "description": "Disable an account and end its sessions.",
+        "operationId": "block_api_v1_admin_accounts__user_id__block_post",
+        "parameters": [
+          {
+            "name": "user_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "User Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Identity"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/admin/accounts/{user_id}/unblock": {
+      "post": {
+        "tags": [
+          "admin"
+        ],
+        "summary": "Unblock",
+        "description": "Let an account sign in again.",
+        "operationId": "unblock_api_v1_admin_accounts__user_id__unblock_post",
+        "parameters": [
+          {
+            "name": "user_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "User Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Identity"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/admin/accounts/{user_id}/teams": {
+      "put": {
+        "tags": [
+          "admin"
+        ],
+        "summary": "Allow Teams",
+        "description": "Let somebody create teams, or take it back.",
+        "operationId": "allow_teams_api_v1_admin_accounts__user_id__teams_put",
+        "parameters": [
+          {
+            "name": "user_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "User Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TeamPermission"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/admin/accounts/{user_id}/password-link": {
+      "post": {
+        "tags": [
+          "admin"
+        ],
+        "summary": "Password Link",
+        "description": "Send the owner a link by mail. The admin sees neither the link nor the password.",
+        "operationId": "password_link_api_v1_admin_accounts__user_id__password_link_post",
+        "parameters": [
+          {
+            "name": "user_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "User Id"
+            }
+          }
+        ],
+        "responses": {
+          "202": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "null"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/admin/invitations": {
+      "get": {
+        "tags": [
+          "admin"
+        ],
+        "summary": "All Invitations",
+        "description": "List the invitations into every team that nobody has accepted, newest first.",
+        "operationId": "all_invitations_api_v1_admin_invitations_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/AnyInvitation"
+                  },
+                  "type": "array",
+                  "title": "Response All Invitations Api V1 Admin Invitations Get"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/admin/state": {
+      "get": {
+        "tags": [
+          "admin"
+        ],
+        "summary": "Service State",
+        "description": "Count the jobs of each kind.",
+        "operationId": "service_state_api_v1_admin_state_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ServiceState"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/admin/actions": {
+      "get": {
+        "tags": [
+          "admin"
+        ],
+        "summary": "Actions",
+        "description": "List what app admins and commands on the server did, newest first.",
+        "operationId": "actions_api_v1_admin_actions_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/ActionView"
+                  },
+                  "type": "array",
+                  "title": "Response Actions Api V1 Admin Actions Get"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/admin/model": {
+      "get": {
+        "tags": [
+          "admin"
+        ],
+        "summary": "Chosen Model",
+        "description": "Return which model reads the columns of lists.",
+        "operationId": "chosen_model_api_v1_admin_model_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ModelView"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "admin"
+        ],
+        "summary": "Choose Model",
+        "description": "Choose a model. The next question uses it.",
+        "operationId": "choose_model_api_v1_admin_model_put",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ModelBody"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ModelView"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/admin/model/forget": {
+      "post": {
+        "tags": [
+          "admin"
+        ],
+        "summary": "Forget Model",
+        "description": "Delete the choice with its key. Then no list goes to a model.",
+        "operationId": "forget_model_api_v1_admin_model_forget_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Identity"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/admin/model/test": {
+      "post": {
+        "tags": [
+          "admin"
+        ],
+        "summary": "Test Model",
+        "description": "Let the worker ask one small question. It counts as a call of the day.",
+        "operationId": "test_model_api_v1_admin_model_test_post",
+        "responses": {
+          "202": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "null"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -7224,6 +7866,149 @@
         ],
         "title": "AccountChange",
         "description": "What people may change about themselves. Null takes the alias back."
+      },
+      "AccountPage": {
+        "properties": {
+          "accounts": {
+            "items": {
+              "$ref": "#/components/schemas/AccountView"
+            },
+            "type": "array",
+            "title": "Accounts"
+          },
+          "total": {
+            "type": "integer",
+            "title": "Total"
+          }
+        },
+        "type": "object",
+        "required": [
+          "accounts",
+          "total"
+        ],
+        "title": "AccountPage",
+        "description": "The first accounts that fit a search, and how many there are."
+      },
+      "AccountView": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "email": {
+            "type": "string",
+            "title": "Email"
+          },
+          "alias": {
+            "type": "string",
+            "title": "Alias"
+          },
+          "state": {
+            "type": "string",
+            "title": "State"
+          },
+          "may_create_teams": {
+            "type": "boolean",
+            "title": "May Create Teams"
+          },
+          "app_admin": {
+            "type": "boolean",
+            "title": "App Admin"
+          },
+          "second_factor": {
+            "type": "boolean",
+            "title": "Second Factor"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          },
+          "last_seen_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Seen At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "email",
+          "alias",
+          "state",
+          "may_create_teams",
+          "app_admin",
+          "second_factor",
+          "created_at",
+          "last_seen_at"
+        ],
+        "title": "AccountView",
+        "description": "An account as an app admin sees it."
+      },
+      "ActionView": {
+        "properties": {
+          "at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "At"
+          },
+          "action": {
+            "type": "string",
+            "title": "Action"
+          },
+          "admin": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Admin"
+          },
+          "user_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "User Id"
+          },
+          "user": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "User"
+          }
+        },
+        "type": "object",
+        "required": [
+          "at",
+          "action",
+          "admin",
+          "user_id",
+          "user"
+        ],
+        "title": "ActionView",
+        "description": "Something that an app admin did."
       },
       "AddressBody": {
         "properties": {
@@ -7297,6 +8082,17 @@
             ],
             "title": "Public Key"
           },
+          "kem_public_key": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Kem Public Key"
+          },
           "has_key": {
             "type": "boolean",
             "title": "Has Key"
@@ -7307,10 +8103,52 @@
           "user_id",
           "alias",
           "public_key",
+          "kem_public_key",
           "has_key"
         ],
         "title": "AdminKey",
         "description": "An admin, and whether they can open envelopes."
+      },
+      "AnyInvitation": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "email": {
+            "type": "string",
+            "title": "Email"
+          },
+          "team": {
+            "type": "string",
+            "title": "Team"
+          },
+          "role": {
+            "type": "string",
+            "title": "Role"
+          },
+          "expires_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Expires At"
+          },
+          "state": {
+            "type": "string",
+            "title": "State"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "email",
+          "team",
+          "role",
+          "expires_at",
+          "state"
+        ],
+        "title": "AnyInvitation",
+        "description": "An invitation into a team that nobody has accepted yet."
       },
       "AthleteTotals": {
         "properties": {
@@ -9924,6 +10762,55 @@
         "title": "InvitedAccount",
         "description": "An account for an invited address that has none. The alias is optional."
       },
+      "JobState": {
+        "properties": {
+          "kind": {
+            "type": "string",
+            "title": "Kind"
+          },
+          "waiting": {
+            "type": "integer",
+            "title": "Waiting"
+          },
+          "failed": {
+            "type": "integer",
+            "title": "Failed"
+          },
+          "last_done_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Done At"
+          },
+          "last_error": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Error"
+          }
+        },
+        "type": "object",
+        "required": [
+          "kind",
+          "waiting",
+          "failed",
+          "last_done_at",
+          "last_error"
+        ],
+        "title": "JobState",
+        "description": "One kind of job. Finished ones are kept for two weeks."
+      },
       "JoinBody": {
         "properties": {
           "consent_version": {
@@ -9952,6 +10839,20 @@
             "minLength": 87,
             "pattern": "^[A-Za-z0-9_-]+$",
             "title": "Public Key"
+          },
+          "kem_public_key": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 1579,
+                "minLength": 1579,
+                "pattern": "^[A-Za-z0-9_-]+$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Kem Public Key"
           },
           "wraps": {
             "items": {
@@ -9990,6 +10891,17 @@
             ],
             "title": "Public Key"
           },
+          "kem_public_key": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Kem Public Key"
+          },
           "usable": {
             "type": "boolean",
             "title": "Usable"
@@ -10016,6 +10928,7 @@
         "required": [
           "version",
           "public_key",
+          "kem_public_key",
           "usable",
           "own_wrap",
           "admins"
@@ -10056,6 +10969,36 @@
         ],
         "title": "LayoutQuestion",
         "description": "The masked columns of one list."
+      },
+      "LayoutState": {
+        "properties": {
+          "state": {
+            "type": "string",
+            "enum": [
+              "waiting",
+              "known",
+              "failed"
+            ],
+            "title": "State"
+          },
+          "columns": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ColumnRoles"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "state",
+          "columns"
+        ],
+        "title": "LayoutState",
+        "description": "What is known about a list. While it is `waiting`, ask again in some seconds."
       },
       "LeagueView": {
         "properties": {
@@ -10391,6 +11334,10 @@
             "type": "boolean",
             "title": "May Create Teams"
           },
+          "app_admin": {
+            "type": "boolean",
+            "title": "App Admin"
+          },
           "csrf_token": {
             "type": "string",
             "title": "Csrf Token"
@@ -10404,6 +11351,7 @@
           "alias_chosen",
           "teams",
           "may_create_teams",
+          "app_admin",
           "csrf_token"
         ],
         "title": "Me",
@@ -10457,6 +11405,154 @@
         "title": "MemberView",
         "description": "A member, by alias. Admins see the address of a member who agreed to it."
       },
+      "ModelBody": {
+        "properties": {
+          "password": {
+            "type": "string",
+            "maxLength": 256,
+            "minLength": 1,
+            "title": "Password"
+          },
+          "code": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 40,
+                "minLength": 6
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Code"
+          },
+          "provider": {
+            "$ref": "#/components/schemas/Provider"
+          },
+          "model": {
+            "type": "string",
+            "maxLength": 100,
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/-]*$",
+            "title": "Model"
+          },
+          "daily_calls": {
+            "type": "integer",
+            "maximum": 1000.0,
+            "minimum": 0.0,
+            "title": "Daily Calls"
+          },
+          "api_key": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 400,
+                "minLength": 8,
+                "format": "password",
+                "writeOnly": true
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Api Key"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "password",
+          "provider",
+          "model",
+          "daily_calls"
+        ],
+        "title": "ModelBody",
+        "description": "The model that reads the columns of lists. Without a key, the stored one stays."
+      },
+      "ModelView": {
+        "properties": {
+          "provider": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Provider"
+          },
+          "model": {
+            "type": "string",
+            "title": "Model"
+          },
+          "daily_calls": {
+            "type": "integer",
+            "title": "Daily Calls"
+          },
+          "calls_today": {
+            "type": "integer",
+            "title": "Calls Today"
+          },
+          "key_set_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Key Set At"
+          },
+          "key_unreadable": {
+            "type": "boolean",
+            "title": "Key Unreadable"
+          },
+          "test_state": {
+            "type": "string",
+            "title": "Test State"
+          },
+          "test_note": {
+            "type": "string",
+            "title": "Test Note"
+          },
+          "tested_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Tested At"
+          },
+          "providers": {
+            "items": {
+              "$ref": "#/components/schemas/ProviderView"
+            },
+            "type": "array",
+            "title": "Providers"
+          }
+        },
+        "type": "object",
+        "required": [
+          "provider",
+          "model",
+          "daily_calls",
+          "calls_today",
+          "key_set_at",
+          "key_unreadable",
+          "test_state",
+          "test_note",
+          "tested_at",
+          "providers"
+        ],
+        "title": "ModelView",
+        "description": "The choice, without its key."
+      },
       "Names": {
         "properties": {
           "names": {
@@ -10477,6 +11573,56 @@
         ],
         "title": "Names",
         "description": "Names as they appear in public result lists. The athlete decides to share them."
+      },
+      "NewAccount": {
+        "properties": {
+          "password": {
+            "type": "string",
+            "maxLength": 256,
+            "minLength": 1,
+            "title": "Password"
+          },
+          "code": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 40,
+                "minLength": 6
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Code"
+          },
+          "email": {
+            "type": "string",
+            "maxLength": 254,
+            "pattern": "^[^@\\s\\p{C}<>,;]+@[^@\\s\\p{C}<>,;]+\\.[^@\\s\\p{C}<>,;]+$",
+            "title": "Email"
+          },
+          "alias": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 120,
+                "pattern": "^[^\\s\\p{C}]([^\\p{C}]*[^\\s\\p{C}])?$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Alias"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "password",
+          "email"
+        ],
+        "title": "NewAccount",
+        "description": "Who may join without a team, and create one."
       },
       "NewOwner": {
         "properties": {
@@ -10792,6 +11938,87 @@
         ],
         "title": "OwnEntry",
         "description": "The own result, with an optional page about it. Leaving the page out removes it."
+      },
+      "PageBody": {
+        "properties": {
+          "address": {
+            "type": "string",
+            "maxLength": 500,
+            "pattern": "^https://([A-Za-z0-9-]+\\.)+[A-Za-z]{2,}(:\\d{1,5})?([/?#][^\\s\\p{C}<>\\\"\\\\]*)?$",
+            "title": "Address"
+          },
+          "name": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 120,
+                "pattern": "^[^\\s\\p{C}]([^\\p{C}]*[^\\s\\p{C}])?$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Name"
+          },
+          "distance_name": {
+            "type": "string",
+            "maxLength": 120,
+            "title": "Distance Name",
+            "default": ""
+          },
+          "distance_km": {
+            "type": "number",
+            "maximum": 1000.0,
+            "exclusiveMinimum": 0.0,
+            "title": "Distance Km"
+          },
+          "elevation_gain_m": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 30000.0,
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Elevation Gain M"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "address",
+          "distance_km"
+        ],
+        "title": "PageBody",
+        "description": "A public page that has the result, and what the athlete ran."
+      },
+      "PageState": {
+        "properties": {
+          "address": {
+            "type": "string",
+            "title": "Address"
+          },
+          "state": {
+            "type": "string",
+            "title": "State"
+          },
+          "asked_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Asked At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "address",
+          "state",
+          "asked_at"
+        ],
+        "title": "PageState",
+        "description": "What became of a page."
       },
       "PasswordChange": {
         "properties": {
@@ -11169,6 +12396,36 @@
         ],
         "title": "Progress",
         "description": "Move several enrollments at once."
+      },
+      "Provider": {
+        "type": "string",
+        "enum": [
+          "anthropic",
+          "gemini",
+          "openai"
+        ]
+      },
+      "ProviderView": {
+        "properties": {
+          "code": {
+            "type": "string",
+            "title": "Code"
+          },
+          "models": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Models"
+          }
+        },
+        "type": "object",
+        "required": [
+          "code",
+          "models"
+        ],
+        "title": "ProviderView",
+        "description": "A provider, with models that are cheap and good enough."
       },
       "Proximity": {
         "properties": {
@@ -12926,6 +14183,20 @@
             "pattern": "^[A-Za-z0-9_-]+$",
             "title": "Ephemeral Key"
           },
+          "kem_ciphertext": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 1451,
+                "minLength": 1451,
+                "pattern": "^[A-Za-z0-9_-]+$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Kem Ciphertext"
+          },
           "iv": {
             "type": "string",
             "maxLength": 16,
@@ -12949,7 +14220,7 @@
           "ciphertext"
         ],
         "title": "Sealed",
-        "description": "A message sealed to a public key."
+        "description": "A message sealed to a public key. With a KEM ciphertext it is one of protocol 2.\n\n`version` is the form of the document in API v1, so it does not change with the protocol."
       },
       "SealedFile": {
         "properties": {
@@ -12964,6 +14235,20 @@
             "minLength": 87,
             "pattern": "^[A-Za-z0-9_-]+$",
             "title": "Ephemeral Key"
+          },
+          "kem_ciphertext": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 1451,
+                "minLength": 1451,
+                "pattern": "^[A-Za-z0-9_-]+$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Kem Ciphertext"
           },
           "iv": {
             "type": "string",
@@ -13165,6 +14450,43 @@
         ],
         "title": "SectionView",
         "description": "A section as a member of the team sees it."
+      },
+      "ServiceState": {
+        "properties": {
+          "version": {
+            "type": "string",
+            "title": "Version"
+          },
+          "registration_open": {
+            "type": "boolean",
+            "title": "Registration Open"
+          },
+          "results_fetch": {
+            "type": "boolean",
+            "title": "Results Fetch"
+          },
+          "races": {
+            "type": "integer",
+            "title": "Races"
+          },
+          "jobs": {
+            "items": {
+              "$ref": "#/components/schemas/JobState"
+            },
+            "type": "array",
+            "title": "Jobs"
+          }
+        },
+        "type": "object",
+        "required": [
+          "version",
+          "registration_open",
+          "results_fetch",
+          "races",
+          "jobs"
+        ],
+        "title": "ServiceState",
+        "description": "Whether the service does its work."
       },
       "SessionView": {
         "properties": {
@@ -13477,6 +14799,41 @@
         ],
         "title": "TeamBody",
         "description": "Name of a team and the place it measures distances from."
+      },
+      "TeamPermission": {
+        "properties": {
+          "password": {
+            "type": "string",
+            "maxLength": 256,
+            "minLength": 1,
+            "title": "Password"
+          },
+          "code": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 40,
+                "minLength": 6
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Code"
+          },
+          "allowed": {
+            "type": "boolean",
+            "title": "Allowed"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "password",
+          "allowed"
+        ],
+        "title": "TeamPermission",
+        "description": "Whether somebody may create teams."
       },
       "TeamSummary": {
         "properties": {
@@ -14207,6 +15564,20 @@
             "pattern": "^[A-Za-z0-9_-]+$",
             "title": "Public Key"
           },
+          "kem_public_key": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 1579,
+                "minLength": 1579,
+                "pattern": "^[A-Za-z0-9_-]+$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Kem Public Key"
+          },
           "checksum": {
             "type": "string",
             "maxLength": 43,
@@ -14255,6 +15626,17 @@
             "type": "string",
             "title": "Public Key"
           },
+          "kem_public_key": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Kem Public Key"
+          },
           "checksum": {
             "type": "string",
             "title": "Checksum"
@@ -14286,6 +15668,7 @@
         "required": [
           "revision",
           "public_key",
+          "kem_public_key",
           "checksum",
           "filled_fields",
           "backup",

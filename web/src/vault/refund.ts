@@ -25,7 +25,7 @@ export async function askRefund(
     race_id: raceId,
     athlete_id: athleteId,
     amount_cents: amountCents,
-    document: await sealAccount(team.publicKey, address, account),
+    document: await sealAccount(team, address, account),
   };
   await ask(api.POST("/api/v1/me/refunds", { body }));
 }
@@ -47,7 +47,7 @@ export async function sendAgain(
   refund: Refund,
   account: Account,
 ): Promise<void> {
-  const body = await sealAccount(team.publicKey, addressOf(refund, team.version), account);
+  const body = await sealAccount(team, addressOf(refund, team.version), account);
   const params = { path: { refund_id: refund.id } };
   await ask(api.PUT("/api/v1/me/refunds/{refund_id}/document", { params, body }));
 }

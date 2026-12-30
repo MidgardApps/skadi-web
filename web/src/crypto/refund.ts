@@ -3,7 +3,14 @@
 import { readIban } from "../iban.ts";
 import { context, fromBase64, text, toBase64, type Bytes } from "./bytes.ts";
 import { padded } from "./envelope.ts";
-import { seal, unseal, type KeyPair, type Sealed } from "./primitives.ts";
+import {
+  seal,
+  unseal,
+  type Bound,
+  type KeyPair,
+  type PublicKeys,
+  type Sealed,
+} from "./primitives.ts";
 
 /** What a receipt can be. Anything else is not opened. */
 const RECEIPTS = ["image/webp", "image/jpeg", "application/pdf"] as const;
@@ -38,21 +45,22 @@ export interface SealedAccount {
   sealed: Sealed;
 }
 
-function refundContext(address: RefundAddress, fields: readonly string[]): Bytes {
-  return context(
-    "skadi/refund/1",
-    address.teamId,
-    address.teamKeyVersion,
-    address.athleteId,
-    address.id,
-    address.amountCents,
-    [...fields].sort().join(","),
-  );
+function refundContext(address: RefundAddress, fields: readonly string[]): Bound {
+  return (protocol) =>
+    context(
+      `skadi/refund/${protocol}`,
+      address.teamId,
+      address.teamKeyVersion,
+      address.athleteId,
+      address.id,
+      address.amountCents,
+      [...fields].sort().join(","),
+    );
 }
 
 /** Encrypt an account for the admins of a team. */
 export async function sealAccount(
-  teamPublicKey: string,
+  team: PublicKeys,
   address: RefundAddress,
   { holder, iban, receipt }: Account,
 ): Promise<SealedAccount> {
@@ -69,7 +77,7 @@ export async function sealAccount(
   return {
     team_key_version: address.teamKeyVersion,
     fields,
-    sealed: await seal(teamPublicKey, plain, refundContext(address, fields)),
+    sealed: await seal(team, plain, refundContext(address, fields)),
   };
 }
 

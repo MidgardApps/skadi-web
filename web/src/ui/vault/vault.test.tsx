@@ -27,7 +27,7 @@ import {
   vaultOf,
   vaultRoutes,
 } from "../../test/people.ts";
-import { openWithPassphrase, withContent } from "../../vault/content.ts";
+import { openWithPassphrase, ownKeys, withContent } from "../../vault/content.ts";
 import { vaultFile } from "../../vault/file.ts";
 import { forgetVault, readVault, writeVault } from "../../vault/store.ts";
 
@@ -319,7 +319,7 @@ test("a copy without a connection still opens, and an old one warns", async () =
 
 test("a question is answered with the chosen fields", async () => {
   const { open: vault, server } = await vaultOf();
-  const { pair, view } = await teamKeyFor({ id: ids.rui, publicKey: vault.content.public_key });
+  const { pair, view } = await teamKeyFor({ id: ids.rui, ...ownKeys(vault) });
   let questions: unknown[] = [
     {
       id: ids.other,
@@ -363,7 +363,7 @@ test("a question is answered with the chosen fields", async () => {
 
 test("a changed team key needs an answer, and a team without a key cannot receive", async () => {
   const { open: vault, server } = await vaultOf({ trusted: { [ids.team]: "AAAA BBBB CCCC DDDD" } });
-  const { view } = await teamKeyFor({ id: ids.rui, publicKey: vault.content.public_key }, 2);
+  const { view } = await teamKeyFor({ id: ids.rui, ...ownKeys(vault) }, 2);
   const question = {
     id: ids.other,
     team_id: ids.team,

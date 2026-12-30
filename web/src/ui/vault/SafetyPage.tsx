@@ -5,7 +5,13 @@ import type { ReactNode } from "react";
 import { Link } from "react-router";
 
 import { userFingerprint } from "../../crypto/envelope.ts";
-import { withContent, withPasskey, withPassphrase, type OpenVault } from "../../vault/content.ts";
+import {
+  ownKeys,
+  withContent,
+  withPasskey,
+  withPassphrase,
+  type OpenVault,
+} from "../../vault/content.ts";
 import { vaultFile } from "../../vault/file.ts";
 import { createPasskey, passkeyOf, passkeysExist } from "../../vault/passkey.ts";
 import { useAction } from "../context.tsx";
@@ -176,8 +182,13 @@ function Passkey({ open }: { open: OpenVault }) {
 /** The fingerprint of the own key, which another admin compares before giving access. */
 function Identity({ open }: { open: OpenVault }) {
   const print = useQuery({
-    queryKey: ["own-print", open.document.user_id, open.content.public_key],
-    queryFn: () => userFingerprint(open.document.user_id, open.content.public_key),
+    queryKey: [
+      "own-print",
+      open.document.user_id,
+      open.content.public_key,
+      open.content.kem_public_key,
+    ],
+    queryFn: () => userFingerprint(open.document.user_id, ownKeys(open)),
   });
   return (
     <Section

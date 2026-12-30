@@ -6,7 +6,7 @@ import { fingerprint } from "../crypto/envelope.ts";
 import { newKeyPair } from "../crypto/primitives.ts";
 import { fakeApi } from "../test/fakeApi.ts";
 import { ids } from "../test/data.ts";
-import { teamKeyFor, vaultOf } from "../test/people.ts";
+import { adminKey, person, teamKeyFor, vaultOf } from "../test/people.ts";
 import { ownKeys } from "./content.ts";
 import { addPeople } from "./migrate.ts";
 
@@ -21,15 +21,11 @@ async function oldVault() {
 
 test("a vault without people gets the admins that have a key, not compared, and the team print", async () => {
   const open = await oldVault();
-  const { pair, view } = await teamKeyFor({ id: ids.ana, publicKey: ownKeys(open).publicKey });
+  const { pair, view } = await teamKeyFor({ id: ids.ana, ...ownKeys(open) });
   const rui = await newKeyPair();
   const listed: Schemas["KeyView"] = {
     ...view,
-    admins: [
-      ...view.admins,
-      { user_id: ids.rui, alias: "Rui", public_key: rui.publicKey, has_key: true },
-      { user_id: ids.other, alias: "Eva", public_key: null, has_key: false },
-    ],
+    admins: [...view.admins, adminKey(ids.rui, "Rui", rui, true), adminKey(ids.other, "Eva", null)],
   };
   const { api } = fakeApi({ [KEY]: listed });
   const next = await addPeople(api, open, [
@@ -37,10 +33,10 @@ test("a vault without people gets the admins that have a key, not compared, and 
     { id: ids.other, role: "athlete" },
   ]);
   assert.deepEqual(next.content.people, {
-    [ids.ana]: { public_key: ownKeys(open).publicKey, compared: true },
-    [ids.rui]: { public_key: rui.publicKey, compared: false },
+    [ids.ana]: person(ownKeys(open), true),
+    [ids.rui]: person(rui, false),
   });
-  assert.equal(next.content.trusted[ids.team], await fingerprint(ids.team, pair.publicKey));
+  assert.equal(next.content.trusted[ids.team], await fingerprint(ids.team, pair));
   assert.equal(next.document.revision, open.document.revision + 1);
 });
 
@@ -54,7 +50,7 @@ test("a failed request writes nothing and a vault with people is left alone", as
 
 test("a team key whose copy fails the check is not recorded, and an earlier print stays", async () => {
   const open = await oldVault();
-  const { view } = await teamKeyFor({ id: ids.ana, publicKey: ownKeys(open).publicKey });
+  const { view } = await teamKeyFor({ id: ids.ana, ...ownKeys(open) });
   const other = await newKeyPair();
   const bad = fakeApi({ [KEY]: { ...view, public_key: other.publicKey } });
   const migrated = await addPeople(bad.api, open, [{ id: ids.team, role: "admin" }]);
