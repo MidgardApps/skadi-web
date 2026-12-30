@@ -1,5 +1,4 @@
 import assert from "node:assert/strict";
-import { createHash } from "node:crypto";
 import { afterEach, test } from "node:test";
 
 import { newPasswordOf } from "./leaked.ts";
@@ -10,7 +9,8 @@ afterEach(() => {
 });
 
 const PASSWORD = "tres palavras soltas";
-const HASH = createHash("sha1").update(PASSWORD).digest("hex").toUpperCase();
+/** Its SHA-1, worked out apart from the app: `printf '%s' "tres palavras soltas" | sha1sum`. */
+const HASH = "FD36F9819B4E6DF1B7B7737E0C3E5842687AB2D8";
 
 function form(): FormData {
   const values = new FormData();
