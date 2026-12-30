@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "skadi-api",
-    "version": "1.12.0"
+    "version": "1.13.0"
   },
   "paths": {
     "/api/v1/health": {
@@ -1016,7 +1016,7 @@
           "teams"
         ],
         "summary": "Create Invitation",
-        "description": "Invite somebody by mail.",
+        "description": "Invite somebody by mail, into the team or into one of its sections.",
         "operationId": "create_invitation_api_v1_teams__team_id__invitations_post",
         "parameters": [
           {
@@ -1068,7 +1068,7 @@
           "teams"
         ],
         "summary": "List Invitations",
-        "description": "List the invitations that nobody has accepted, also the expired ones of the last 30 days.",
+        "description": "List the invitations that nobody has accepted, also the expired ones of the last 30 days.\n\nAn admin of a section sees those into it.",
         "operationId": "list_invitations_api_v1_teams__team_id__invitations_get",
         "parameters": [
           {
@@ -1422,7 +1422,7 @@
           "teams"
         ],
         "summary": "Add Section",
-        "description": "Add a section.",
+        "description": "Add a section. It starts with the criteria of the team.",
         "operationId": "add_section_api_v1_teams__team_id__sections_post",
         "parameters": [
           {
@@ -3467,7 +3467,7 @@
           "social"
         ],
         "summary": "Vote",
-        "description": "Vote, change the vote, or take it back.",
+        "description": "Vote on a candidate, change the vote, or take it back.\n\nThe candidates of a section are for its members, and the others for the whole team.",
         "operationId": "vote_api_v1_teams__team_id__races__race_id__vote_put",
         "parameters": [
           {
@@ -3578,7 +3578,7 @@
           "social"
         ],
         "summary": "Rate",
-        "description": "Rate a race that is over.",
+        "description": "Rate a race that is over, and say whether you would come back. Only for who took part.",
         "operationId": "rate_api_v1_teams__team_id__races__race_id__ratings_me_put",
         "parameters": [
           {
@@ -3660,6 +3660,65 @@
         "responses": {
           "204": {
             "description": "Successful Response"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/teams/{team_id}/reviews": {
+      "get": {
+        "tags": [
+          "social"
+        ],
+        "summary": "Reviews",
+        "description": "List the chosen races of a year that are over, the most wanted first.",
+        "operationId": "reviews_api_v1_teams__team_id__reviews_get",
+        "parameters": [
+          {
+            "name": "team_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Team Id"
+            }
+          },
+          {
+            "name": "year",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "maximum": 2100,
+              "minimum": 2000,
+              "title": "Year"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Review"
+                  },
+                  "title": "Response Reviews Api V1 Teams  Team Id  Reviews Get"
+                }
+              }
+            }
           },
           "422": {
             "description": "Validation Error",
@@ -4217,7 +4276,7 @@
           "scoring"
         ],
         "summary": "Get Scoring",
-        "description": "Return how the team ranks races.",
+        "description": "Return how the team ranks races. A new section starts with this.",
         "operationId": "get_scoring_api_v1_teams__team_id__scoring_get",
         "parameters": [
           {
@@ -4259,7 +4318,7 @@
           "scoring"
         ],
         "summary": "Put Scoring",
-        "description": "Change how the team ranks races.",
+        "description": "Change how the team ranks races. The sections keep their own settings.",
         "operationId": "put_scoring_api_v1_teams__team_id__scoring_put",
         "parameters": [
           {
@@ -4427,6 +4486,340 @@
         "description": "Score the next 500 races with settings that are not saved, a page at a time.",
         "operationId": "preview_api_v1_teams__team_id__ranking_preview_post",
         "parameters": [
+          {
+            "name": "team_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Team Id"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 500,
+              "minimum": 1,
+              "description": "Items on the page.",
+              "default": 500,
+              "title": "Limit"
+            },
+            "description": "Items on the page."
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "maxLength": 200
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Where the page starts, from the page before.",
+              "title": "Cursor"
+            },
+            "description": "Where the page starts, from the page before."
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Scoring"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Ranking"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/teams/{team_id}/sections/{section_id}/scoring": {
+      "get": {
+        "tags": [
+          "scoring"
+        ],
+        "summary": "Get Section Scoring",
+        "description": "Return how a section ranks races.",
+        "operationId": "get_section_scoring_api_v1_teams__team_id__sections__section_id__scoring_get",
+        "parameters": [
+          {
+            "name": "section_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Section Id"
+            }
+          },
+          {
+            "name": "team_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Team Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Scoring"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "scoring"
+        ],
+        "summary": "Put Section Scoring",
+        "description": "Change how a section ranks races.",
+        "operationId": "put_section_scoring_api_v1_teams__team_id__sections__section_id__scoring_put",
+        "parameters": [
+          {
+            "name": "section_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Section Id"
+            }
+          },
+          {
+            "name": "team_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Team Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Scoring"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Scoring"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/teams/{team_id}/sections/{section_id}/ranking": {
+      "get": {
+        "tags": [
+          "scoring"
+        ],
+        "summary": "Section Ranking",
+        "description": "Return the races from today on, or of a period, as a section ranks them.\n\nOnly the votes of its members count, and the races chosen for other sections do not clash.",
+        "operationId": "section_ranking_api_v1_teams__team_id__sections__section_id__ranking_get",
+        "parameters": [
+          {
+            "name": "section_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Section Id"
+            }
+          },
+          {
+            "name": "team_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Team Id"
+            }
+          },
+          {
+            "name": "first",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "First"
+            }
+          },
+          {
+            "name": "last",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Last"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 500,
+              "minimum": 1,
+              "description": "Items on the page.",
+              "default": 500,
+              "title": "Limit"
+            },
+            "description": "Items on the page."
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "maxLength": 200
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Where the page starts, from the page before.",
+              "title": "Cursor"
+            },
+            "description": "Where the page starts, from the page before."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Ranking"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/teams/{team_id}/sections/{section_id}/ranking/preview": {
+      "post": {
+        "tags": [
+          "scoring"
+        ],
+        "summary": "Section Preview",
+        "description": "Score the next 500 races for a section with settings that are not saved.",
+        "operationId": "section_preview_api_v1_teams__team_id__sections__section_id__ranking_preview_post",
+        "parameters": [
+          {
+            "name": "section_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Section Id"
+            }
+          },
           {
             "name": "team_id",
             "in": "path",
@@ -9342,6 +9735,22 @@
           "role": {
             "$ref": "#/components/schemas/Role",
             "default": "athlete"
+          },
+          "section_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Section Id"
+          },
+          "section_role": {
+            "$ref": "#/components/schemas/Role",
+            "default": "athlete"
           }
         },
         "additionalProperties": false,
@@ -9365,13 +9774,37 @@
           "role": {
             "type": "string",
             "title": "Role"
+          },
+          "section": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Section"
+          },
+          "section_role": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Section Role"
           }
         },
         "type": "object",
         "required": [
           "team",
           "email",
-          "role"
+          "role",
+          "section",
+          "section_role"
         ],
         "title": "InvitationPreview",
         "description": "What an invited person sees before accepting."
@@ -9408,6 +9841,29 @@
             "type": "string",
             "title": "Role"
           },
+          "section_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Section Id"
+          },
+          "section_role": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Section Role"
+          },
           "expires_at": {
             "type": "string",
             "format": "date-time",
@@ -9423,6 +9879,8 @@
           "id",
           "email",
           "role",
+          "section_id",
+          "section_role",
           "expires_at",
           "state"
         ],
@@ -11193,6 +11651,32 @@
             "minimum": 60.0,
             "title": "Seconds"
           },
+          "moving_seconds": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 864000.0,
+                "minimum": 60.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Moving Seconds"
+          },
+          "descent_m": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 30000.0,
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Descent M"
+          },
           "best_1k": {
             "anyOf": [
               {
@@ -11465,6 +11949,19 @@
             "minimum": 1.0,
             "title": "Overall"
           },
+          "again": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 2.0,
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Again"
+          },
           "course": {
             "anyOf": [
               {
@@ -11539,6 +12036,19 @@
             "maximum": 5.0,
             "minimum": 1.0,
             "title": "Overall"
+          },
+          "again": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 2.0,
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Again"
           },
           "course": {
             "anyOf": [
@@ -12064,6 +12574,77 @@
         "title": "ResultView",
         "description": "A result with its athlete."
       },
+      "Review": {
+        "properties": {
+          "race_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Race Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "start_date": {
+            "type": "string",
+            "format": "date",
+            "title": "Start Date"
+          },
+          "section_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Section Id"
+          },
+          "runners": {
+            "type": "integer",
+            "title": "Runners"
+          },
+          "yes": {
+            "type": "integer",
+            "title": "Yes"
+          },
+          "maybe": {
+            "type": "integer",
+            "title": "Maybe"
+          },
+          "no": {
+            "type": "integer",
+            "title": "No"
+          },
+          "average": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Average"
+          }
+        },
+        "type": "object",
+        "required": [
+          "race_id",
+          "name",
+          "start_date",
+          "section_id",
+          "runners",
+          "yes",
+          "maybe",
+          "no",
+          "average"
+        ],
+        "title": "Review",
+        "description": "What the team thinks of a race that is over. No name is in it."
+      },
       "Role": {
         "type": "string",
         "enum": [
@@ -12141,6 +12722,28 @@
             "type": "integer",
             "title": "Seconds"
           },
+          "moving_seconds": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Moving Seconds"
+          },
+          "descent_m": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Descent M"
+          },
           "hidden_reason": {
             "anyOf": [
               {
@@ -12164,6 +12767,8 @@
           "distance_m",
           "climb_m",
           "seconds",
+          "moving_seconds",
+          "descent_m",
           "hidden_reason"
         ],
         "title": "RunView",
@@ -12406,6 +13011,10 @@
                 "type": "null"
               }
             ]
+          },
+          "review_due": {
+            "type": "boolean",
+            "title": "Review Due"
           }
         },
         "type": "object",
@@ -12413,7 +13022,8 @@
           "race",
           "terms",
           "going",
-          "mine"
+          "mine",
+          "review_due"
         ],
         "title": "SeasonCard",
         "description": "A race of the season in a list."
@@ -13196,6 +13806,32 @@
             "maximum": 864000.0,
             "minimum": 60.0,
             "title": "Seconds"
+          },
+          "moving_seconds": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 864000.0,
+                "minimum": 60.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Moving Seconds"
+          },
+          "descent_m": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 30000.0,
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Descent M"
           },
           "best_1k": {
             "anyOf": [
