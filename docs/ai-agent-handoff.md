@@ -31,13 +31,17 @@ Living snapshot for the next agent. The backlog is [issues.yml](issues.yml). Gua
 | `SKW-023` Move to MidgardApps | Done in 1.8.1. The image is a private package of the organisation, and skadi-api 1.8.2 starts it |
 | `SKW-024` Second factor | Done in 1.9.0. `web/src/ui/account/Factor.tsx`, `SignIn.tsx`, `Proof.tsx` (password and code before what cannot be undone), `FactorNeeded.tsx`, `web/e2e/factor.spec.ts` |
 | `SKW-025` Slow connections | Done in 1.9.0. `web/nginx.conf`, found by the attack test |
-| `SKW-026` Who creates a team, state of invitations | Done in 1.10.0. `web/src/ui/Home.tsx`, `mailState` in `web/src/ui/manage/InvitationsPage.tsx`, `web/e2e/invitations.spec.ts` |
+| `SKW-026` Who creates a team, state of invitations | Done in 1.10.0. `web/src/ui/Home.tsx`, `mailState` in `web/src/ui/manage/invite.ts`, `web/e2e/invitations.spec.ts` |
 | `SKW-027` One place for every function | Done in 1.11.0. `web/src/ui/manage/` (`ManageFrame`, `Scope`), `web/src/ui/account/ProfilePage.tsx`, `web/src/ui/layout/Moved.tsx` |
 | `SKW-028` Votes before and after a race | Done in 1.11.0. `web/src/ui/race/Vote.tsx`, `ReviewForm.tsx`, `ReviewCard.tsx`, `web/src/ui/scoring/ReviewsPage.tsx` |
 | `SKW-029` Times of a run | Done in 1.11.0. `web/src/league/measure.ts` (totals of the file first, then a window), `web/src/league/boards.ts` |
 | `SKW-030` Vault in plain words | Done in 1.11.0. `web/src/ui/vault/SafetyPage.tsx`, `web/src/vault/fields.ts` (`newProblems`) |
 | `SKW-031` Shared parts and icons | Done in 1.11.0. `web/src/ui/parts/` (`icons.ts`, `DateField`, `FilePicker`, `Choices`, `Chips`), `web/e2e/review.ts` |
 | `SKW-032` Release check and registry list | Done in 1.11.0. `.github/workflows/release.yml`, `registry-sweep.yml` |
+| `SKW-033` Administration | Done in 1.12.0. `web/src/ui/admin/` (`ProofForm` for changes that need the password), `web/e2e/administration.spec.ts` with invented answers |
+| `SKW-034` Protocol 2 | Done in 1.12.0. `web/src/crypto/primitives.ts` (`seal` chooses the protocol by the KEM key of the receiver), `withKem` in `web/src/vault/content.ts`, `kem_teams` and `checkTeam` in `web/src/vault/trust.ts` |
+| `SKW-035` Page of a result | Done in 1.12.0. `web/src/ui/results/PageSearch.tsx`, `waitFor` in `web/src/listLayout.ts` |
+| `SKW-036` Stolen passwords | Done in 1.12.0. `newPasswordOf` in `web/src/leaked.ts`. Tests have no `fetch`, so a test that needs an answer replaces it |
 
 ## Commands / CI
 
