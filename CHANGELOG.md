@@ -7,6 +7,39 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.11.0] - 2026-12-30
+
+### Added
+
+- "Gerir" for admins, with one page each for races, criteria, sections, people, invitations, budget, refunds,
+  history, and settings. An admin of a section sees those that work for one section.
+- Admins of a section can add another admin or an athlete to it, from the team or by mail.
+- Criteria and scores for each section. The criteria of the team are where a new section starts.
+- Athletes vote on the candidates of their sections. After a race, who took part says whether to come back,
+  together with a mark from 1 to 5. Admins see the answers of a year in "Para a próxima época".
+- A run shows its total time, the moving time, the descent, and the time of each kilometre.
+- Icons in menus, filters, and buttons, and a chip for each active filter.
+
+### Changed
+
+- "Conta" is now "Perfil", with the name, the visibility for each team, the password, the second factor, and the
+  devices. Old addresses lead to the new pages.
+- Only admins see scores and criteria.
+- The vault has four tabs, and its password is called "palavra-passe do cofre" everywhere. The page says what the
+  copy on the server holds, and what deleting it means.
+- The identity card asks for nine digits. The last three characters are not needed, and are dropped.
+- A date is chosen as year, month, and day, whatever the language of the browser.
+- The league shows one board at a time, with the own best places on top.
+- It needs skadi-api 1.13.0.
+
+### Fixed
+
+- The time and the climb of a run were too low, because single steps of the GPS decided when somebody stood still.
+  Bring the same file again to correct a run.
+- Texts fill their card instead of breaking in the middle.
+- "Nova equipa" no longer shows to an account that may not create one.
+- The access log no longer asks to create a vault.
+
 ## [1.10.0] - 2026-12-29
 
 ### Added

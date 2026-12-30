@@ -31,7 +31,13 @@ Living snapshot for the next agent. The backlog is [issues.yml](issues.yml). Gua
 | `SKW-023` Move to MidgardApps | Done in 1.8.1. The image is a private package of the organisation, and skadi-api 1.8.2 starts it |
 | `SKW-024` Second factor | Done in 1.9.0. `web/src/ui/account/Factor.tsx`, `SignIn.tsx`, `Proof.tsx` (password and code before what cannot be undone), `FactorNeeded.tsx`, `web/e2e/factor.spec.ts` |
 | `SKW-025` Slow connections | Done in 1.9.0. `web/nginx.conf`, found by the attack test |
-| `SKW-026` Who creates a team, state of invitations | Done in 1.10.0. `web/src/ui/Home.tsx`, `mailState` in `web/src/ui/team/TeamPage.tsx`, `web/e2e/invitations.spec.ts` |
+| `SKW-026` Who creates a team, state of invitations | Done in 1.10.0. `web/src/ui/Home.tsx`, `mailState` in `web/src/ui/manage/InvitationsPage.tsx`, `web/e2e/invitations.spec.ts` |
+| `SKW-027` One place for every function | Done in 1.11.0. `web/src/ui/manage/` (`ManageFrame`, `Scope`), `web/src/ui/account/ProfilePage.tsx`, `web/src/ui/layout/Moved.tsx` |
+| `SKW-028` Votes before and after a race | Done in 1.11.0. `web/src/ui/race/Vote.tsx`, `ReviewForm.tsx`, `ReviewCard.tsx`, `web/src/ui/scoring/ReviewsPage.tsx` |
+| `SKW-029` Times of a run | Done in 1.11.0. `web/src/league/measure.ts` (totals of the file first, then a window), `web/src/league/boards.ts` |
+| `SKW-030` Vault in plain words | Done in 1.11.0. `web/src/ui/vault/SafetyPage.tsx`, `web/src/vault/fields.ts` (`newProblems`) |
+| `SKW-031` Shared parts and icons | Done in 1.11.0. `web/src/ui/parts/` (`icons.ts`, `DateField`, `FilePicker`, `Choices`, `Chips`), `web/e2e/review.ts` |
+| `SKW-032` Release check and registry list | Done in 1.11.0. `.github/workflows/release.yml`, `registry-sweep.yml` |
 
 ## Commands / CI
 
@@ -63,6 +69,11 @@ Pinned reusable workflows: `commondevops` v6.33.0, `containerdevops` 6.27.0, `no
   pages only hide what it would refuse. A section admin never sees the team key or an admin page.
 - `web/src/ui/team/photo.ts` strips the colour profile that Chrome and Safari write into a canvas file. The API
   refuses any metadata. Check a change there with `sh scripts/e2e.sh sections`, because jsdom has no canvas.
+- An icon comes from `ICONS` in `web/src/ui/parts/icons.ts`, so the same thing always looks the same. Text stays next to it.
+- Every date uses `DateField`. A test chooses one with `chooseDate`, in `web/src/test/app.tsx` and in `web/e2e/people.ts`.
+- `review` in `web/e2e/review.ts` fails when a text with a line of its own ends before 85 % of its card. Do not limit the
+  width of a text inside a card.
+- Pages below `/perfil` and `/cofre` are in no team: a part that calls `useTeam` breaks there. Pass the team to it.
 - Decrypted data stays in the state of one page. Never put it in a query cache, storage, or a log.
 - Nothing caches an answer of the API.
 - Paged lists (races, ranking) are read to the end by `web/src/api/paging.ts`, which fails on a repeated cursor or after 20 pages instead of returning a short list. A read that gets a 503 with `Retry-After` is repeated twice at most (`web/src/api/retry.ts`, wait capped at 5 s); writes are never repeated.
@@ -101,7 +112,7 @@ Pinned reusable workflows: `commondevops` v6.33.0, `containerdevops` 6.27.0, `no
   Dockerfile copies the folder above `/tmp`.
 - nginx appends to `X-Forwarded-For`. The API reads it from the right and skips only `TRUSTED_PROXY_NETWORKS`.
 - The mutation score runs from `mutation-node.yml` every Sunday as eight `node-mutation` jobs (1.11.0): crypto, vault
-  (content, log, and share), trust (the other files of `src/vault` but `passkey.ts`), fields, tables (tables, resultList, listLayout, and names), rules (pricing, ranking, and
+  (content, log, and share), trust (the other files of `src/vault` but `passkey.ts`), fields, tables (tables, resultList, listLayout, names, and dateParts), rules (pricing, ranking, and
   enrollments), league (`src/league`), and refund (`crypto/refund.ts`, `vault/refund.ts`, and `iban.ts`).
   `web/src/mutation.test.ts` fails when a file is in no group. The command runner of Stryker has no per-test coverage, so every mutant runs the whole test command.
   Each job runs `npm run mutation:<group>`, which mutates that group and runs only `test:mutation:<group>`, the tests
@@ -115,7 +126,7 @@ Pinned reusable workflows: `commondevops` v6.33.0, `containerdevops` 6.27.0, `no
 - A GITHUB_TOKEN release raises no `release` event. `release.yml` therefore publishes the image, creates the
   release, and writes the digests in one run on the tag push, and `images.yml` no longer publishes.
 - Prettier (`npm run format`) is the formatter and `format:check` is a gate. The commit that reformatted the tree is in `.git-blame-ignore-revs`.
-- The CSP has `style-src 'self'`. Any inline style, including a `style` prop with a computed value, is blocked and fails the e2e fixture. Use classes.
+- The CSP has `style-src 'self'`. A `style` attribute in HTML is blocked and fails the e2e fixture. A `style` prop of React is allowed, because React sets it from code.
 - The service worker keeps the cache of the previous version (`skadi-meta` entry `/current`) until `clean()` runs after activation.
 - `VERSION` of the service worker hashes the content of `index.html` and `public/` too. Other names carry a hash.
 - An answer of `/api/` gets its headers from `web/api-headers.conf`. Keep it equal to `api/src/skadi/middleware.py`.
@@ -144,6 +155,7 @@ Pinned reusable workflows: `commondevops` v6.33.0, `containerdevops` 6.27.0, `no
 - Wave 11 (1.8.0 on 2026-12-28): SKW-020 to SKW-022, with skadi-api 1.8.0.
 - Move to MidgardApps (1.8.1 on 2026-12-28): links, image name, and the access to the CI images (SKW-023).
 - Second factor (1.9.0 on 2026-12-29): SKW-024, with skadi-api 1.10.0.
+- Wave 14 (1.11.0 on 2026-12-30): SKW-027 to SKW-032, with skadi-api 1.13.0.
 - Teams by permission and the state of invitations (1.10.0 on 2026-12-29): SKW-026, with skadi-api 1.12.0.
 
-*Last updated: 2026-12-29 — 1.10.0 shows who may create a team and what happened to an invitation. It needs skadi-api 1.12.0, which the contract names. skadi-api 1.12.1 starts this image.*
+*Last updated: 2026-12-30 — 1.11.0 has new menus, votes, and vault pages, and measures runs as the watch does. It needs skadi-api 1.13.0, which the contract names. skadi-api 1.13.1 starts this image.*

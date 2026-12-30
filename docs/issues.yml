@@ -899,3 +899,184 @@ milestones:
             instructions:
               files: [web/src/ui/Home.tsx, web/src/ui/team/TeamPage.tsx, web/src/api/queries.ts, web/e2e/invitations.spec.ts]
             verification: [web/src/ui/team/team.test.tsx and web/src/ui/account/account.test.tsx pass, sh scripts/e2e.sh invitations]
+
+      - id: SKW-027
+        status: done
+        title: Give every function one place, by what a person may do
+        overview:
+          problem: >-
+            The team page mixed people, invitations, sections, the team key, the budget, and the own visibility.
+            The menus repeated each other, an admin of a section saw forms that the server refuses, and everybody
+            saw the scores of the races.
+          goal: An athlete sees four menus, and who runs a team or a section finds each function in one place.
+        decision: >-
+          In the context of a team whose members have different roles, facing one page that held everything, we
+          decided on a menu "Gerir" with one page for each function and on a "Perfil" for all that belongs to the
+          person, to achieve that nobody meets a function twice or one that the server refuses, accepting that
+          people who know the old menus have to look once.
+        acceptance_criteria:
+          - An athlete has no link to an admin page, and an admin page answers "Página não encontrada"
+          - Scores and criteria show only to the admins of the section or of the team
+          - An admin of a section adds admins and athletes of that section only, by member or by mail
+          - Every address from before leads to the new page
+          - An account without the permission sees no form for a new team
+        guardrail_refs: [APP-AUTH-003, NODE-TEST-004, WEB-A11Y-001]
+        tasks:
+          - id: SKW-027-T1
+            status: done
+            title: Add the pages of "Gerir" and of "Perfil", and send old addresses there
+            instructions:
+              files: [web/src/ui/App.tsx, web/src/ui/layout/Header.tsx, web/src/ui/layout/Moved.tsx, web/src/ui/manage/, web/src/ui/account/ProfilePage.tsx, web/src/ui/account/VisibilityPage.tsx, web/src/ui/team/TeamPage.tsx]
+            verification: [web/src/ui/team/sections.test.tsx and web/src/ui/team/team.test.tsx pass, sh scripts/e2e.sh pages]
+          - id: SKW-027-T2
+            status: done
+            title: Show criteria and scores for one section at a time
+            instructions:
+              files: [web/src/ui/manage/Scope.tsx, web/src/ui/scoring/]
+            verification: [web/src/ui/scoring/scoring.test.tsx and web/src/ui/team/sections.test.tsx pass]
+
+      - id: SKW-028
+        status: done
+        title: Let athletes vote before a race, and say after it whether they would come back
+        overview:
+          problem: >-
+            Anybody could rate any race without having run it, and athletes voted on hundreds of races of the
+            calendar that nobody considered.
+          goal: The team learns which candidates people want, and which races deserve another year.
+        decision: >-
+          In the context of a team that plans its next season, facing opinions without weight, we decided that
+          athletes vote on the candidates of their sections and that only who took part answers "Voltavas a esta
+          prova?" together with a mark from 1 to 5, to achieve votes that an admin can sort by, accepting that an
+          opinion now needs two answers.
+        acceptance_criteria:
+          - The form cannot be sent with a vote and no mark, or with a mark and no vote
+          - A race that is over shows a card in "Época" until the athlete answers
+          - Admins see the races of a year with the votes and the marks
+        guardrail_refs: [NODE-TEST-004, WEB-A11Y-001]
+        tasks:
+          - id: SKW-028-T1
+            status: done
+            title: Add the votes on candidates, the form after a race, and the list for the next season
+            instructions:
+              files: [web/src/ui/race/Vote.tsx, web/src/ui/race/ReviewForm.tsx, web/src/ui/race/ReviewCard.tsx, web/src/ui/scoring/ReviewsPage.tsx, web/src/ui/season/SeasonPage.tsx]
+            verification: [web/src/ui/race/race.test.tsx and web/src/ui/team/team.test.tsx pass]
+
+      - id: SKW-029
+        status: done
+        title: Show the times of a run as the watch does
+        overview:
+          problem: >-
+            The app judged standing still from single steps of the GPS, which jump. A run of 51:23 showed 44:18, and
+            the climb was a fifth too low.
+          goal: Distance, time, and climb of a run are those that the runner knows from the watch.
+        decision: >-
+          In the context of files from many watches, facing positions that jump by metres, we decided to use the
+          totals that the file holds when they are plausible and a window of ten seconds otherwise, to achieve the
+          numbers of the watch, accepting that two watches can still differ for the same run.
+        acceptance_criteria:
+          - The total time is that of the file, and the moving time is next to it
+          - Descent and the time of each kilometre show before sending
+          - The heart rate, the hour, and the time of each kilometre never leave the device
+        guardrail_refs: [NODE-TEST-005, WEB-DATA-002]
+        tasks:
+          - id: SKW-029-T1
+            status: done
+            title: Read the totals of a file, and measure over a window
+            instructions:
+              files: [web/src/league/fit.ts, web/src/league/xml.ts, web/src/league/points.ts, web/src/league/measure.ts, web/src/ui/league/BringRun.tsx]
+            verification: [web/src/league/measure.test.ts passes, npm run mutation:league]
+          - id: SKW-029-T2
+            status: done
+            title: Show the own best places, and one board at a time
+            instructions:
+              files: [web/src/league/boards.ts, web/src/ui/league/Boards.tsx]
+            verification: [web/src/ui/league/league.test.tsx passes]
+
+      - id: SKW-030
+        status: done
+        title: Explain the vault in plain words, and check what goes into it
+        overview:
+          problem: >-
+            "Frase-passe" and "palavra-passe" looked like the same thing. The access log asked people to create a
+            vault, the copy on the server did not say what it holds, and wrong identity numbers reached the
+            enrollment.
+          goal: Somebody without technical knowledge knows which password opens what, and what losing it means.
+        decision: >-
+          In the context of a vault that nobody can recover, facing people who confuse its words, we decided on
+          "palavra-passe do cofre" everywhere, four tabs, and checks of the numbers with their control digit, to
+          achieve that people understand the risk and a typing mistake shows at once, accepting that a value from
+          before keeps a hint until its owner corrects it.
+        acceptance_criteria:
+          - The identity card takes nine digits, and the last three characters are dropped when somebody pastes them
+          - A value that was stored before never stops the others from being saved
+          - Taking the copy off the server asks first, and says how long the backups keep it
+          - No page but the first one of the vault creates a vault
+        guardrail_refs: [WEB-DATA-002, WEB-A11Y-001, NODE-TEST-005]
+        tasks:
+          - id: SKW-030-T1
+            status: done
+            title: Split the vault into four tabs with one meaning for each word
+            instructions:
+              files: [web/src/ui/vault/]
+            verification: [web/src/ui/vault/vault.test.tsx passes]
+          - id: SKW-030-T2
+            status: done
+            title: Check and tidy the identity card, the tax number, and the phone
+            instructions:
+              files: [web/src/vault/fields.ts]
+            verification: [web/src/vault/fields.test.ts passes, npm run mutation:fields]
+
+      - id: SKW-031
+        status: done
+        title: Use the same icons, dates, and file choice on every page, and the whole width of a card
+        overview:
+          problem: >-
+            Texts broke in the middle of their card, seven file inputs looked like seven designs, dates followed
+            the language of the browser, and most menus, filters, and buttons had no icon.
+          goal: People find a function by its icon, and every page uses its space.
+        decision: >-
+          In the context of an app on phones and computers, facing parts that each page drew for itself, we decided
+          on shared parts with one map of icons and a browser test that measures how far a text goes, to achieve
+          pages that look the same and stay so, accepting that a date now takes three choices.
+        acceptance_criteria:
+          - Text always stays next to the icon in a menu, a filter, or a button
+          - A text with a line of its own fills its card on every page, at four widths
+          - An active filter shows as a chip that can be removed alone
+        guardrail_refs: [WEB-A11Y-001, NODE-TEST-004]
+        tasks:
+          - id: SKW-031-T1
+            status: done
+            title: Add the shared parts, and use them everywhere
+            instructions:
+              files: [web/src/ui/parts/, web/src/dateParts.ts]
+            verification: [web/src/ui/parts/parts.test.tsx and web/src/dateParts.test.ts pass]
+          - id: SKW-031-T2
+            status: done
+            title: Measure the width of texts, and visit every page as an athlete too
+            instructions:
+              files: [web/e2e/review.ts, web/e2e/pages.spec.ts, web/e2e/pages-athlete.spec.ts]
+            verification: [sh scripts/e2e.sh pages]
+
+      - id: SKW-032
+        status: done
+        title: Check a release after it is published, and list forgotten images
+        overview:
+          problem: >-
+            Somebody checked the signature of each release by hand, and nobody looked for images that a cancelled
+            run left in the registry.
+          goal: A release that people cannot verify fails its own run.
+        decision: >-
+          In the context of a signed image for each release, facing a check that depends on memory, we decided to
+          call the shared workflows for both, to achieve the same check in every repository, accepting two more
+          jobs, one with each release and one in a month.
+        acceptance_criteria:
+          - The run of a release checks the signature of the image that it published
+          - The monthly list deletes nothing
+        guardrail_refs: [SC-SIGN-004, CI-034]
+        tasks:
+          - id: SKW-032-T1
+            status: done
+            title: Call common-release-verify and container-registry-sweep
+            instructions:
+              files: [.github/workflows/release.yml, .github/workflows/registry-sweep.yml, scripts/check-workflow-callers.sh]
+            verification: [sh scripts/check-workflow-callers.sh, the run of the release]
