@@ -306,6 +306,9 @@ test("a table that was written is read back, with a formula made harmless", asyn
 
 test("a separator inside quotes does not choose the separator of the file", () => {
   assert.deepEqual(readCsv(writeCsv([["a", "x\ty\tz\t"]])), [["a", "x\ty\tz\t"]]);
+  // Also when the cell has line breaks, and goes on after the first ten lines.
+  const long = `a${"\n".repeat(12)}\t\t\t\tb`;
+  assert.deepEqual(readCsv(writeCsv([["a", long]])), [["a", long]]);
   assert.deepEqual(readCsv('"a,b,c,d";"e"\n"f";"g"'), [
     ["a,b,c,d", "e"],
     ["f", "g"],

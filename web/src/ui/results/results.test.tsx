@@ -133,7 +133,7 @@ test("a race without distances asks for the length", async () => {
     }),
   );
   await see("Ainda não há resultados");
-  fill({ "Distância (km)": "10.5", Tempo: "50:00" });
+  fill({ "Distância (km)": "10.5", Tempo: "50:00" }, section("O meu resultado"));
   await press("Guardar resultado");
   const [sent] = app.sent(save) as [Schemas["OwnEntry"]];
   assert.deepEqual([sent.distance_km, sent.elevation_gain_m, sent.seconds], [10.5, null, 3000]);
@@ -222,8 +222,11 @@ test("a list can be read again, and a race with nobody or in the future says so"
 
 test("a list without known titles asks with masked columns, and works without an answer", async () => {
   const list = `Ana Silva;1:10:00;M40\nRui Costa;1:15:00;F35`;
-  const layout = `POST ${T}/results/layout`;
-  const app = await open(PAGE, routes({ [layout]: { name: [0], time: 1, category: 2 } }));
+  const layout = `POST ${T}/results/layouts`;
+  const app = await open(
+    PAGE,
+    routes({ [layout]: { state: "known", columns: { name: [0], time: 1, category: 2 } } }),
+  );
   fill({ "Ou cola aqui a tabela": list });
   await press("Ler tabela");
   await see("A lista tem 2 linhas com resultado.");
@@ -263,4 +266,44 @@ test("the athlete links the own result, and the team sees which site it opens", 
     (app.sent(save) as Schemas["OwnEntry"][]).map((entry) => entry.link),
     [link, null],
   );
+});
+
+const PAGE_ROUTE = `${R}/me/page`;
+
+test("the athlete gives the page of the results, and reads what became of it", async () => {
+  const address = "https://resultados.example.org/prova/7";
+  const box: { page: Schemas["PageState"] | null } = { page: null };
+  const app = await open(
+    PAGE,
+    routes({
+      "GET /auth/me": me(),
+      "GET /me/result-names": { names: ["Ana Silva"] },
+      [`GET ${PAGE_ROUTE}`]: () => box.page,
+      [`PUT ${PAGE_ROUTE}`]: () =>
+        (box.page = { address, state: "not_found", asked_at: "2026-05-03T10:00:00Z" }),
+    }),
+  );
+  const form = () => section("Procurar numa página de resultados");
+  assert.ok(within(form()).getByText("Se deixares vazio, procuramos Ana Silva."));
+  fill({ "Endereço da página": address, Distância: ids.long }, form());
+  await press("Procurar", form());
+  const [sent] = app.sent(`PUT ${PAGE_ROUTE}`) as [Schemas["PageBody"]];
+  assert.deepEqual([sent.address, sent.name], [address, null]);
+  assert.equal(
+    sent.distance_km,
+    past.facts.distances!.find((item) => item.id === ids.long)!.distance_km,
+  );
+  await see(/Não estás nesta página com este nome/);
+  // The address stays, so only the name has to be corrected.
+  fill({ "Nome na página": "Ana M. Silva" }, form());
+  await press("Procurar", form());
+  const again = app.sent(`PUT ${PAGE_ROUTE}`)[1] as Schemas["PageBody"];
+  assert.deepEqual([again.address, again.name], [address, "Ana M. Silva"]);
+});
+
+test("without a name in the profile the page needs one, and who has a result sees no search", async () => {
+  await open(PAGE, routes({ "GET /auth/me": me(), [`GET ${PAGE_ROUTE}`]: null }));
+  assert.equal(screen.getByLabelText<HTMLInputElement>(/Nome na página/).required, true);
+  await open(PAGE, routes({ "GET /auth/me": me(), [`GET ${R}`]: [result] }));
+  assert.equal(screen.queryByRole("region", { name: "Procurar numa página de resultados" }), null);
 });

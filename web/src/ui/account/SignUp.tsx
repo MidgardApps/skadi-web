@@ -1,6 +1,7 @@
 import { Link } from "react-router";
 
 import { ask } from "../../api/client.ts";
+import { newPasswordOf } from "../../leaked.ts";
 import { useAction, useServices } from "../context.tsx";
 import { Form, Input, value } from "../parts/Form.tsx";
 import { ICONS } from "../parts/icons.ts";
@@ -45,13 +46,13 @@ export function aliasOf(form: FormData): string | null {
 /** Create an account. The answer is the same for a known address. */
 export function SignUp() {
   const { api } = useServices();
-  const signUp = useAction((form: FormData) =>
+  const signUp = useAction(async (form: FormData) =>
     ask(
       api.POST("/api/v1/auth/register", {
         body: {
           email: value(form, "email"),
           alias: aliasOf(form),
-          password: String(form.get("password")),
+          password: await newPasswordOf(form),
         },
       }),
     ),

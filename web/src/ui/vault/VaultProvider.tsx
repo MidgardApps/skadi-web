@@ -18,6 +18,7 @@ import {
   checksum,
   openWithPasskey,
   openWithPassphrase,
+  withKem,
   type OpenVault,
 } from "../../vault/content.ts";
 import { filled } from "../../vault/fields.ts";
@@ -89,6 +90,7 @@ async function store(
     based_on: basedOn,
     revision: next.document.revision,
     public_key: next.content.public_key,
+    kem_public_key: next.content.kem_public_key ?? null,
     checksum: await checksum(next),
     filled_fields: filled(next.content.profile),
     backup: backup ? next.document : null,
@@ -156,12 +158,13 @@ async function applyEdit(
   }
 }
 
-/** Open vaults of before 1.1 get their list of people once, and a failure writes nothing. */
+/** Open vaults of before 1.1 and 2 get what they lack once, and a failure writes nothing. */
 function useMigration(open: OpenVault | null, change: VaultState["change"]): void {
   const { api } = useServices();
   const teams = useMe().teams;
   const tried = useRef<unknown>(null);
-  const key = open?.content.people === undefined ? open?.key : undefined;
+  const { people, kem_seed } = open?.content ?? {};
+  const key = people && kem_seed ? undefined : open?.key;
   useEffect(() => {
     if (!key || tried.current === key) {
       return;
@@ -169,6 +172,7 @@ function useMigration(open: OpenVault | null, change: VaultState["change"]): voi
     // One try for each unlock. The next unlock tries again.
     tried.current = key;
     void change((now) => addPeople(api, now, teams)).catch(() => undefined);
+    void change(withKem).catch(() => undefined);
   }, [key, api, teams, change]);
 }
 

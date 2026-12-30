@@ -22,6 +22,7 @@ import {
   takeTeamKey,
   type Envelope,
 } from "./envelope.ts";
+import { oldPair } from "../test/people.ts";
 import { seal, unseal, type Sealed } from "./primitives.ts";
 import {
   openContent,
@@ -162,21 +163,21 @@ test("a server cannot weaken the passphrase, or make the device run out of memor
   }
 });
 
+const teamKey = oldPair({ publicKey: team.public_key, privateKey: team.private_key });
+
 test("the team key opens for its admin only", async () => {
-  const admin = { publicKey: team.admin_public_key, privateKey: team.admin_private_key };
-  const info = { id: ids.team, version: team.version, publicKey: team.public_key };
+  const admin = oldPair({
+    publicKey: team.admin_public_key,
+    privateKey: team.admin_private_key,
+  });
+  const info = { id: ids.team, version: team.version, ...teamKey };
   const opened = await takeTeamKey(admin, team.sealed, info, ids.admin);
   assert.equal(opened.privateKey, team.private_key);
   await assert.rejects(takeTeamKey(admin, team.sealed, info, ids.athlete));
-  const given = await giveTeamKey(
-    team.private_key,
-    { id: ids.admin, publicKey: admin.publicKey },
-    ids.team,
-    3,
-  );
+  const given = await giveTeamKey(teamKey, { id: ids.admin, ...admin }, ids.team, 3);
   const taken = await takeTeamKey(admin, given, { ...info, version: 3 }, ids.admin);
   assert.equal(taken.privateKey, team.private_key);
-  assert.equal(await fingerprint(ids.team, team.public_key), team.fingerprint);
+  assert.equal(await fingerprint(ids.team, teamKey), team.fingerprint);
 });
 
 test("sealing gives the known bytes", async () => {
@@ -185,7 +186,7 @@ test("sealing gives the known bytes", async () => {
     privateKey: envelope.ephemeral_private_key,
   };
   const iv = fromBase64(envelope.sealed.iv);
-  const sealed = await seal(team.public_key, utf8(envelope.plaintext), utf8(envelope.context), {
+  const sealed = await seal(teamKey, utf8(envelope.plaintext), () => utf8(envelope.context), {
     pair,
     iv,
   });
@@ -193,11 +194,10 @@ test("sealing gives the known bytes", async () => {
 });
 
 test("an envelope opens only as it was addressed", async () => {
-  const teamKey = { publicKey: team.public_key, privateKey: team.private_key };
   const known: Envelope = { ...address, sealed: envelope.sealed };
   const expected = JSON.parse(envelope.plaintext) as { fields: Record<string, string> };
   assert.deepEqual(await openEnvelope(teamKey, known), expected.fields);
-  const own = await sealEnvelope(team.public_key, address, { ...expected.fields, phone: "+351" });
+  const own = await sealEnvelope(teamKey, address, { ...expected.fields, phone: "+351" });
   assert.deepEqual(await openEnvelope(teamKey, own), expected.fields);
   assert.equal(fromBase64(own.sealed.ciphertext).length, 1024 + 16);
   const changes: Partial<Envelope>[] = [
@@ -213,7 +213,7 @@ test("an envelope opens only as it was addressed", async () => {
   }
   await assert.rejects(openEnvelope(await newKeyPair(), own));
   await assert.rejects(
-    unseal(teamKey, { ...own.sealed, version: 2 as 1 }, utf8("")),
+    unseal(teamKey, { ...own.sealed, version: 2 as 1 }, () => utf8("")),
     /unknown version/,
   );
 });

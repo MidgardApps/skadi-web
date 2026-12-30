@@ -10,6 +10,8 @@ import { expect, test as base, type Page } from "@playwright/test";
 export { expect };
 
 const TILE_HOST = "https://tile.openstreetmap.org/";
+// The list of stolen passwords. Here nothing is in it, and unit tests cover the rest.
+const LEAKS = "https://api.pwnedpasswords.com/";
 // A transparent 1x1 PNG.
 const TILE = Buffer.from(
   "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=",
@@ -51,11 +53,19 @@ export function watch(page: Page, allowed: readonly RegExp[], problems: string[]
   });
 }
 
-export async function answerTiles(page: Page, asked: string[]): Promise<void> {
+export async function answerOutside(page: Page, asked: string[]): Promise<void> {
   await page.route(`${TILE_HOST}**`, async (route) => {
     asked.push(route.request().url());
     await route.fulfill({ status: 200, contentType: "image/png", body: TILE });
   });
+  await page.route(`${LEAKS}**`, (route) =>
+    route.fulfill({
+      status: 200,
+      contentType: "text/plain",
+      headers: { "access-control-allow-origin": "*" },
+      body: `${"0".repeat(35)}:0`,
+    }),
+  );
 }
 
 /** What the pages that a test opened by itself (`person`) went wrong with. */
@@ -63,7 +73,7 @@ const opened: string[] = [];
 
 /** Open the page of one more person, watched like the page of the test. */
 export async function watched(page: Page): Promise<Page> {
-  await answerTiles(page, []);
+  await answerOutside(page, []);
   watch(page, [ANSWERED], opened);
   return page;
 }
@@ -72,7 +82,7 @@ export const test = base.extend<Options & Fixtures>({
   expectedErrors: [[], { option: true }],
   tiles: async ({ page }, provide) => {
     const asked: string[] = [];
-    await answerTiles(page, asked);
+    await answerOutside(page, asked);
     await provide(asked);
   },
   watchPage: [

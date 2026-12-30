@@ -1714,6 +1714,28 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/teams/{team_id}/results/layouts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Layouts
+         * @description Say which column holds what. The browser sends titles and masked values, never the list.
+         *
+         *     The worker asks the model, so the first answer about a new kind of list is `waiting`.
+         */
+        post: operations["layouts_api_v1_teams__team_id__results_layouts_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/teams/{team_id}/results/layout": {
         parameters: {
             query?: never;
@@ -1725,7 +1747,8 @@ export interface paths {
         put?: never;
         /**
          * Layout
-         * @description Say which column holds what. The browser sends titles and masked values, never the list.
+         * @deprecated
+         * @description Answer only when the list is known. Use `POST /results/layouts`, which says when to wait.
          */
         post: operations["layout_api_v1_teams__team_id__results_layout_post"];
         delete?: never;
@@ -1771,6 +1794,30 @@ export interface paths {
          */
         get: operations["wanted_api_v1_teams__team_id__season__race_id__wanted_get"];
         put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/teams/{team_id}/races/{race_id}/results/me/page": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Page State
+         * @description Return what became of the last page, or nothing when there is none.
+         */
+        get: operations["page_state_api_v1_teams__team_id__races__race_id__results_me_page_get"];
+        /**
+         * Ask Page
+         * @description Let the worker read one page and look for the caller in it. Nothing else is opened.
+         */
+        put: operations["ask_page_api_v1_teams__team_id__races__race_id__results_me_page_put"];
         post?: never;
         delete?: never;
         options?: never;
@@ -2394,6 +2441,234 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/admin/accounts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Accounts
+         * @description List accounts by address.
+         */
+        get: operations["accounts_api_v1_admin_accounts_get"];
+        put?: never;
+        /**
+         * Invite Account
+         * @description Invite somebody who will create a team.
+         */
+        post: operations["invite_account_api_v1_admin_accounts_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/accounts/{user_id}/block": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Block
+         * @description Disable an account and end its sessions.
+         */
+        post: operations["block_api_v1_admin_accounts__user_id__block_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/accounts/{user_id}/unblock": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Unblock
+         * @description Let an account sign in again.
+         */
+        post: operations["unblock_api_v1_admin_accounts__user_id__unblock_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/accounts/{user_id}/teams": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Allow Teams
+         * @description Let somebody create teams, or take it back.
+         */
+        put: operations["allow_teams_api_v1_admin_accounts__user_id__teams_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/accounts/{user_id}/password-link": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Password Link
+         * @description Send the owner a link by mail. The admin sees neither the link nor the password.
+         */
+        post: operations["password_link_api_v1_admin_accounts__user_id__password_link_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/invitations": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * All Invitations
+         * @description List the invitations into every team that nobody has accepted, newest first.
+         */
+        get: operations["all_invitations_api_v1_admin_invitations_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/state": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Service State
+         * @description Count the jobs of each kind.
+         */
+        get: operations["service_state_api_v1_admin_state_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/actions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Actions
+         * @description List what app admins and commands on the server did, newest first.
+         */
+        get: operations["actions_api_v1_admin_actions_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/model": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Chosen Model
+         * @description Return which model reads the columns of lists.
+         */
+        get: operations["chosen_model_api_v1_admin_model_get"];
+        /**
+         * Choose Model
+         * @description Choose a model. The next question uses it.
+         */
+        put: operations["choose_model_api_v1_admin_model_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/model/forget": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Forget Model
+         * @description Delete the choice with its key. Then no list goes to a model.
+         */
+        post: operations["forget_model_api_v1_admin_model_forget_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/model/test": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Test Model
+         * @description Let the worker ask one small question. It counts as a call of the day.
+         */
+        post: operations["test_model_api_v1_admin_model_test_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -2405,6 +2680,65 @@ export interface components {
         AccountChange: {
             /** Alias */
             alias: string | null;
+        };
+        /**
+         * AccountPage
+         * @description The first accounts that fit a search, and how many there are.
+         */
+        AccountPage: {
+            /** Accounts */
+            accounts: components["schemas"]["AccountView"][];
+            /** Total */
+            total: number;
+        };
+        /**
+         * AccountView
+         * @description An account as an app admin sees it.
+         */
+        AccountView: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Email */
+            email: string;
+            /** Alias */
+            alias: string;
+            /** State */
+            state: string;
+            /** May Create Teams */
+            may_create_teams: boolean;
+            /** App Admin */
+            app_admin: boolean;
+            /** Second Factor */
+            second_factor: boolean;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Last Seen At */
+            last_seen_at: string | null;
+        };
+        /**
+         * ActionView
+         * @description Something that an app admin did.
+         */
+        ActionView: {
+            /**
+             * At
+             * Format: date-time
+             */
+            at: string;
+            /** Action */
+            action: string;
+            /** Admin */
+            admin: string | null;
+            /** User Id */
+            user_id: string | null;
+            /** User */
+            user: string | null;
         };
         /**
          * AddressBody
@@ -2445,8 +2779,34 @@ export interface components {
             alias: string;
             /** Public Key */
             public_key: string | null;
+            /** Kem Public Key */
+            kem_public_key: string | null;
             /** Has Key */
             has_key: boolean;
+        };
+        /**
+         * AnyInvitation
+         * @description An invitation into a team that nobody has accepted yet.
+         */
+        AnyInvitation: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Email */
+            email: string;
+            /** Team */
+            team: string;
+            /** Role */
+            role: string;
+            /**
+             * Expires At
+             * Format: date-time
+             */
+            expires_at: string;
+            /** State */
+            state: string;
         };
         /**
          * AthleteTotals
@@ -3463,6 +3823,22 @@ export interface components {
             password: string;
         };
         /**
+         * JobState
+         * @description One kind of job. Finished ones are kept for two weeks.
+         */
+        JobState: {
+            /** Kind */
+            kind: string;
+            /** Waiting */
+            waiting: number;
+            /** Failed */
+            failed: number;
+            /** Last Done At */
+            last_done_at: string | null;
+            /** Last Error */
+            last_error: string | null;
+        };
+        /**
          * JoinBody
          * @description The text that the member accepted.
          */
@@ -3479,6 +3855,8 @@ export interface components {
             version: number;
             /** Public Key */
             public_key: string;
+            /** Kem Public Key */
+            kem_public_key?: string | null;
             /** Wraps */
             wraps: components["schemas"]["WrapBody"][];
         };
@@ -3491,6 +3869,8 @@ export interface components {
             version: number;
             /** Public Key */
             public_key: string | null;
+            /** Kem Public Key */
+            kem_public_key: string | null;
             /** Usable */
             usable: boolean;
             own_wrap: components["schemas"]["Sealed"] | null;
@@ -3508,6 +3888,18 @@ export interface components {
             platform: string;
             /** Columns */
             columns: components["schemas"]["MaskedColumn"][];
+        };
+        /**
+         * LayoutState
+         * @description What is known about a list. While it is `waiting`, ask again in some seconds.
+         */
+        LayoutState: {
+            /**
+             * State
+             * @enum {string}
+             */
+            state: "waiting" | "known" | "failed";
+            columns: components["schemas"]["ColumnRoles"] | null;
         };
         /**
          * LeagueView
@@ -3689,6 +4081,8 @@ export interface components {
             teams: components["schemas"]["TeamSummary"][];
             /** May Create Teams */
             may_create_teams: boolean;
+            /** App Admin */
+            app_admin: boolean;
             /** Csrf Token */
             csrf_token: string;
         };
@@ -3717,12 +4111,69 @@ export interface components {
             owner: boolean;
         };
         /**
+         * ModelBody
+         * @description The model that reads the columns of lists. Without a key, the stored one stays.
+         */
+        ModelBody: {
+            /** Password */
+            password: string;
+            /** Code */
+            code?: string | null;
+            provider: components["schemas"]["Provider"];
+            /** Model */
+            model: string;
+            /** Daily Calls */
+            daily_calls: number;
+            /** Api Key */
+            api_key?: string | null;
+        };
+        /**
+         * ModelView
+         * @description The choice, without its key.
+         */
+        ModelView: {
+            /** Provider */
+            provider: string | null;
+            /** Model */
+            model: string;
+            /** Daily Calls */
+            daily_calls: number;
+            /** Calls Today */
+            calls_today: number;
+            /** Key Set At */
+            key_set_at: string | null;
+            /** Key Unreadable */
+            key_unreadable: boolean;
+            /** Test State */
+            test_state: string;
+            /** Test Note */
+            test_note: string;
+            /** Tested At */
+            tested_at: string | null;
+            /** Providers */
+            providers: components["schemas"]["ProviderView"][];
+        };
+        /**
          * Names
          * @description Names as they appear in public result lists. The athlete decides to share them.
          */
         Names: {
             /** Names */
             names: string[];
+        };
+        /**
+         * NewAccount
+         * @description Who may join without a team, and create one.
+         */
+        NewAccount: {
+            /** Password */
+            password: string;
+            /** Code */
+            code?: string | null;
+            /** Email */
+            email: string;
+            /** Alias */
+            alias?: string | null;
         };
         /**
          * NewOwner
@@ -3856,6 +4307,40 @@ export interface components {
             finishers?: number | null;
             /** Link */
             link?: string | null;
+        };
+        /**
+         * PageBody
+         * @description A public page that has the result, and what the athlete ran.
+         */
+        PageBody: {
+            /** Address */
+            address: string;
+            /** Name */
+            name?: string | null;
+            /**
+             * Distance Name
+             * @default
+             */
+            distance_name?: string;
+            /** Distance Km */
+            distance_km: number;
+            /** Elevation Gain M */
+            elevation_gain_m?: number | null;
+        };
+        /**
+         * PageState
+         * @description What became of a page.
+         */
+        PageState: {
+            /** Address */
+            address: string;
+            /** State */
+            state: string;
+            /**
+             * Asked At
+             * Format: date-time
+             */
+            asked_at: string;
         };
         /**
          * PasswordChange
@@ -4028,6 +4513,18 @@ export interface components {
             /** Enrollment Ids */
             enrollment_ids: string[];
             status: components["schemas"]["Status"];
+        };
+        /** @enum {string} */
+        Provider: "anthropic" | "gemini" | "openai";
+        /**
+         * ProviderView
+         * @description A provider, with models that are cheap and good enough.
+         */
+        ProviderView: {
+            /** Code */
+            code: string;
+            /** Models */
+            models: string[];
         };
         /**
          * Proximity
@@ -4733,7 +5230,9 @@ export interface components {
         };
         /**
          * Sealed
-         * @description A message sealed to a public key.
+         * @description A message sealed to a public key. With a KEM ciphertext it is one of protocol 2.
+         *
+         *     `version` is the form of the document in API v1, so it does not change with the protocol.
          */
         Sealed: {
             /**
@@ -4743,6 +5242,8 @@ export interface components {
             version: 1;
             /** Ephemeral Key */
             ephemeral_key: string;
+            /** Kem Ciphertext */
+            kem_ciphertext?: string | null;
             /** Iv */
             iv: string;
             /** Ciphertext */
@@ -4760,6 +5261,8 @@ export interface components {
             version: 1;
             /** Ephemeral Key */
             ephemeral_key: string;
+            /** Kem Ciphertext */
+            kem_ciphertext?: string | null;
             /** Iv */
             iv: string;
             /** Ciphertext */
@@ -4844,6 +5347,22 @@ export interface components {
             members: number;
             /** Role */
             role: string | null;
+        };
+        /**
+         * ServiceState
+         * @description Whether the service does its work.
+         */
+        ServiceState: {
+            /** Version */
+            version: string;
+            /** Registration Open */
+            registration_open: boolean;
+            /** Results Fetch */
+            results_fetch: boolean;
+            /** Races */
+            races: number;
+            /** Jobs */
+            jobs: components["schemas"]["JobState"][];
         };
         /**
          * SessionView
@@ -4993,6 +5512,18 @@ export interface components {
              * @default -9.1393
              */
             home_lon?: number;
+        };
+        /**
+         * TeamPermission
+         * @description Whether somebody may create teams.
+         */
+        TeamPermission: {
+            /** Password */
+            password: string;
+            /** Code */
+            code?: string | null;
+            /** Allowed */
+            allowed: boolean;
         };
         /**
          * TeamSummary
@@ -5287,6 +5818,8 @@ export interface components {
             revision: number;
             /** Public Key */
             public_key: string;
+            /** Kem Public Key */
+            kem_public_key?: string | null;
             /** Checksum */
             checksum: string;
             /** Filled Fields */
@@ -5302,6 +5835,8 @@ export interface components {
             revision: number;
             /** Public Key */
             public_key: string;
+            /** Kem Public Key */
+            kem_public_key: string | null;
             /** Checksum */
             checksum: string;
             /** Filled Fields */
@@ -8771,6 +9306,41 @@ export interface operations {
             };
         };
     };
+    layouts_api_v1_teams__team_id__results_layouts_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                team_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LayoutQuestion"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LayoutState"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     layout_api_v1_teams__team_id__results_layout_post: {
         parameters: {
             query?: never;
@@ -8876,6 +9446,74 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Wanted"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    page_state_api_v1_teams__team_id__races__race_id__results_me_page_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                race_id: string;
+                team_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PageState"] | null;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    ask_page_api_v1_teams__team_id__races__race_id__results_me_page_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                race_id: string;
+                team_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PageBody"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PageState"];
                 };
             };
             /** @description Validation Error */
@@ -10063,6 +10701,364 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    accounts_api_v1_admin_accounts_get: {
+        parameters: {
+            query?: {
+                q?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AccountPage"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    invite_account_api_v1_admin_accounts_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["NewAccount"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": null;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    block_api_v1_admin_accounts__user_id__block_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                user_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Identity"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    unblock_api_v1_admin_accounts__user_id__unblock_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                user_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Identity"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    allow_teams_api_v1_admin_accounts__user_id__teams_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                user_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TeamPermission"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    password_link_api_v1_admin_accounts__user_id__password_link_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                user_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": null;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    all_invitations_api_v1_admin_invitations_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AnyInvitation"][];
+                };
+            };
+        };
+    };
+    service_state_api_v1_admin_state_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ServiceState"];
+                };
+            };
+        };
+    };
+    actions_api_v1_admin_actions_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ActionView"][];
+                };
+            };
+        };
+    };
+    chosen_model_api_v1_admin_model_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ModelView"];
+                };
+            };
+        };
+    };
+    choose_model_api_v1_admin_model_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ModelBody"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ModelView"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    forget_model_api_v1_admin_model_forget_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Identity"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    test_model_api_v1_admin_model_test_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": null;
                 };
             };
         };

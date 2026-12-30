@@ -27,6 +27,7 @@ const server = (revision: number, backup: number | null): Schemas["VaultView"] =
   revision,
   backup: backup === null ? null : document(backup),
   public_key: "",
+  kem_public_key: null,
   checksum: "",
   filled_fields: [],
   updated_at: "2026-01-01T00:00:00Z",

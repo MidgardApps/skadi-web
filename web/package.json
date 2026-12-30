@@ -1,7 +1,7 @@
 {
   "name": "skadi-web",
   "private": true,
-  "version": "1.11.0",
+  "version": "1.12.0",
   "type": "module",
   "license": "AGPL-3.0-only",
   "engines": {
@@ -16,7 +16,7 @@
     "lint": "eslint . && knip",
     "test": "node --import tsx --import ./src/test/setup.ts --test --test-force-exit --test-reporter=spec \"src/**/*.test.ts\" \"src/**/*.test.tsx\"",
     "test:mutation:all": "node --import tsx --import ./src/test/setup.ts --test --test-force-exit --test-reporter=dot \"src/**/*.test.ts\" \"src/**/*.test.tsx\"",
-    "test:mutation:crypto": "node --import tsx --import ./src/test/setup.ts --test --test-force-exit --test-reporter=dot \"src/crypto/*.test.ts\" \"src/vault/*.test.ts\"",
+    "test:mutation:crypto": "node --import tsx --import ./src/test/setup.ts --test --test-force-exit --test-reporter=dot \"src/crypto/*.test.ts\" \"src/vault/content.test.ts\" \"src/vault/file.test.ts\"",
     "test:mutation:vault": "node --import tsx --import ./src/test/setup.ts --test --test-force-exit --test-reporter=dot \"src/rules.test.ts\" \"src/vault/*.test.ts\" \"src/crypto/vectors.test.ts\" \"src/ui/vault/*.test.tsx\" \"src/ui/team/*.test.tsx\" \"src/ui/layout/*.test.tsx\" \"src/ui/race/*.test.tsx\" \"src/ui/enrollment/*.test.tsx\"",
     "test:mutation:fields": "node --import tsx --import ./src/test/setup.ts --test --test-force-exit --test-reporter=dot \"src/rules.test.ts\" \"src/vault/fields.test.ts\" \"src/crypto/envelope.test.ts\" \"src/crypto/vectors.test.ts\" \"src/crypto/vectors-1-1.test.ts\"",
     "test:mutation:tables": "node --import tsx --import ./src/test/setup.ts --test --test-force-exit --test-reporter=dot \"src/tables.test.ts\" \"src/listLayout.test.ts\" \"src/dateParts.test.ts\"",
@@ -27,7 +27,7 @@
     "mutation": "stryker run",
     "mutation:crypto": "MUTATION_GROUP=crypto stryker run --mutate src/crypto/audit.ts,src/crypto/bytes.ts,src/crypto/envelope.ts,src/crypto/primitives.ts,src/crypto/vault.ts",
     "mutation:vault": "MUTATION_GROUP=vault stryker run --concurrency 2 --mutate src/vault/content.ts,src/vault/log.ts,src/vault/share.ts",
-    "mutation:trust": "MUTATION_GROUP=trust stryker run --mutate src/vault/file.ts,src/vault/migrate.ts,src/vault/openShared.ts,src/vault/rebase.ts,src/vault/state.ts,src/vault/store.ts,src/vault/teamKey.ts,src/vault/trust.ts",
+    "mutation:trust": "MUTATION_GROUP=trust stryker run --mutate src/vault/file.ts,src/vault/keys.ts,src/vault/migrate.ts,src/vault/openShared.ts,src/vault/rebase.ts,src/vault/state.ts,src/vault/store.ts,src/vault/teamKey.ts,src/vault/trust.ts",
     "mutation:fields": "MUTATION_GROUP=fields stryker run --mutate src/vault/fields.ts",
     "mutation:tables": "MUTATION_GROUP=tables stryker run --mutate src/tables.ts,src/resultList.ts,src/listLayout.ts,src/names.ts,src/dateParts.ts",
     "mutation:rules": "MUTATION_GROUP=rules stryker run --mutate src/pricing.ts,src/ranking.ts,src/enrollments.ts",
@@ -39,6 +39,7 @@
     "test:e2e": "playwright test"
   },
   "dependencies": {
+    "@noble/post-quantum": "^0.8.1",
     "@tanstack/react-query": "^5.108.9",
     "hash-wasm": "^4.13.0",
     "idb": "^8.0.4",
@@ -81,7 +82,8 @@
   },
   "overrides": {
     "@stryker-mutator/core": {
-      "minimatch": "11.0.22"
-    }
+      "minimatch": "11.0.25"
+    },
+    "minimatch@11": "11.0.25"
   }
 }

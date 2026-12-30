@@ -24,6 +24,7 @@ export function me(role: "admin" | "athlete" = "athlete"): Schemas["Me"] {
     alias: "Ana",
     alias_chosen: true,
     may_create_teams: true,
+    app_admin: false,
     csrf_token: "token",
     teams: [{ id: ids.team, name: "Lebres", role }],
   };

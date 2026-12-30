@@ -2,7 +2,6 @@ import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 
 import { ask, type Schemas } from "../../api/client.ts";
-import { formatDay } from "../../format.ts";
 import { useAction, useServices } from "../context.tsx";
 import { Action, Form, Input, Select, value } from "../parts/Form.tsx";
 import { ICONS } from "../parts/icons.ts";
@@ -10,7 +9,7 @@ import { Page, Section } from "../parts/Page.tsx";
 import { Empty, Failure, Loaded, Message } from "../parts/States.tsx";
 import { useTeam } from "../session.tsx";
 import { InScope, type Scope } from "./Scope.tsx";
-import { sameInvitation, useInvite } from "./invite.ts";
+import { mailState, sameInvitation, useInvite } from "./invite.ts";
 
 type Invitation = Schemas["InvitationView"];
 
@@ -139,16 +138,4 @@ function placeOf(row: Invitation, sections: readonly { id: string; name: string 
     return "Atleta da equipa";
   }
   return row.section_role === "admin" ? `Administração de ${section}` : `Atleta em ${section}`;
-}
-
-/** What happened to the mail of an invitation. A state that this version does not know says the least. */
-function mailState({ state, expires_at }: Invitation): string {
-  const day = formatDay(expires_at);
-  const texts: Record<string, string> = {
-    sending: "O e-mail ainda não saiu.",
-    sent: `E-mail enviado, válido até ${day}.`,
-    failed: "O e-mail falhou. Confirma o endereço e envia de novo.",
-    expired: `Expirou a ${day}.`,
-  };
-  return texts[state] ?? `Válido até ${day}.`;
 }

@@ -3,16 +3,19 @@ import { useEffect, useState } from "react";
 
 import type { Schemas } from "../../api/client.ts";
 import { fingerprint } from "../../crypto/envelope.ts";
+import type { PublicKeys } from "../../crypto/primitives.ts";
 import type { OpenVault } from "../../vault/content.ts";
+import { keysOf } from "../../vault/keys.ts";
+import { createTeamKey, grantTeamKey, isBehindKey, openTeamKey } from "../../vault/teamKey.ts";
 import {
-  checkTeamKey,
-  createTeamKey,
-  grantTeamKey,
-  openTeamKey,
-  rememberTeamKey,
-  type TeamKeyTrust,
-} from "../../vault/teamKey.ts";
-import { checkAdmin, printOfAdmin, trustAdmin, type AdminTrust } from "../../vault/trust.ts";
+  checkAdmin,
+  checkTeam,
+  printOfAdmin,
+  rememberTeam,
+  trustAdmin,
+  type AdminTrust,
+  type TeamPrint,
+} from "../../vault/trust.ts";
 import { useAction, useServices } from "../context.tsx";
 import { Action } from "../parts/Form.tsx";
 import { ICONS } from "../parts/icons.ts";
@@ -54,11 +57,13 @@ function useOwnKey(view: KeyView, open: OpenVault) {
       team.id,
       view.version,
       view.public_key,
+      view.kem_public_key,
       open.content.trusted[team.id],
     ],
     queryFn: async () => {
-      const { publicKey } = await openTeamKey(open, team.id, view);
-      return checkTeamKey(open, team.id, publicKey);
+      const { publicKey, kemPublicKey } = await openTeamKey(open, team.id, view);
+      const keys = { publicKey, kemPublicKey };
+      return { ...(await checkTeam(open, team.id, keys)), keys };
     },
     enabled: view.usable && view.own_wrap !== null,
     retry: false,
@@ -66,22 +71,22 @@ function useOwnKey(view: KeyView, open: OpenVault) {
   });
 }
 
-/** Remember the print of a key that passed the check and that nothing in the vault knew before. */
-function useRememberFirst(print: string | null): void {
+/** Remember a key that passed the check and that nothing in the vault knew before. */
+function useRememberFirst(keys: PublicKeys | null): void {
   const { change } = useVault();
   const team = useTeam();
   useEffect(() => {
-    if (print) {
-      void change(rememberTeamKey(team.id, print)).catch(() => undefined);
+    if (keys) {
+      void change(rememberTeam(team.id, keys)).catch(() => undefined);
     }
-  }, [print, change, team.id]);
+  }, [keys, change, team.id]);
 }
 
 /** Say that the key is not the accepted one, and let the admin accept it after a comparison. */
-function Changed({ print }: { print: string }) {
+function Changed({ keys }: { keys: PublicKeys }) {
   const { change } = useVault();
   const team = useTeam();
-  const confirm = useAction(() => change(rememberTeamKey(team.id, print)));
+  const confirm = useAction(() => change(rememberTeam(team.id, keys)));
   return (
     <Message tone="warn">
       <p className="font-semibold">A chave da equipa não é a que aceitaste.</p>
@@ -102,7 +107,7 @@ const CHECKED =
 const LISTED =
   "Impressão da chave que o servidor mostra. Ainda não a verificaste, porque não tens uma cópia:";
 
-type Found = { trust: TeamKeyTrust; fingerprint: string };
+type Found = TeamPrint & { keys: PublicKeys };
 
 function Shown({ found, listed }: { found: Found | undefined; listed: string | undefined }) {
   return (
@@ -111,7 +116,7 @@ function Shown({ found, listed }: { found: Found | undefined; listed: string | u
       <p className="font-mono text-lg font-semibold tracking-wide text-ink">
         {(found ? found.fingerprint : listed) ?? "…"}
       </p>
-      {found?.trust === "changed" ? <Changed print={found.fingerprint} /> : null}
+      {found?.trust === "changed" ? <Changed keys={found.keys} /> : null}
     </>
   );
 }
@@ -119,12 +124,13 @@ function Shown({ found, listed }: { found: Found | undefined; listed: string | u
 function Print({ view, open }: { view: KeyView; open: OpenVault }) {
   const team = useTeam();
   const own = useOwnKey(view, open);
+  const keys = keysOf(view);
   const listed = useQuery({
-    queryKey: ["print", team.id, view.public_key],
-    queryFn: () => fingerprint(team.id, view.public_key ?? ""),
+    queryKey: ["print", team.id, view.public_key, view.kem_public_key],
+    queryFn: () => (keys ? fingerprint(team.id, keys) : ""),
     enabled: own.data === undefined && !own.isError,
   });
-  useRememberFirst(own.data?.trust === "new" ? own.data.fingerprint : null);
+  useRememberFirst(own.data?.trust === "new" ? own.data.keys : null);
   return (
     <div className="space-y-2 rounded-lg bg-muted p-3 text-sm">
       <Failure text={own.error ? own.error.message : ""} />
@@ -141,7 +147,7 @@ function TeamKey({ view, open }: { view: KeyView; open: OpenVault }) {
   const create = useAction(
     async () => {
       const made = await createTeamKey(api, open, team.id, view);
-      await change(rememberTeamKey(team.id, made.fingerprint));
+      await change(rememberTeam(team.id, made.keys));
       return made;
     },
     (made) => setSkipped(made.skipped),
@@ -165,6 +171,7 @@ function TeamKey({ view, open }: { view: KeyView; open: OpenVault }) {
   return (
     <div className="space-y-4">
       <Print view={view} open={open} />
+      {view.kem_public_key ? null : <Upgrade />}
       <Failure text={create.error} />
       <Skipped admins={skipped} />
       <ul className="divide-y divide-line">
@@ -184,14 +191,27 @@ function TeamKey({ view, open }: { view: KeyView; open: OpenVault }) {
   );
 }
 
-/** The admins that got no copy of a new key, because nobody compared their key. */
+/** Say how a key of protocol 1 becomes one of protocol 2. */
+function Upgrade() {
+  return (
+    <Message>
+      <p className="font-semibold">Há uma cifra mais forte para esta chave.</p>
+      <p>
+        Resiste também a computadores quânticos. Pede a cada administrador que abra o cofre uma vez,
+        comparem outra vez as impressões, e carrega em &quot;Trocar a chave&quot;.
+      </p>
+    </Message>
+  );
+}
+
+/** The admins that got no copy of a new key. */
 function Skipped({ admins }: { admins: AdminKey[] }) {
   return admins.length > 0 ? (
     <Message tone="warn">
       <p className="font-semibold">Sem cópia da chave nova:</p>
       <p>
-        {admins.map((admin) => admin.alias).join(", ")}. A chave destas pessoas ainda não foi
-        confirmada. Confirma-a abaixo, e dá acesso depois.
+        {admins.map((admin) => admin.alias).join(", ")}. Estas pessoas ainda não abriram o cofre com
+        a cifra nova, ou ninguém confirmou a chave delas. Confirma-a abaixo, e dá acesso depois.
       </p>
     </Message>
   ) : null;
@@ -215,6 +235,14 @@ const WARNING: Partial<Record<AdminTrust, string>> = {
   changed: "A chave mudou",
 };
 
+/** Say what somebody has to do before a copy of the key can go to them. */
+function missingOf(admin: AdminKey, state: AdminTrust, view: KeyView): string {
+  if (state === "no-vault") {
+    return "Ainda não tem cofre";
+  }
+  return !admin.has_key && isBehindKey(admin, view) ? "Tem de abrir o cofre uma vez" : "";
+}
+
 function AdminState({
   admin,
   state,
@@ -227,8 +255,9 @@ function AdminState({
   open: OpenVault;
 }) {
   const grant = useGrant(admin, view, open);
-  if (state === "no-vault") {
-    return <Badge tone="warn">Ainda não tem cofre</Badge>;
+  const missing = missingOf(admin, state, view);
+  if (missing) {
+    return <Badge tone="warn">{missing}</Badge>;
   }
   const canGrant = view.own_wrap !== null && !admin.has_key;
   if (state === "known" || state === "self") {
@@ -312,7 +341,7 @@ function Compare({
 }) {
   const [shown, setShown] = useState(false);
   const print = useQuery({
-    queryKey: ["admin-print", admin.user_id, admin.public_key],
+    queryKey: ["admin-print", admin.user_id, admin.public_key, admin.kem_public_key],
     queryFn: () => printOfAdmin(admin),
     enabled: shown,
   });

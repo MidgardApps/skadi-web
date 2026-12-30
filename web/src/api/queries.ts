@@ -66,6 +66,40 @@ export function reads(api: Api) {
         queryKey: ["factor"],
         queryFn: () => ask(api.GET("/api/v1/auth/factor")),
       }),
+    accounts: (q: string) =>
+      queryOptions({
+        queryKey: ["admin", "accounts", q],
+        queryFn: () => ask(api.GET("/api/v1/admin/accounts", { params: { query: { q } } })),
+      }),
+    allInvitations: () =>
+      queryOptions({
+        queryKey: ["admin", "invitations"],
+        queryFn: () => ask(api.GET("/api/v1/admin/invitations")),
+      }),
+    model: () =>
+      queryOptions({
+        queryKey: ["admin", "model"],
+        queryFn: () => ask(api.GET("/api/v1/admin/model")),
+        // The worker runs the test, so its end shows by itself.
+        refetchInterval: (query) => (query.state.data?.test_state === "waiting" ? 3_000 : false),
+      }),
+    service: () =>
+      queryOptions({
+        queryKey: ["admin", "state"],
+        queryFn: () => ask(api.GET("/api/v1/admin/state")),
+      }),
+    actions: () =>
+      queryOptions({
+        queryKey: ["admin", "actions"],
+        queryFn: () => ask(api.GET("/api/v1/admin/actions")),
+      }),
+    resultPage: (id: string, raceId: string) =>
+      queryOptions({
+        queryKey: ["result-page", id, raceId],
+        queryFn: () =>
+          ask(api.GET("/api/v1/teams/{team_id}/races/{race_id}/results/me/page", race(id, raceId))),
+        refetchInterval: (query) => (query.state.data?.state === "waiting" ? 4_000 : false),
+      }),
     team: (id: string) =>
       queryOptions({
         queryKey: ["team", id],

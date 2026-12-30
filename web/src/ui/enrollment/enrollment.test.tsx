@@ -8,6 +8,8 @@ import type { FieldName, Profile } from "../../crypto/vault.ts";
 import { registrationTable, shown } from "../../enrollments.ts";
 import { fill, open, press, Reply, section, see, until, type Routes } from "../../test/app.tsx";
 import { enrollment, ids, inDays, me, race, teamPath } from "../../test/data.ts";
+import { ownKeys } from "../../vault/content.ts";
+import type { PublicKeys } from "../../crypto/primitives.ts";
 import { PHRASE, PROFILE, teamKeyFor, vaultOf } from "../../test/people.ts";
 import { forgetVault } from "../../vault/store.ts";
 
@@ -117,7 +119,7 @@ test("an admin asks only for the fields that the form needs", async () => {
 });
 
 async function envelope(
-  publicKey: string,
+  team: PublicKeys,
   row: Schemas["EnrollmentView"],
   profile: Profile,
 ): Promise<Schemas["EnvelopeBody"]> {
@@ -131,19 +133,19 @@ async function envelope(
     fields: Object.keys(profile) as FieldName[],
     expires_at: inDays(2),
   };
-  return (await sealEnvelope(publicKey, address, profile)) as Schemas["EnvelopeBody"];
+  return (await sealEnvelope(team, address, profile)) as Schemas["EnvelopeBody"];
 }
 
 test("shared data opens only in the browser, and an export is reported before the file exists", async (t) => {
   const { open: vault, server } = await vaultOf();
-  const { pair, view } = await teamKeyFor({ id: ids.ana, publicKey: vault.content.public_key });
+  const { pair, view } = await teamKeyFor({ id: ids.ana, ...ownKeys(vault) });
   const ready = [
     { ...enrollment, data: "ready", data_until: inDays(2) },
     { ...rui, data: "ready", data_until: inDays(2) },
     { ...eva, status: "approved", data: "ready", data_until: inDays(2) },
   ];
-  const good = await envelope(pair.publicKey, enrollment, PROFILE);
-  const changed = { ...(await envelope(pair.publicKey, rui, PROFILE)), race_id: ids.other };
+  const good = await envelope(pair, enrollment, PROFILE);
+  const changed = { ...(await envelope(pair, rui, PROFILE)), race_id: ids.other };
   const app = await open(
     PAGE,
     routes({
@@ -214,7 +216,7 @@ test("shared data opens only in the browser, and an export is reported before th
 
 test("without a copy of the team key, opening says what to do", async () => {
   const { open: vault, server } = await vaultOf();
-  const { view } = await teamKeyFor({ id: ids.ana, publicKey: vault.content.public_key });
+  const { view } = await teamKeyFor({ id: ids.ana, ...ownKeys(vault) });
   await open(
     PAGE,
     routes({

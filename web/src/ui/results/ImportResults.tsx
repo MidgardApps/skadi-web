@@ -4,7 +4,7 @@ import { useState } from "react";
 import { ask, type Schemas } from "../../api/client.ts";
 import { formatKm, formatTime } from "../../format.ts";
 import { count, OUTCOMES } from "../../labels.ts";
-import { readList, type MaskedColumn } from "../../listLayout.ts";
+import { readList, waitFor, type MaskedColumn } from "../../listLayout.ts";
 import { courseOf, matchedEntry, type Course } from "../../resultEntry.ts";
 import { finishersOf, matchLines, type Line, type Match } from "../../resultList.ts";
 import { useAction, useServices } from "../context.tsx";
@@ -57,11 +57,13 @@ function Importer({ race, wanted }: { race: Race; wanted: readonly Schemas["Want
   );
   // Without an answer the list is read as plain text, so a failure stops nothing.
   const askLayout = (columns: MaskedColumn[]) =>
-    ask(
-      api.POST("/api/v1/teams/{team_id}/results/layout", {
-        params: { path: { team_id: team.id } },
-        body: { platform: "upload", columns },
-      }),
+    waitFor(() =>
+      ask(
+        api.POST("/api/v1/teams/{team_id}/results/layouts", {
+          params: { path: { team_id: team.id } },
+          body: { platform: "upload", columns },
+        }),
+      ),
     ).catch(() => null);
   if (!lines) {
     return (

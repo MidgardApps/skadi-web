@@ -7,12 +7,14 @@ import { Link, Outlet } from "react-router";
 import { ask } from "../../api/client.ts";
 import { stopPush } from "../../push.ts";
 import { forgetVault } from "../../vault/store.ts";
+import { newPasswordOf } from "../../leaked.ts";
 import { useAction, useServices } from "../context.tsx";
 import { NewTeam } from "../Home.tsx";
 import { Action, Form, Input, TextArea, value } from "../parts/Form.tsx";
 import { ICONS } from "../parts/icons.ts";
 import { Page, Section } from "../parts/Page.tsx";
 import { Failure, Loaded, Message } from "../parts/States.tsx";
+import { buttonClass } from "../parts/styles.ts";
 import { Tabs, type Tab } from "../parts/Tabs.tsx";
 import { useMe } from "../session.tsx";
 import { Proof, proofOf } from "./Proof.tsx";
@@ -49,9 +51,17 @@ export function ProfileFrame() {
       title="Perfil"
       intro={me.email}
       actions={
-        <Action icon={ICONS.leave} busy={leave.busy} onClick={() => leave.act()}>
-          Sair
-        </Action>
+        <>
+          {me.app_admin ? (
+            <Link to="/administracao" className={buttonClass("quiet")}>
+              <ICONS.admin aria-hidden="true" className="size-4" />
+              Administração
+            </Link>
+          ) : null}
+          <Action icon={ICONS.leave} busy={leave.busy} onClick={() => leave.act()}>
+            Sair
+          </Action>
+        </>
       }
     >
       <Failure text={leave.error} />
@@ -143,10 +153,10 @@ function ResultNames() {
 /** Change the password that signs in. */
 export function PasswordPage() {
   const { api } = useServices();
-  const change = useAction((form: FormData) =>
+  const change = useAction(async (form: FormData) =>
     ask(
       api.POST("/api/v1/auth/password/change", {
-        body: { current: String(form.get("current")), password: String(form.get("password")) },
+        body: { current: String(form.get("current")), password: await newPasswordOf(form) },
       }),
     ),
   );

@@ -14,6 +14,7 @@ import { Empty, Failure, Loaded } from "../parts/States.tsx";
 import { useRaceId } from "../race/RacePage.tsx";
 import { sectionOf, useDecides, useMe, useTeam } from "../session.tsx";
 import { EntryForm } from "./EntryForm.tsx";
+import { PageSearch } from "./PageSearch.tsx";
 import { ImportResults } from "./ImportResults.tsx";
 
 type Result = Schemas["ResultView"];
@@ -91,6 +92,7 @@ function Results({
       ) : (
         <Empty icon={ICONS.medal} title="Ainda não há resultados" />
       )}
+      {rows.some((row) => row.user_id === me.id) ? null : <PageSearch race={race} />}
       <EntryForm
         key={rows.find((row) => row.user_id === me.id)?.id}
         race={race}

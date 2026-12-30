@@ -2,16 +2,20 @@ import assert from "node:assert/strict";
 import { before, test } from "node:test";
 
 import { NO_HASH, type AuditLine } from "../crypto/audit.ts";
-import { random } from "../crypto/bytes.ts";
+import { fromBase64, random } from "../crypto/bytes.ts";
+import { kemPairOf } from "../crypto/primitives.ts";
 import { openContent, profileChecksum } from "../crypto/vault.ts";
+import { person } from "../test/people.ts";
 import {
   after,
   checksum,
   createVault,
   openWithPasskey,
   openWithPassphrase,
+  ownKeys,
   windowed,
   withContent,
+  withKem,
   withPasskey,
   withPassphrase,
   type AuditCopy,
@@ -33,7 +37,11 @@ test("a new vault asks before sharing, and trusts only its own key", () => {
   const { content, document } = fresh;
   assert.equal(content.consent, "ask");
   assert.deepEqual(content.people, {
-    [USER]: { public_key: content.public_key, compared: true },
+    [USER]: {
+      public_key: content.public_key,
+      kem_public_key: content.kem_public_key,
+      compared: true,
+    },
   });
   assert.deepEqual(content.profile, {});
   assert.deepEqual(content.trusted, {});
@@ -106,4 +114,25 @@ test("a local vault is numbered after the server, and never goes back", async ()
   assert.deepEqual(await openContent(ahead.document, ahead.key), fresh.content);
   const behind = await after(ahead, 2);
   assert.equal(behind.document.revision, 9);
+});
+
+test("a vault from before protocol 2 gets a second key once, and keeps the first", async () => {
+  const content = { ...fresh.content };
+  delete content.kem_seed;
+  delete content.kem_public_key;
+  const other = { public_key: "K", compared: true };
+  const old = { ...fresh, content: { ...content, people: { ...content.people, other } } };
+  assert.equal(ownKeys(old).kemPublicKey, null);
+  const next = await withKem(old);
+  const own = ownKeys(next);
+  assert.equal(own.publicKey, fresh.content.public_key);
+  assert.equal(kemPairOf(fromBase64(own.kemSeed!)).kemPublicKey, own.kemPublicKey);
+  assert.notEqual(own.kemPublicKey, fresh.content.kem_public_key);
+  assert.deepEqual(next.content.people, { [USER]: person(own, true), other });
+  assert.equal(next.document.revision, old.document.revision + 1);
+  assert.equal(await withKem(next), next);
+  // A vault without a list of people gets it from its own migration.
+  const bare = { ...old, content: { ...old.content } };
+  delete (bare.content as Partial<typeof bare.content>).people;
+  assert.equal("people" in (await withKem(bare)).content, false);
 });

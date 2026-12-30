@@ -1,10 +1,16 @@
 /** Vaults and team keys for tests. */
 
 import { giveTeamKey, newKeyPair } from "../crypto/envelope.ts";
-import type { KeyPair } from "../crypto/primitives.ts";
+import type { CurvePair, KeyPair, PublicKeys } from "../crypto/primitives.ts";
 import type { Schemas } from "../api/client.ts";
 import type { FieldName, Profile } from "../crypto/vault.ts";
-import { createVault, withContent, type Content, type OpenVault } from "../vault/content.ts";
+import {
+  createVault,
+  withContent,
+  type Content,
+  type OpenVault,
+  type Person,
+} from "../vault/content.ts";
 import { filled } from "../vault/fields.ts";
 import { Reply, type Routes } from "./app.tsx";
 import { ids, inDays } from "./data.ts";
@@ -23,6 +29,35 @@ export const PROFILE: Profile = {
   shirt_size: "S",
 };
 
+/** The keys of somebody who still has only protocol 1. */
+export const oldPair = ({ publicKey, privateKey }: CurvePair): KeyPair => ({
+  publicKey,
+  privateKey,
+  kemPublicKey: null,
+  kemSeed: null,
+});
+
+/** What a vault remembers about somebody. */
+export const person = (keys: PublicKeys, compared: boolean): Person => ({
+  public_key: keys.publicKey,
+  kem_public_key: keys.kemPublicKey,
+  compared,
+});
+
+/** How the server lists an admin. Without keys the admin has no vault. */
+export const adminKey = (
+  user_id: string,
+  alias: string,
+  keys: PublicKeys | null,
+  has_key = false,
+): Schemas["AdminKey"] => ({
+  user_id,
+  alias,
+  public_key: keys?.publicKey ?? null,
+  kem_public_key: keys?.kemPublicKey ?? null,
+  has_key,
+});
+
 /** Create a vault with data, and what the server holds of it. */
 export async function vaultOf(change: Partial<Content> = {}, userId: string = ids.ana) {
   const open = await withContent(await createVault(userId, PHRASE), {
@@ -37,6 +72,7 @@ export function serverVault(open: OpenVault, backup = true): Schemas["VaultView"
   return {
     revision: open.document.revision,
     public_key: open.content.public_key,
+    kem_public_key: open.content.kem_public_key ?? null,
     checksum: "",
     filled_fields: filled(open.content.profile) as FieldName[],
     backup: backup ? open.document : null,
@@ -46,19 +82,21 @@ export function serverVault(open: OpenVault, backup = true): Schemas["VaultView"
 
 /** Create a team key with a copy for one admin. */
 export async function teamKeyFor(
-  admin: { id: string; publicKey: string },
+  admin: PublicKeys & { id: string },
   version = 1,
+  pair?: KeyPair,
 ): Promise<{ pair: KeyPair; view: Schemas["KeyView"] }> {
-  const pair = await newKeyPair();
-  const own_wrap = await giveTeamKey(pair.privateKey, admin, ids.team, version);
+  const made = pair ?? (await newKeyPair());
+  const own_wrap = await giveTeamKey(made, admin, ids.team, version);
   return {
-    pair,
+    pair: made,
     view: {
       version,
-      public_key: pair.publicKey,
+      public_key: made.publicKey,
+      kem_public_key: made.kemPublicKey,
       usable: true,
       own_wrap,
-      admins: [{ user_id: admin.id, alias: "Ana", public_key: admin.publicKey, has_key: true }],
+      admins: [adminKey(admin.id, "Ana", admin, true)],
     },
   };
 }
@@ -75,7 +113,12 @@ export function vaultRoutes(
       if (sent.based_on !== (box.held?.revision ?? 0)) {
         return new Reply(409, "vault_changed", "O cofre mudou noutro dispositivo.");
       }
-      box.held = { ...sent, backup: sent.backup ?? null, updated_at: inDays(0) };
+      box.held = {
+        ...sent,
+        kem_public_key: sent.kem_public_key ?? null,
+        backup: sent.backup ?? null,
+        updated_at: inDays(0),
+      };
       return box.held;
     },
   };

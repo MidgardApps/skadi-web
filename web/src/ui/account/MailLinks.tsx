@@ -3,6 +3,7 @@
 import { Link, useLocation } from "react-router";
 
 import { ask } from "../../api/client.ts";
+import { newPasswordOf } from "../../leaked.ts";
 import { useAction, useServices } from "../context.tsx";
 import { Form, Input, value } from "../parts/Form.tsx";
 import { ICONS } from "../parts/icons.ts";
@@ -29,10 +30,8 @@ const TO_SIGN_IN = (
 export function Verify() {
   const { api } = useServices();
   const token = useLinkToken();
-  const verify = useAction((form: FormData) =>
-    ask(
-      api.POST("/api/v1/auth/verify", { body: { token, password: String(form.get("password")) } }),
-    ),
+  const verify = useAction(async (form: FormData) =>
+    ask(api.POST("/api/v1/auth/verify", { body: { token, password: await newPasswordOf(form) } })),
   );
   return (
     <Page title="Confirmar o endereço" width="narrow">
@@ -97,10 +96,10 @@ export function ForgotPassword() {
 export function ResetPassword() {
   const { api } = useServices();
   const token = useLinkToken();
-  const reset = useAction((form: FormData) =>
+  const reset = useAction(async (form: FormData) =>
     ask(
       api.POST("/api/v1/auth/password/reset", {
-        body: { token, password: String(form.get("password")) },
+        body: { token, password: await newPasswordOf(form) },
       }),
     ),
   );

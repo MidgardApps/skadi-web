@@ -27,6 +27,7 @@ import {
   teamPath,
   terms,
 } from "../../test/data.ts";
+import { ownKeys } from "../../vault/content.ts";
 import { PHRASE, teamKeyFor, vaultOf } from "../../test/people.ts";
 import { forgetVault } from "../../vault/store.ts";
 
@@ -132,7 +133,7 @@ test("a distance that was withdrawn is not sent again", async () => {
 
 test("a sign-up whose share fails shows the enrollment, and offers to share again", async () => {
   const { open: vault, server } = await vaultOf({ consent: "signup" });
-  const { view } = await teamKeyFor({ id: ids.rui, publicKey: vault.content.public_key });
+  const { view } = await teamKeyFor({ id: ids.rui, ...ownKeys(vault) });
   let mine: unknown = null;
   const app = await open(
     PAGE,
@@ -175,7 +176,7 @@ test("a closed or cancelled race cannot be joined", async () => {
 
 test("somebody who signed up answers a question with encrypted data, and can leave", async () => {
   const { open: vault, server } = await vaultOf({ consent: "signup" });
-  const { pair, view } = await teamKeyFor({ id: ids.rui, publicKey: vault.content.public_key });
+  const { pair, view } = await teamKeyFor({ id: ids.rui, ...ownKeys(vault) });
   const mine = {
     ...enrollment,
     data: "awaiting_approval",
@@ -213,7 +214,7 @@ test("somebody who signed up answers a question with encrypted data, and can lea
 
 test("an open vault shares while signing up", async () => {
   const { open: vault, server } = await vaultOf({ consent: "signup" });
-  const { view } = await teamKeyFor({ id: ids.rui, publicKey: vault.content.public_key });
+  const { view } = await teamKeyFor({ id: ids.rui, ...ownKeys(vault) });
   const app = await open(
     "/cofre",
     routes({

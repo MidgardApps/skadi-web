@@ -146,6 +146,16 @@ export function Frame() {
           <div className="ml-2 min-w-0 flex-1">
             <TeamSwitch />
           </div>
+          {useMe().app_admin ? (
+            // On a phone there is no room, and the profile has the same link.
+            <NavLink
+              to="/administracao"
+              aria-label="Administração"
+              className={`${ICON} max-sm:hidden`}
+            >
+              <ICONS.admin aria-hidden="true" className="size-5" />
+            </NavLink>
+          ) : null}
           <NoticeLink />
           <VaultLink />
           <NavLink to="/perfil" aria-label="Perfil" className={ICON}>

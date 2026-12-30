@@ -7,6 +7,33 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.12.0] - 2026-12-30
+
+### Added
+
+- "Administração" for app admins: accounts, invitations of every team, the language model that reads the columns
+  of results, and the state of the service. Each change asks for the password and a code.
+- The athlete gives the address of a page with results, and confirms the row that was found.
+- Protocol 2: shares, refunds, and team keys are sealed with P-256 and ML-KEM-768 together. A vault gets its
+  second key when it opens. The admins then compare their fingerprints once more, and one of them changes the key
+  of the team.
+- A new password that is in a public list of stolen ones is refused. Only five characters of its hash leave the
+  browser, to Have I Been Pwned.
+
+### Changed
+
+- A list whose columns have no known titles is read with the model of Skadi, and no longer with that of the
+  calendar.
+- It needs skadi-api 1.14.0.
+
+### Fixed
+
+- A table with a cell of many lines could be split at the wrong mark.
+
+### Security
+
+- `minimatch` 11.0.25, which only tools use (GHSA-p9q2-3w37-w9wr).
+
 ## [1.11.0] - 2026-12-30
 
 ### Added

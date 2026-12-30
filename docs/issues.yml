@@ -1080,3 +1080,111 @@ milestones:
             instructions:
               files: [.github/workflows/release.yml, .github/workflows/registry-sweep.yml, scripts/check-workflow-callers.sh]
             verification: [sh scripts/check-workflow-callers.sh, the run of the release]
+
+      - id: SKW-033
+        status: done
+        title: Give app admins pages for accounts, invitations, the model, and the state
+        overview:
+          problem: >-
+            Blocking an account, sending a password link, or seeing a mail that failed needed a command on the
+            server, and Skadi had no place to choose its own language model.
+          goal: Who runs the app does the daily work in the browser, and sees nothing from inside a team.
+        decision: >-
+          In the context of an app that one person runs for several teams, facing work that needed the server, we
+          decided on pages under "Administração" that ask for the password and a code before each change, to
+          achieve daily work without the server, accepting that making an app admin and resetting a second factor
+          stay there.
+        acceptance_criteria:
+          - Somebody who is no app admin gets "Página não encontrada", and no request leaves
+          - An app admin without a second factor reads what is missing
+          - The key of the model never comes back to the browser, and never goes to another provider
+          - The pages pass axe at four widths and in both themes
+        guardrail_refs: [WEB-SEC-001, WEB-A11Y-001, NODE-TEST-004]
+        tasks:
+          - id: SKW-033-T1
+            status: done
+            title: Add the pages, the link in the profile, and their browser test
+            instructions:
+              files: [web/src/ui/admin/, web/src/ui/layout/Header.tsx, web/src/ui/account/ProfilePage.tsx, web/e2e/administration.spec.ts]
+            verification: [web/src/ui/admin/admin.test.tsx passes, sh scripts/e2e.sh administration]
+
+      - id: SKW-034
+        status: done
+        title: Seal with two secrets, so a quantum computer alone opens nothing
+        overview:
+          problem: >-
+            Somebody can store sealed data today and open it when a quantum computer breaks P-256.
+          goal: Whoever wants to read a share or a refund has to break P-256 and ML-KEM-768.
+        decision: >-
+          In the context of personal data that stays private for a lifetime, facing ciphertext that can wait, we
+          decided on protocol 2 with P-256 and ML-KEM-768 together from a small audited library, to achieve that
+          an error in either method costs nothing, accepting that admins compare their fingerprints once more and
+          that each message grows by 1.5 kB.
+        acceptance_criteria:
+          - The browser gives the bytes of the published vectors of skadi-api
+          - A message with one wrong secret does not open
+          - A vault gets its second key when it opens, and keeps the first
+          - A team that had a key of protocol 2 is refused with one of protocol 1, also when the person would accept
+          - A second key that is new or changed needs another comparison
+        guardrail_refs: [WEB-DATA-002, NODE-TEST-005]
+        tasks:
+          - id: SKW-034-T1
+            status: done
+            title: Seal and open protocol 2, and keep opening protocol 1
+            instructions:
+              files: [web/src/crypto/primitives.ts, web/src/crypto/envelope.ts, web/src/crypto/refund.ts, web/contract/vectors-v2.json]
+            verification: [web/src/crypto/vectors-2.test.ts passes, npm run mutation:crypto]
+          - id: SKW-034-T2
+            status: done
+            title: Upgrade a vault and a team key, and never go back
+            instructions:
+              files: [web/src/vault/content.ts, web/src/vault/trust.ts, web/src/vault/teamKey.ts, web/src/ui/team/TeamKeyPanel.tsx]
+            verification: [web/src/vault/trust.test.ts and web/src/ui/team/team.test.tsx pass, npm run mutation:trust]
+
+      - id: SKW-035
+        status: done
+        title: Find the own result on a page that the athlete gives
+        overview:
+          problem: >-
+            When no public list was found by itself, the athlete typed every number of the result.
+          goal: One address is enough, and the athlete confirms the row.
+        decision: >-
+          In the context of organisers that publish results anywhere, facing lists that no search finds, we decided
+          that the athlete gives the address and the server reads only that page, to achieve a result without
+          typing, accepting that some sites forbid it and the athlete then types as before.
+        acceptance_criteria:
+          - The page says what became of the address, in words that say what to do next
+          - Somebody who already has a result sees no search
+          - A list whose columns need the model waits for the answer, and never longer than 40 seconds
+        guardrail_refs: [NODE-TEST-004, WEB-DATA-002]
+        tasks:
+          - id: SKW-035-T1
+            status: done
+            title: Add the form, its states, and the question that waits
+            instructions:
+              files: [web/src/ui/results/PageSearch.tsx, web/src/ui/results/course.tsx, web/src/listLayout.ts]
+            verification: [web/src/ui/results/results.test.tsx and web/src/listLayout.test.ts pass]
+
+      - id: SKW-036
+        status: done
+        title: Refuse a new password that was stolen before
+        overview:
+          problem: Attackers try passwords from public leaks first, and nothing said that a chosen one was there.
+          goal: Nobody starts with a password that is already in such a list.
+        decision: >-
+          In the context of accounts that hold the way into a team, facing lists of stolen passwords, we decided
+          that the browser asks Have I Been Pwned with five characters of the hash, to achieve the check without
+          giving the password or the way to the internet to the server, accepting a request to another service and
+          no check while it is down.
+        acceptance_criteria:
+          - Only the first five characters of the SHA-1 leave the browser, without a cookie or an address of the page
+          - The password of the vault is never asked
+          - Without an answer the account can still be created, and the server refuses the most common passwords
+        guardrail_refs: [WEB-SEC-001, WEB-DATA-002]
+        tasks:
+          - id: SKW-036-T1
+            status: done
+            title: Ask before each new password, and allow the address in the policy
+            instructions:
+              files: [web/src/leaked.ts, web/security-headers.conf]
+            verification: [web/src/leaked.test.ts passes, sh scripts/e2e.sh headers]

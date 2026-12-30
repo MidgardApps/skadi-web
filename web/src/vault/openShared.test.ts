@@ -14,7 +14,7 @@ type Address = Parameters<typeof sealEnvelope>[1];
 
 async function setup() {
   const { open } = await vaultOf();
-  const { pair, view } = await teamKeyFor({ id: ids.ana, publicKey: ownKeys(open).publicKey });
+  const { pair, view } = await teamKeyFor({ id: ids.ana, ...ownKeys(open) });
   const address: Address = {
     id: ids.enrollment,
     team_id: ids.team,
@@ -25,7 +25,7 @@ async function setup() {
     fields: ["full_name" as const],
     expires_at: inDays(2),
   };
-  const good = await sealEnvelope(pair.publicKey, address, PROFILE);
+  const good = await sealEnvelope(pair, address, PROFILE);
   const run = async (envelopes: Envelope[], now = Date.now()) => {
     const { api, sent } = fakeApi({
       "GET /api/v1/teams/{team_id}/key": view,
@@ -47,7 +47,7 @@ test("an envelope for the right race, key version, and athlete opens", async () 
 test("an envelope for another race, key version, athlete, or distance is never decrypted", async () => {
   const { address, good, run, pair } = await setup();
   const make = (change: Partial<typeof address>) =>
-    sealEnvelope(pair.publicKey, { ...address, ...change }, PROFILE);
+    sealEnvelope(pair, { ...address, ...change }, PROFILE);
   const wrong = [
     await make({ race_id: ids.other }),
     await make({ team_key_version: 9 }),
@@ -68,14 +68,14 @@ test("an envelope for another race, key version, athlete, or distance is never d
 
 test("two envelopes of one athlete, or one id twice, open nothing", async () => {
   const { address, good, run, pair } = await setup();
-  const second = await sealEnvelope(pair.publicKey, { ...address, id: ids.other }, PROFILE);
+  const second = await sealEnvelope(pair, { ...address, id: ids.other }, PROFILE);
   assert.deepEqual((await run([good, second])).opened.failed, ["Ana"]);
   assert.deepEqual((await run([good, good])).opened.failed, ["Ana"]);
 });
 
 test("an enrollment without a distance is matched against the race", async () => {
   const { open } = await vaultOf();
-  const { pair, view } = await teamKeyFor({ id: ids.ana, publicKey: ownKeys(open).publicKey });
+  const { pair, view } = await teamKeyFor({ id: ids.ana, ...ownKeys(open) });
   const address = {
     id: ids.enrollment,
     team_id: ids.team,
@@ -86,7 +86,7 @@ test("an enrollment without a distance is matched against the race", async () =>
     fields: ["full_name" as const],
     expires_at: inDays(2),
   };
-  const whole = await sealEnvelope(pair.publicKey, address, PROFILE);
+  const whole = await sealEnvelope(pair, address, PROFILE);
   const { api } = fakeApi({
     "GET /api/v1/teams/{team_id}/key": view,
     "POST /api/v1/teams/{team_id}/envelopes/open": [whole],

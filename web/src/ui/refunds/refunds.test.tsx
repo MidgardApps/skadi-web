@@ -8,6 +8,8 @@ import { openAccount, sealAccount, type Account } from "../../crypto/refund.ts";
 import { fill, open, press, Reply, section, see, type Routes } from "../../test/app.tsx";
 import { fakeCanvas, PICTURE } from "../../test/canvas.ts";
 import { enrollment, ids, me, race, seasonRace, teamPath } from "../../test/data.ts";
+import { ownKeys } from "../../vault/content.ts";
+import type { PublicKeys } from "../../crypto/primitives.ts";
 import { PHRASE, PROFILE, teamKeyFor, vaultOf, vaultRoutes } from "../../test/people.ts";
 import { forgetVault } from "../../vault/store.ts";
 
@@ -63,7 +65,7 @@ const onRace = (change: Routes = {}, mine: Partial<Schemas["EnrollmentView"]> = 
 /** An account with a vault and the key of the team. */
 async function keys() {
   const { open: vault, server } = await vaultOf();
-  const { pair, view } = await teamKeyFor({ id: ids.ana, publicKey: vault.content.public_key });
+  const { pair, view } = await teamKeyFor({ id: ids.ana, ...ownKeys(vault) });
   const routes: Routes = { ...vaultRoutes(server), [`GET ${T}/key`]: view };
   return { pair, view, routes };
 }
@@ -203,7 +205,7 @@ test("an athlete sends the account again after the key of the team changed", asy
 const LIST = `GET ${T}/refunds`;
 
 /** What the server hands out for a request. */
-async function handed(publicKey: string, account: Account, amountCents = 1850) {
+async function handed(team: PublicKeys, account: Account, amountCents = 1850) {
   const address = {
     teamId: ids.team,
     teamKeyVersion: 1,
@@ -211,7 +213,7 @@ async function handed(publicKey: string, account: Account, amountCents = 1850) {
     id: REFUND,
     amountCents,
   };
-  const { fields, sealed } = await sealAccount(publicKey, address, account);
+  const { fields, sealed } = await sealAccount(team, address, account);
   return {
     id: REFUND,
     team_id: ids.team,
@@ -236,7 +238,7 @@ test("an admin opens the account, approves, and marks as paid", async () => {
     "GET /auth/me": me("admin"),
     ...routes,
     [LIST]: () => [{ ...refund, state: box.state }],
-    [`POST ${ONE}/open`]: await handed(pair.publicKey, account),
+    [`POST ${ONE}/open`]: await handed(pair, account),
     [`PUT ${ONE}/state`]: ({ body }: { body: unknown }) => {
       box.state = (body as Schemas["Decision"]).state;
       return refund;
@@ -262,7 +264,7 @@ test("an admin opens the account, approves, and marks as paid", async () => {
 test("a document for another amount, or that was changed, shows no account", async () => {
   const { pair, routes } = await keys();
   const account: Account = { holder: "Rui Exemplo", iban: IBAN };
-  const other = await handed(pair.publicKey, account, 9900);
+  const other = await handed(pair, account, 9900);
   for (const answer of [other, { ...other, amount_cents: 1850 }]) {
     await open(PAGE, {
       "GET /auth/me": me("admin"),

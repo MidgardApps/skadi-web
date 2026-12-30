@@ -4,7 +4,7 @@ import test from "node:test";
 
 import type { Schemas } from "./api/client.ts";
 import { parseTime } from "./format.ts";
-import { readList, type AskLayout, type MaskedColumn } from "./listLayout.ts";
+import { readList, waitFor, type AskLayout, type MaskedColumn } from "./listLayout.ts";
 import { likeness } from "./names.ts";
 import { isSound, matchLines, type Line } from "./resultList.ts";
 
@@ -196,4 +196,23 @@ test("a list is sound when most rows are read, in the order of time", () => {
   assert.equal(isSound(2, [placed(2, 1180), placed(1, 1361)]), false);
   assert.equal(isSound(2, [placed(1, 1500), placed(1, 1000)]), true);
   assert.equal(isSound(1, [line("77")]), false);
+});
+
+test("an answer that is not there yet is asked for again, and not for ever", async () => {
+  const waiting = { state: "waiting", columns: null } as const;
+  const known = { state: "known", columns: { name: [0], time: 1 } } as Schemas["LayoutState"];
+  const waits: number[] = [];
+  const sleep = async (ms: number) => void waits.push(ms);
+  const answers = [waiting, waiting, known];
+  assert.deepEqual(await waitFor(async () => answers.shift()!, sleep), known.columns);
+  assert.deepEqual(waits, [2000, 2000]);
+  assert.equal(await waitFor(async () => ({ state: "failed", columns: null }), sleep), null);
+  assert.equal(waits.length, 2);
+  let asked = 0;
+  const never = async () => {
+    asked += 1;
+    return waiting;
+  };
+  assert.equal(await waitFor(never, sleep), null);
+  assert.equal(asked, 20);
 });

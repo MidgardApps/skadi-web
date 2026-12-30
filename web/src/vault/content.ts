@@ -2,7 +2,7 @@
 
 import { NO_HASH, type AuditLine } from "../crypto/audit.ts";
 import { random, toBase64, type Bytes, type Json } from "../crypto/bytes.ts";
-import { newKeyPair, type KeyPair } from "../crypto/primitives.ts";
+import { newKemPair, newKeyPair, type KeyPair } from "../crypto/primitives.ts";
 import {
   openContent,
   passkeyKey,
@@ -33,6 +33,8 @@ const AUDIT_WINDOW = 200;
 /** A user key that this vault knows. `compared` is true once the person confirmed its fingerprint. */
 export interface Person {
   public_key: string;
+  /** The second key, of protocol 2. Whoever compared the person before it existed has none. */
+  kem_public_key?: string | null;
   compared: boolean;
 }
 
@@ -41,10 +43,15 @@ export interface Content {
   profile: Profile;
   public_key: string;
   private_key: string;
+  /** The key of protocol 2. A vault from before it gets one when it opens. */
+  kem_seed?: string;
+  kem_public_key?: string;
   salt: string;
   consent: Consent;
   /** Fingerprints of the team keys that this person accepted, by team. */
   trusted: Record<string, string>;
+  /** The teams in `trusted` whose key had protocol 2. They never go back to protocol 1. */
+  kem_teams?: string[];
   /** The user keys that this vault trusts, by user id. A vault from before 1.1 has none until migrated. */
   people?: Record<string, Person>;
   audit: AuditCopy;
@@ -69,10 +76,18 @@ export async function createVault(userId: string, passphrase: string): Promise<O
     profile: {},
     public_key: pair.publicKey,
     private_key: pair.privateKey,
+    kem_seed: pair.kemSeed,
+    kem_public_key: pair.kemPublicKey,
     salt: toBase64(random(32)),
     consent: "ask",
     trusted: {},
-    people: { [userId]: { public_key: pair.publicKey, compared: true } },
+    people: {
+      [userId]: {
+        public_key: pair.publicKey,
+        kem_public_key: pair.kemPublicKey,
+        compared: true,
+      },
+    },
     audit: { public_key: "", sequence: 0, hash: NO_HASH, lines: [] },
   };
   const { kdf, wrap } = await passphraseWrap(userId, passphrase, key);
@@ -161,9 +176,29 @@ export function after(open: OpenVault, revision: number): Promise<OpenVault> {
   return next({ ...open, document }, {});
 }
 
-/** The key pair of the athlete or admin. */
-export function ownKeys(open: OpenVault): KeyPair {
-  return { publicKey: open.content.public_key, privateKey: open.content.private_key };
+/** The key pairs of the athlete or admin. */
+export function ownKeys({ content }: OpenVault): KeyPair {
+  return {
+    publicKey: content.public_key,
+    privateKey: content.private_key,
+    kemPublicKey: content.kem_public_key ?? null,
+    kemSeed: content.kem_seed ?? null,
+  };
+}
+
+/** Give a vault from before protocol 2 its second key. The first one stays. */
+export async function withKem(open: OpenVault): Promise<OpenVault> {
+  const { content, document } = open;
+  if (content.kem_seed) {
+    return open;
+  }
+  const { kemSeed, kemPublicKey } = newKemPair();
+  const own = { public_key: content.public_key, kem_public_key: kemPublicKey, compared: true };
+  return withContent(open, {
+    kem_seed: kemSeed,
+    kem_public_key: kemPublicKey,
+    ...(content.people ? { people: { ...content.people, [document.user_id]: own } } : {}),
+  });
 }
 
 /** The checksum that the server compares. */
