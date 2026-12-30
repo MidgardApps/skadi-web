@@ -104,7 +104,8 @@ Pinned reusable workflows: `commondevops` v6.33.0, `containerdevops` 6.27.0, `no
 
 ## Known pitfalls
 
-- The browser tests open `http://localhost`, because a passkey belongs to a name and not to an address. The user of the
+- The browser tests open `http://localhost`, because a passkey belongs to a name and not to an address. The address
+  is in `scripts/e2e.sh`, `docker-compose.e2e.yml`, and `base_url` of `ci.yml`, and the three have to agree. The user of the
   passkey of the vault and the one of the second factor must differ, or a device replaces the first by the second.
 
 - The bar on top is sticky. A focus or a scroll to an element must stop short of it: `scroll-padding-block` in `web/src/index.css`

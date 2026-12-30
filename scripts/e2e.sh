@@ -67,7 +67,7 @@ browser_checks() {
 	GATES="$(sh scripts/nodedevops-pin.sh)/scripts"
 	AXE_PAGES="$(job_value axe_pages)"
 	PWA_API_PATHS="$(job_value pwa_api_paths)"
-	export GATES AXE_PAGES PWA_API_PATHS PLAYWRIGHT_IMAGE WORKSPACE="$ROOT" BASE_URL="http://127.0.0.1:$WEB_PORT"
+	export GATES AXE_PAGES PWA_API_PATHS PLAYWRIGHT_IMAGE WORKSPACE="$ROOT" BASE_URL="http://localhost:$WEB_PORT"
 	in_browser="$GATES/in-browser-image.sh"
 	profile="$ROOT/.cache/pwa-profile"
 	changed="$ROOT/.cache/pwa-update"
