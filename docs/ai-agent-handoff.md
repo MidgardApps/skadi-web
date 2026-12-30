@@ -159,7 +159,8 @@ Pinned reusable workflows: `commondevops` v6.33.0, `containerdevops` 6.27.0, `no
 - Wave 11 (1.8.0 on 2026-12-28): SKW-020 to SKW-022, with skadi-api 1.8.0.
 - Move to MidgardApps (1.8.1 on 2026-12-28): links, image name, and the access to the CI images (SKW-023).
 - Second factor (1.9.0 on 2026-12-29): SKW-024, with skadi-api 1.10.0.
-- Wave 14 (1.11.0 on 2026-12-30): SKW-027 to SKW-032, with skadi-api 1.13.0.
 - Teams by permission and the state of invitations (1.10.0 on 2026-12-29): SKW-026, with skadi-api 1.12.0.
+- Wave 14 (1.11.0 on 2026-12-30): SKW-027 to SKW-032, with skadi-api 1.13.0.
+- Wave 14 (1.12.0 on 2026-12-30): SKW-033 to SKW-036, with skadi-api 1.14.0.
 
-*Last updated: 2026-12-30 — 1.11.0 has new menus, votes, and vault pages, and measures runs as the watch does. It needs skadi-api 1.13.0, which the contract names. skadi-api 1.13.1 starts this image.*
+*Last updated: 2026-12-30 — 1.12.0 has the administration pages, protocol 2 (P-256 and ML-KEM-768 together), the page of an own result, and the check for leaked passwords. It needs skadi-api 1.14.0, which the contract names. skadi-api 1.14.0 starts 1.11.0, and 1.14.1 starts this image.*

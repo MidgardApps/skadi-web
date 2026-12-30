@@ -78,6 +78,7 @@ test("the server may not know the own second key yet, and may not list another o
   assert.equal(check(own), "self");
   assert.equal(check(oldPair(own)), "self");
   assert.equal(check({ ...own, kemPublicKey: "swapped" }), "changed");
+  assert.equal(check({ ...own, publicKey: "swapped" }), "changed");
 });
 
 test("a team with a key of protocol 2 never goes back to protocol 1", async () => {
